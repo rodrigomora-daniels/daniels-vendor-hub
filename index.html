@@ -1364,7 +1364,7 @@ async function loadDashboard() {
   ['card-prescreen', 'card-leadsource', 'nl-prescreen', 'nl-leadsource', 'nl-board'].forEach(id => { const c = document.getElementById(id); if (c) c.style.display = canSeeStoreTools ? '' : 'none'; });
   // Daniels Board stays "Soon" for everyone except the people the server allows (admins, Ted, Héctor...).
   try{ DH.rpc('board_puede').then(ok=>{ const b=document.getElementById('nl-board'); if(!b||ok!==true) return; b.disabled=false; b.removeAttribute('aria-disabled'); b.removeAttribute('title'); b.style.opacity=''; b.style.cursor=''; b.style.display=''; const sm=b.querySelector('small'); if(sm) sm.remove(); b.onclick=()=>{ location.href='board.html'; }; }).catch(()=>{}); }catch(e){}
-  try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credcola'); if(!b||!s)return; if(s.decisor||(s.aprobador&&s.pendientes>0)){ b.style.display=''; var n=document.getElementById('credcola-n'); if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; } }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
+  try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credcola'); if(!b||!s)return; window.CC_AUTH=!!(s.decisor||s.aprobador); if(s.decisor||(s.aprobador&&s.pendientes>0)){ b.style.display=''; var n=document.getElementById('credcola-n'); if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; } }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
   try{ DH.rpc('credito_puede').then(ok=>{ const n=document.getElementById('nl-credito'); if(n&&ok!==true){ const s=n.querySelector('span'); if(s) s.textContent='🔒'; n.title='Credit approvers only / Solo aprobadores de crédito'; } }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('inventario_puede').then(ok=>{ const n=document.getElementById('nl-inventario'); if(n&&ok===true) n.style.display=''; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('tickets_mi_rol').then(r=>{ const n=document.getElementById('nl-tickets'); if(n&&r&&r.reporta) n.style.display=''; const c=document.getElementById('card-it'); if(c&&r&&r.reporta) c.style.display=''; }).catch(()=>{}); }catch(e){}
@@ -1909,7 +1909,9 @@ async function domeCmp(fecha,codes){
     var cx=pl+gw*i+gw/2, ne=+r.neto||0, ly=+r.ly||0, isT=r.k===fecha, has=ne>0, fut=r.k>fecha;
     if(ly>0)svg+='<rect x="'+(cx-bw-0.5).toFixed(1)+'" y="'+y(ly).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(H-pb-y(ly)).toFixed(1)+'" fill="#B8C2D1" rx="2"/>';
     if(has){var up=ly>0&&ne>=ly; svg+='<rect x="'+(cx+0.5).toFixed(1)+'" y="'+y(ne).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(H-pb-y(ne)).toFixed(1)+'" fill="'+(isT?'#7E9BC7':up?'#2E7D32':'#1B3A6B')+'" rx="2"/>'; if(!isT&&ly>0){sc+=ne;sl+=ly}}
-    if(n<=7){if(has)svg+='<text x="'+(cx+bw/2+0.5).toFixed(1)+'" y="'+(y(ne)-3).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="#1B3A6B">'+kf(ne)+'</text>'}
+    if(n<=7){
+      if(ly>0)svg+='<text x="'+(cx-0.5).toFixed(1)+'" y="'+(y(ly)-3).toFixed(1)+'" text-anchor="end" font-size="9" font-weight="600" fill="#6B7A90">'+kf(ly)+'</text>';
+      if(has)svg+='<text x="'+(cx+0.5).toFixed(1)+'" y="'+(y(ne)-3).toFixed(1)+'" text-anchor="start" font-size="9" font-weight="700" fill="#1B3A6B">'+kf(ne)+'</text>'}
     if(i%step===0||n<=7){var dd=new Date(r.k+'T12:00:00Z'); svg+='<text x="'+cx.toFixed(1)+'" y="'+(H-pb+13)+'" text-anchor="middle" font-size="10" fill="'+(isT?'#1B3A6B':'#6B6B6B')+'" font-weight="'+(isT?'700':'400')+'">'+(n<=7?DW[dd.getUTCDay()]+' ':'')+(dd.getUTCMonth()+1)+'/'+dd.getUTCDate()+'</text>'}
   });
   var mt=+(q.total&&q.total.meta)||0, ne2=+(q.total&&q.total.neto)||0, goalH='';
@@ -2238,6 +2240,7 @@ async function openPush(){
   else if(st.permission==='denied')h+='<p>Notifications are blocked for this site. Allow them in your browser settings, then try again. / Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.</p>';
   else h+='<p>'+(st.on?'On for this device. / Activadas en este dispositivo.':'Off for this device. / Desactivadas en este dispositivo.')+'</p>';
   if(st.on)h+=rows.map(function(r){return '<label class="row"><span>'+r[1]+'<i>'+r[2]+'</i></span><input type="checkbox" data-k="'+r[0]+'" '+(P[r[0]]?'checked':'')+' onchange="savePushPrefs()"></label>';}).join('');
+  if(st.on&&window.CC_AUTH)h+='<label class="row"><span>⚖️ Credit decisions / Decisiones de crédito<i>Cases sent for a final decision and their answers. Always on for credit approvers and decision-makers. / Casos enviados a decisión final y sus respuestas. Siempre activa para aprobadores y decisores de crédito.</i></span><input type="checkbox" checked disabled aria-label="Always on"></label>';
   h+=(st.on?'<button class="pb off" onclick="pushOff()">Turn off / Desactivar</button>':(st.needsInstall||st.permission==='denied'?'':'<button class="pb go" onclick="pushOn()">Turn on / Activar</button>'))+'<button class="pb cl" onclick="closePush()">Close / Cerrar</button><div class="msg" id="push-msg"></div>';
   box.innerHTML=h;
 }
