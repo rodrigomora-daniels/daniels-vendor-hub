@@ -61,6 +61,9 @@
   #cq .qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px} #cq .qk button{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:14px}
   #cq .errm{color:var(--red);font-weight:700;font-size:14px;margin-top:8px}
   #cq .done{font-size:14px;line-height:1.45} #cq .legal{font-size:12px;color:var(--gray);line-height:1.4;margin-top:8px}
+  #cq .info{background:#EAF6EC;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:14px} #cq .info.old{opacity:.7}
+  #cq .info ul{list-style:none;margin-top:4px} #cq .info li{padding:3px 0;display:flex;justify-content:space-between;gap:10px;border-top:1px solid #d5e9d8} #cq .info li span{color:var(--gray)} #cq .info li b{text-align:right}
+  #cq .tg.sel{background:var(--navy);color:#fff} #cq .req label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
   #cq h3{font-size:14px;color:var(--navy);margin:12px 2px 8px} #cq .empty{color:var(--gray);padding:14px 4px;font-size:15px;text-align:center}
 </style>
 <meta name="dh-i18n" content="on">
@@ -400,7 +403,20 @@ const OUT={aprobado:'🟢 Approved / Aprobado',aprobado_condiciones:'🟡 Approv
 const PR={furniture:'Furniture / Muebles',mattress:'Mattress / Colchón',appliances:'Appliances / Electrodomésticos',electronics:'Electronics / Electrónicos',seasonal:'Seasonal / Estacionales',iphone:'iPhone / Apple'};
 const MO={sin_oferta:'Infinity gave no offer / Infinity no dio oferta',dp_bajo:'Customer wants lower down payment / Cliente quiere menos enganche',monto:'Amount over cap / Monto sobre el tope',atraso:'Late history / Historial de atrasos',gerente:'Manager request / Pedido de gerencia',otro:'Other / Otro'};
 const RZ=[['fico_bajo','Credit score below requirement / Score de crédito bajo el requisito'],['atrasos','History of late payments / Historial de atrasos'],['dp_insuf','Insufficient down payment / Enganche insuficiente'],['monto','Amount over guideline / Monto sobre la guía'],['cofirmante','Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante'],['otra','Other (explain in note) / Otra (explica en la nota)']];
+const CAT=[['daniels_hist','Daniels payment history: on time? past due? when? / Historial de pagos en Daniels: ¿a tiempo? ¿atraso? ¿cuándo?'],['income','Job and monthly income / Trabajo e ingreso mensual'],['dp_more','Can the customer add more down payment? How much? / ¿Puede poner más enganche? ¿Cuánto?'],['trw','More of the TRW: derogatories and last 12 months / Más del TRW: derogatorios y últimos 12 meses'],['cosigner','Is a co-signer available? / ¿Hay cofirmante disponible?'],['reduce','Can the purchase be reduced? / ¿Se puede reducir la compra?']];
+const YN=['cosigner','reduce','dp_more'];
 let D={decisor:false,items:[]}, SIG='', PANEL={}, BUSY=false;
+function lastReq(q){return [...(q.msgs||[])].reverse().find(m=>m.tipo==='pedir');}
+function digest(q){const ms=q.msgs||[], ans=ms.filter(m=>m.tipo==='responder'); let h='';
+  if(q.info_pendiente){const rq=lastReq(q); h+='<div class="warn">⏳ '+esc(tr('Waiting for more info from / Esperando más información de'))+' <b>'+esc((q.por||'').split(' ')[0])+'</b>: '+esc((rq?rq.items:[]).map(i=>tr(i.q)).join(' · '))+'</div>';}
+  ans.slice().reverse().forEach((m,i)=>{h+='<div class="info'+(i?' old':'')+'"><b>'+esc(tr('Info added / Información agregada'))+' · '+esc(m.de||'')+' · '+esc(ago(m.creado))+'</b><ul>'+(m.items||[]).filter(x=>x.a).map(x=>'<li><span>'+esc(tr(x.q))+'</span><b>'+esc(x.a)+'</b></li>').join('')+'</ul>'+(m.nota?'<div class="sub">'+esc(m.nota)+'</div>':'')+'</div>';});
+  return h;}
+function respForm(q){const rq=lastReq(q); if(!rq)return '';
+  return '<div class="panel req"><b>'+esc(tr('More information requested / Se pide más información'))+'</b>'
+   +(rq.nota?'<div class="sub">'+esc(rq.nota)+'</div>':'')
+   +rq.items.map(i=>'<label>'+esc(tr(i.q))+'</label><input data-f="a:'+esc(i.k)+'" maxlength="300">'+(YN.indexOf(i.k)>-1?'<div class="qk"><button type="button" class="btn alt" data-act="yn" data-id="'+q.id+'" data-k="'+esc(i.k)+'" data-v="Yes">'+esc(tr('Yes / Sí'))+'</button><button type="button" class="btn alt" data-act="yn" data-id="'+q.id+'" data-k="'+esc(i.k)+'" data-v="No">No</button></div>':'')).join('')
+   +'<label>'+esc(tr('Anything else (optional) / Algo más (opcional)'))+'</label><textarea data-f="nota" rows="2" maxlength="300"></textarea>'
+   +'<div class="row"><button class="btn" data-act="resp" data-id="'+q.id+'">'+esc(tr('Send info back / Enviar información'))+'</button></div></div>';}
 function ago(t){const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?tr('just now / ahora mismo'):m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d';}
 function errText(x){const c=(x&&(x.code||x.message))||'';
   if(/PT423/.test(c))return tr('Blocked by hard rule HR-09: $0 down payment is not allowed below 600 FICO. / Bloqueado por la regla dura HR-09: no se permite enganche $0 con FICO menor a 600.');
@@ -440,6 +456,11 @@ function panelHtml(q){const p=PANEL[q.id]; if(!p)return '';
      +'<div class="qk">'+[100,200,300].map(n=>'<button type="button" class="btn alt" data-act="plus" data-n="'+n+'" data-id="'+q.id+'">+$'+n+'</button>').join('')+(r.dp!=null?'<button type="button" class="btn alt" data-act="setdp" data-n="'+esc(r.dp)+'" data-id="'+q.id+'">'+esc(tr('SAL min / Mín. SAL'))+' '+money(r.dp)+'</button>':'')+'</div>'
      +'<label>'+esc(tr('Quick note / Nota rápida'))+'</label><textarea data-f="nota" rows="2" maxlength="300" placeholder="'+esc(tr('e.g. only if down payment goes up / ej. solo si sube el enganche'))+'">'+esc(p.nota||'')+'</textarea>'
      +'<div class="row"><button class="btn y" data-act="send" data-id="'+q.id+'">'+esc(tr('Send 🟡 condition / Enviar 🟡 condición'))+'</button><button class="btn alt" data-act="close" data-id="'+q.id+'">'+esc(tr('Cancel / Cancelar'))+'</button></div></div>';}
+  if(p.mode==='info'){const sel=p.sel||[];
+    return '<div class="panel"><b>'+esc(tr('What do you need? / ¿Qué necesitas?'))+'</b>'
+     +'<div class="qk" style="flex-direction:column;align-items:stretch">'+CAT.map(c=>'<button type="button" class="btn alt tg'+(sel.indexOf(c[0])>-1?' sel':'')+'" data-act="tog" data-k="'+c[0]+'" data-id="'+q.id+'" style="text-align:left;height:auto;padding:8px 12px">'+(sel.indexOf(c[0])>-1?'✓ ':'')+esc(tr(c[1]))+'</button>').join('')+'</div>'
+     +'<label>'+esc(tr('Something else (optional) / Otra pregunta (opcional)'))+'</label><input data-f="extra" maxlength="160" value="'+esc(p.extra||'')+'">'
+     +'<div class="row"><button class="btn" data-act="sendinfo" data-id="'+q.id+'">'+esc(tr('Ask '+(q.por||'').split(' ')[0]+' / Pedir a '+(q.por||'').split(' ')[0]))+'</button><button class="btn alt" data-act="close" data-id="'+q.id+'">'+esc(tr('Cancel / Cancelar'))+'</button></div></div>';}
   if(p.mode==='decline'){
     return '<div class="panel"><b>'+esc(tr('Reason for not approving (required) / Motivo para no aprobar (obligatorio)'))+'</b>'
      +'<select data-f="razon"><option value="">'+esc(tr('Choose a reason / Elige un motivo'))+'</option>'+RZ.map(z=>'<option value="'+z[0]+'"'+(p.razon===z[0]?' selected':'')+'>'+esc(tr(z[1]))+'</option>').join('')+'</select>'
@@ -452,10 +473,10 @@ function pendCard(q){const d=q.datos||{},r=q.resultado||{},pr=primary(q);
   return '<div class="cqi pend" data-q="'+q.id+'"><div class="top"><div><div class="big">FICO '+esc(d.fico||'—')+(d.score&&d.score!=='U'?' · '+esc(d.score):'')+' · '+money(d.monto)+'</div>'
    +'<div class="sub">'+esc(tr(PR[d.producto]||d.producto||''))+(d.motivo?' · '+esc(tr(MO[d.motivo]||d.motivo)):'')+'</div></div><div class="sub" style="text-align:right">'+esc(q.por||'')+'<br>'+esc(ago(q.creado))+'</div></div>'
    +'<div class="dp">'+esc(tr('Customer offers / Cliente ofrece'))+' <b>'+money(d.dp||0)+'</b> '+esc(tr('down / de enganche'))+(r.dp!=null?' · '+esc(tr('System requires / El sistema pide'))+' <b>'+money(r.dp)+'</b>':'')+(d.plazo?' · '+esc(d.plazo)+' '+esc(tr('mo / meses')):'')+'</div>'
-   +chips(d)+(q.claves?'<div class="facts">'+esc(q.claves)+'</div>':'')+salBox(r,d)
+   +chips(d)+(q.claves?'<div class="facts">'+esc(q.claves)+'</div>':'')+digest(q)+salBox(r,d)
    +(pr?'<button class="btn prim '+pr.c+'" data-act="prim" data-id="'+q.id+'">'+esc(pr.t)+'</button>':'<p class="sub" style="margin-top:6px">'+esc(tr('SAL needs your judgment on this one. / SAL necesita tu criterio en este caso.'))+'</p>')
    +'<div class="row">'+(hard?'':'<button class="btn alt" data-act="open" data-m="approve" data-id="'+q.id+'">🟢 '+esc(tr('Approve / Aprobar'))+'</button><button class="btn alt" data-act="open" data-m="cond" data-id="'+q.id+'">🟡 '+esc(tr('Condition / Condición'))+'</button>')
-   +'<button class="btn alt" data-act="open" data-m="decline" data-id="'+q.id+'">🔴 '+esc(tr('Don\'t approve / No aprobar'))+'</button></div>'
+   +'<button class="btn alt" data-act="open" data-m="decline" data-id="'+q.id+'">🔴 '+esc(tr('Don\'t approve / No aprobar'))+'</button><button class="btn alt" data-act="open" data-m="info" data-id="'+q.id+'">❓ '+esc(tr('Need info / Falta información'))+'</button></div>'
    +(hard?'<div class="warn">'+esc(tr('Hard rule HR-09: $0 down payment is not allowed below 600 FICO. To approve, use a condition with a down payment. / Regla dura HR-09: no se permite enganche $0 con FICO menor a 600. Para aprobar, usa una condición con enganche.'))+'</div>':'')
    +(hard?'<div class="row"><button class="btn alt" data-act="open" data-m="cond" data-id="'+q.id+'">🟡 '+esc(tr('Condition / Condición'))+'</button></div>':'')
    +panelHtml(q)+'<p class="errm hide" id="m-'+q.id+'" role="alert"></p></div>';}
@@ -463,7 +484,7 @@ function doneCard(q){const d=q.datos||{};
   return '<div class="cqi"><div class="top"><div class="big" style="font-size:16px">FICO '+esc(d.fico||'—')+' · '+money(d.monto)+'</div><div class="sub" style="text-align:right">'+esc(q.por||'')+'</div></div>'
    +'<div class="done"><b>'+esc(tr(OUT[q.decision]||q.decision||''))+'</b> · '+esc(q.decidio||'')+' · '+esc(ago(q.decidido_at))+(q.dp_nuevo!=null?'<br>'+esc(tr('Down payment / Enganche'))+': <b>'+money(q.dp_nuevo)+'</b>':'')+(q.razon?'<br>'+esc(tr((RZ.find(z=>z[0]===q.razon)||[0,q.razon])[1])):'')+(q.decision_nota?'<br>'+esc(q.decision_nota):'')+'</div></div>';}
 function render(force){
-  const sig=JSON.stringify(D.items.map(q=>[q.id,q.estado,q.decision]));
+  const sig=JSON.stringify(D.items.map(q=>[q.id,q.estado,q.decision,q.info_pendiente,(q.msgs||[]).length]));
   if(!force&&sig===SIG)return; SIG=sig;
   const p=D.items.filter(q=>q.estado==='pendiente'), dn=D.items.filter(q=>q.estado!=='pendiente');
   $('cq-intro').textContent=D.decisor?tr('Cases waiting for a final decision. The first person to decide closes it for everyone. / Casos esperando decisión final. Quien decide primero lo cierra para todos.'):tr('Your cases sent for a final decision. / Tus casos enviados a decisión final.');
@@ -472,7 +493,7 @@ function render(force){
   $('cq-hdone').textContent=tr('Recently decided (2 days) / Decididos recientemente (2 días)'); $('cq-hdone').classList.toggle('hide',!dn.length);
   $('cq-done').innerHTML=dn.map(doneCard).join('');
 }
-function statusCard(q){const d=q.datos||{};return '<div class="cqi pend"><div class="big" style="font-size:16px">FICO '+esc(d.fico||'—')+' · '+money(d.monto)+'</div><div class="sub">'+esc(tr('Waiting for a decision… sent / Esperando decisión… enviado'))+' '+esc(ago(q.creado))+'</div></div>';}
+function statusCard(q){const d=q.datos||{};return '<div class="cqi pend" data-q="'+q.id+'"><div class="big" style="font-size:16px">FICO '+esc(d.fico||'—')+' · '+money(d.monto)+'</div>'+(q.info_pendiente?'':'<div class="sub">'+esc(tr('Waiting for a decision… sent / Esperando decisión… enviado'))+' '+esc(ago(q.creado))+'</div>')+digest(q).replace(/<div class="warn">.*?<\/div>/,'')+(q.info_pendiente?respForm(q):'')+'<p class="errm hide" id="m-'+q.id+'" role="alert"></p></div>';}
 async function load(force){ if(BUSY)return; try{ D=await DH.rpc('credito_cola_listar'); }catch(e){ return; } if(Object.keys(PANEL).length&&!force){ const open=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if(open)return; } render(force); }
 function val(id,f){const c=document.querySelector('[data-q="'+id+'"]'); const e=c&&c.querySelector('[data-f="'+f+'"]'); return e?e.value:'';}
 async function send(id,a){
@@ -485,8 +506,16 @@ async function send(id,a){
 $('cq').addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]'); if(!b)return; const id=b.dataset.id, q=D.items.find(x=>x.id===id); if(!q)return; const act=b.dataset.act;
   if(act==='prim'){ const pr=primary(q); if(pr){ b.disabled=true; send(id,pr.a).then(()=>{b.disabled=false;}); } return; }
-  if(act==='open'){ const m=b.dataset.m; PANEL[id]={mode:m, dp:(m==='cond'?((q.resultado&&q.resultado.dp!=null)?q.resultado.dp:((+q.datos.dp||0)+100)):null), nota:'', razon:''}; render(true); return; }
+  if(act==='open'){ const m=b.dataset.m; PANEL[id]={mode:m, sel:[], extra:'', dp:(m==='cond'?((q.resultado&&q.resultado.dp!=null)?q.resultado.dp:((+q.datos.dp||0)+100)):null), nota:'', razon:''}; render(true); return; }
   if(act==='close'){ delete PANEL[id]; render(true); return; }
+  if(act==='tog'){ const p=PANEL[id]; if(!p)return; p.extra=val(id,'extra'); const k=b.dataset.k, ix=p.sel.indexOf(k); if(ix>-1)p.sel.splice(ix,1); else p.sel.push(k); render(true); return; }
+  if(act==='yn'){ const c=document.querySelector('[data-q="'+id+'"] [data-f="a:'+b.dataset.k+'"]'); if(c)c.value=b.dataset.v; return; }
+  if(act==='sendinfo'){ const p=PANEL[id]; if(!p)return; const m=$('m-'+id); const items=(p.sel||[]).map(k=>({k:k,q:(CAT.find(c=>c[0]===k)||[k,k])[1]})); const ex=val(id,'extra').trim(); if(ex)items.push({k:'other',q:ex});
+    if(!items.length){ m.textContent=tr('Pick at least one option or type a question. / Elige al menos una opción o escribe una pregunta.'); m.classList.remove('hide'); return; }
+    b.disabled=true; DH.rpc('credito_cola_pedir',{p_id:id,p_items:items,p_nota:''}).then(()=>{ delete PANEL[id]; return load(true); }).catch(x=>{ b.disabled=false; m.textContent=errText(x); m.classList.remove('hide'); }); return; }
+  if(act==='resp'){ const m=$('m-'+id), rq=lastReq(q); if(!rq)return; const resp=rq.items.map(i=>({k:i.k,q:i.q,a:val(id,'a:'+i.k).trim()})); const nota=val(id,'nota').trim();
+    if(!resp.some(r=>r.a)){ m.textContent=tr('Answer at least one question. / Responde al menos una pregunta.'); m.classList.remove('hide'); return; }
+    b.disabled=true; DH.rpc('credito_cola_responder',{p_id:id,p_resp:resp,p_nota:nota}).then(()=>load(true)).catch(x=>{ b.disabled=false; m.textContent=errText(x); m.classList.remove('hide'); }); return; }
   if(act==='plus'||act==='setdp'){ const p=PANEL[id]; if(!p)return; const cur=+val(id,'dp')||+q.datos.dp||0; p.dp=(act==='plus')?cur+(+b.dataset.n):+b.dataset.n; p.nota=val(id,'nota'); render(true); return; }
   if(act==='send'){ const p=PANEL[id]; if(!p)return; const nota=val(id,'nota').trim(), m=$('m-'+id);
     if(p.mode==='approve'){ if(+q.datos.fico<550&&!nota){ m.textContent=errText({code:'PT424'}); m.classList.remove('hide'); return; } send(id,{decision:'aprobado',dp:null,nota,razon:''}); }
