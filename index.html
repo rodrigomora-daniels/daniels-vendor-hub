@@ -701,7 +701,6 @@ document.addEventListener('DOMContentLoaded',function(){
   <button class="nl" id="nl-reportes" onclick="navigateToTool('reportes')" style="display:none"><span>📊</span>My reports / Mis reportes</button>
   <button class="nl" id="nl-logistica" onclick="navigateToTool('logistica')" style="display:none"><span>🚚</span>Receiving &amp; Deliveries / Recepción y Entregas</button>
   <button class="nl" id="nl-tickets" style="display:none" onclick="navigateToTool('tickets')"><span>🛠</span>IT Support / Soporte de TI</button>
-  <button class="nl" id="nl-credcola" style="display:none" onclick="navigateToTool('credcola')"><span>⚖️</span>Credit decisions / Decisiones de crédito <b id="credcola-n" style="display:none;background:#C0392B;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px"></b></button>
   <button class="nl" id="nl-credito" onclick="navigateToTool('credito')"><span>💳</span>Ask SAL Credit / Ask SAL Crédito</button>
   <button class="nl" id="nl-inventario" style="display:none" onclick="navigateToTool('inventario')"><span>📦</span>Inventory upload / Cargar inventario</button>
   <button class="nl" onclick="navigateToTool('notas')"><span>📝</span>My notes / Mis notas</button>
@@ -1364,8 +1363,7 @@ async function loadDashboard() {
   ['card-prescreen', 'card-leadsource', 'nl-prescreen', 'nl-leadsource', 'nl-board'].forEach(id => { const c = document.getElementById(id); if (c) c.style.display = canSeeStoreTools ? '' : 'none'; });
   // Daniels Board stays "Soon" for everyone except the people the server allows (admins, Ted, Héctor...).
   try{ DH.rpc('board_puede').then(ok=>{ const b=document.getElementById('nl-board'); if(!b||ok!==true) return; b.disabled=false; b.removeAttribute('aria-disabled'); b.removeAttribute('title'); b.style.opacity=''; b.style.cursor=''; b.style.display=''; const sm=b.querySelector('small'); if(sm) sm.remove(); b.onclick=()=>{ location.href='board.html'; }; }).catch(()=>{}); }catch(e){}
-  try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credcola'); if(!b||!s)return; window.CC_AUTH=!!(s.decisor||s.aprobador); if(s.decisor||(s.aprobador&&s.pendientes>0)){ b.style.display=''; var n=document.getElementById('credcola-n'); if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; } }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
-  try{ DH.rpc('credito_puede').then(ok=>{ const n=document.getElementById('nl-credito'); if(n&&ok!==true){ const s=n.querySelector('span'); if(s) s.textContent='🔒'; n.title='Credit approvers only / Solo aprobadores de crédito'; } }).catch(()=>{}); }catch(e){}
+  try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credito'); if(!b||!s)return; window.CC_AUTH=!!(s.decisor||s.aprobador); var sp=b.querySelector('span'); if(sp)sp.textContent=window.CC_AUTH?'💳':'🔒'; b.title=window.CC_AUTH?'':'Credit approvers only / Solo aprobadores de crédito'; var n=document.getElementById('credcola-n'); if(!n){n=document.createElement('b');n.id='credcola-n';n.style.cssText='display:none;background:#C0392B;color:#fff;border-radius:999px;padding:1px 8px;font-size:12px;margin-left:6px';b.appendChild(n);} if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
   try{ DH.rpc('inventario_puede').then(ok=>{ const n=document.getElementById('nl-inventario'); if(n&&ok===true) n.style.display=''; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('tickets_mi_rol').then(r=>{ const n=document.getElementById('nl-tickets'); if(n&&r&&r.reporta) n.style.display=''; const c=document.getElementById('card-it'); if(c&&r&&r.reporta) c.style.display=''; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('logistica_mi_acceso').then(r=>{ const n=document.getElementById('nl-logistica'); if(n&&r&&(r.rec||r.ndd)) n.style.display=''; }).catch(()=>{}); }catch(e){}
@@ -1599,7 +1597,6 @@ const TOOL_URLS = {
   logistica: 'logistica.html',
   tickets: 'tickets.html',
   tiinfo: 'ti-info.html',
-  credcola: 'credito-cola.html',
   inventario: 'inventario.html', credito: 'credito.html'
 };
 
