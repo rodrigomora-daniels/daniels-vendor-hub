@@ -43,7 +43,7 @@
 <script src="dh-chrome.js" defer></script>
 </head>
 <body>
-<header><div class="t"><img src="sal/sal-avatar-48.png" alt="SAL"><h1>Ask SAL Credit<small>Approver assistant / Asistente del aprobador</small></h1></div><a href="index.html">← Home / Inicio</a></header>
+<header><div class="t"><img src="sal/sal-avatar-48.png" alt="SAL"><h1>Ask SAL Credit<small>Approver assistant / Asistente del aprobador</small></h1></div><span style="display:flex;gap:14px;align-items:center"><a id="toq" href="credito-cola.html" class="hide" style="font-weight:700">⚖️ Credit decisions / Decisiones</a><a href="index.html">← Home / Inicio</a></span></header>
 <main>
   <div class="card hide" id="deny"><p class="err" id="denyt"></p></div>
   <div id="app" class="hide">
@@ -354,7 +354,7 @@ async function loadList(){
   }catch(e){}
 }
 (async function init(){
-  try{ const ok=await DH.rpc('credito_puede'); if(ok!==true) throw 0; $('app').classList.remove('hide'); loadList(); }
+  try{ const ok=await DH.rpc('credito_puede'); if(ok!==true) throw 0; $('app').classList.remove('hide'); loadList(); try{ const st=await DH.rpc('credito_cola_estado'); if(st&&(st.decisor||st.pendientes>0)){ $('toq').classList.remove('hide'); if(st.pendientes>0)$('toq').textContent='⚖️ '+tr('Credit decisions / Decisiones')+' ('+st.pendientes+')'; } }catch(e){} }
   catch(e){ $('deny').classList.remove('hide'); $('denyt').textContent=tr('This section is only for credit approvers. / Esta sección es solo para aprobadores de crédito.'); }
 })();
 </script>
