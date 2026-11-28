@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Credit decisions / Decisiones de crédito</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32;--amber:#B26A00}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff}
+  header .t{display:flex;align-items:center;gap:10px} header img{width:40px;height:40px;border-radius:50%;background:#fff}
+  header h1{font-size:17px;line-height:1.15} header small{display:block;font-size:12px;opacity:.8;font-weight:400} header a{color:var(--lt);font-size:14px;text-decoration:none}
+  main{max-width:720px;margin:0 auto;padding:14px 12px 70px}
+  .card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 0 #dfe5ee,0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:12px}
+  .card.pend{border-left:6px solid var(--gold)}
+  .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .big{font-size:20px;font-weight:700;color:var(--navy);line-height:1.2}
+  .sub{font-size:13px;color:var(--gray);margin-top:2px}
+  .dp{background:#FFF4E0;border-radius:10px;padding:9px 12px;margin:10px 0;font-size:15px}
+  .dp b{color:var(--navy)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .chip{border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:700;background:#eef1f6;color:var(--ink)}
+  .chip.bad{background:#fde8e6;color:var(--red)} .chip.good{background:#e3f4e5;color:var(--green)}
+  .facts{font-size:14px;line-height:1.45;background:#F4F6FA;border-radius:10px;padding:9px 12px;margin:8px 0}
+  .sal{border:1px solid #cfd7e3;border-radius:10px;padding:10px 12px;margin:10px 0}
+  .badge{display:inline-block;border-radius:999px;padding:4px 12px;font-weight:700;font-size:13.5px;color:#fff}
+  .b-aprobado{background:var(--green)}.b-aprobado_condiciones{background:var(--amber)}.b-escalado{background:#6a4fb3}.b-externo{background:#37607a}.b-rechazado{background:var(--red)}
+  .sal p{font-size:14px;line-height:1.45;margin-top:6px}
+  .warn{background:#FFF4E0;border-radius:8px;padding:7px 10px;font-size:13px;margin-top:6px}
+  details.codes{margin-top:6px;font-size:13px} details.codes summary{cursor:pointer;color:var(--gray)} details.codes li{list-style:none;padding:4px 0;border-top:1px solid #eef1f6} details.codes code{font-weight:700;color:var(--navy);margin-right:6px}
+  .btn{border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:48px;padding:0 16px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)}
+  .btn.g{background:var(--green)} .btn.y{background:var(--amber)} .btn.r{background:var(--red)} .btn.x{background:#37607a}
+  .btn:disabled{opacity:.5}
+  .prim{width:100%;margin:6px 0 2px;font-size:16px;min-height:54px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px} .row .btn{flex:1 1 130px}
+  .panel{background:#F7F9FC;border:1px solid #dfe5ee;border-radius:10px;padding:10px 12px;margin-top:10px}
+  .panel label{display:block;font-size:13px;font-weight:600;margin:8px 0 4px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
+  .qk{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px} .qk button{flex:0 0 auto;min-height:40px;padding:0 12px;font-size:14px}
+  .okm{color:var(--green);font-weight:700;font-size:14px;margin-top:8px}.errm{color:var(--red);font-weight:700;font-size:14px;margin-top:8px}
+  .done{font-size:14px;line-height:1.45}
+  .legal{font-size:12px;color:var(--gray);line-height:1.4;margin-top:8px}
+  h2{font-size:15px;color:var(--navy);margin:14px 2px 8px}
+  .empty{color:var(--gray);padding:22px 4px;font-size:15px;text-align:center}
+  .hide{display:none!important}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+</head>
+<body>
+<header><div class="t"><img src="sal/sal-avatar-48.png" alt="SAL"><h1>Credit decisions<small>Final decision queue / Cola de decisión final</small></h1></div><a href="index.html">← Home / Inicio</a></header>
+<main>
+  <div class="card hide" id="deny"><p class="errm" id="denyt"></p></div>
+  <div id="app" class="hide">
+    <p class="sub" id="intro" style="margin:0 2px 10px"></p>
+    <div id="pend"></div>
+    <h2 id="h-done" class="hide"></h2>
+    <div id="done"></div>
+  </div>
+</main>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n==null||n===''||isNaN(+n))?'—':'$'+Number(n).toLocaleString('en-US');
+const REC={aprobado:'Approve / Aprobar',aprobado_condiciones:'Approve with conditions / Aprobar con condiciones',escalado:'Needs judgment / Requiere criterio',externo:'External or split / Externo o split',rechazado:'Decline / Rechazar'};
+const OUT={aprobado:'🟢 Approved / Aprobado',aprobado_condiciones:'🟡 Approved with condition / Aprobado con condición',rechazado:'🔴 Not approved / No aprobado',externo:'↗ Routed external / Enviado a externo'};
+const PR={furniture:'Furniture / Muebles',mattress:'Mattress / Colchón',appliances:'Appliances / Electrodomésticos',electronics:'Electronics / Electrónicos',seasonal:'Seasonal / Estacionales',iphone:'iPhone / Apple'};
+const MO={sin_oferta:'Infinity gave no offer / Infinity no dio oferta',dp_bajo:'Customer wants lower down payment / Cliente quiere menos enganche',monto:'Amount over cap / Monto sobre el tope',atraso:'Late history / Historial de atrasos',gerente:'Manager request / Pedido de gerencia',otro:'Other / Otro'};
+const RZ=[['fico_bajo','Credit score below requirement / Score de crédito bajo el requisito'],['atrasos','History of late payments / Historial de atrasos'],['dp_insuf','Insufficient down payment / Enganche insuficiente'],['monto','Amount over guideline / Monto sobre la guía'],['cofirmante','Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante'],['otra','Other (explain in note) / Otra (explica en la nota)']];
+let D={decisor:false,items:[]}, SIG='', PANEL={}, BUSY=false;
+function ago(t){const m=Math.max(0,Math.round((Date.now()-new Date(t).getTime())/60000));return m<1?tr('just now / ahora mismo'):m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+' d';}
+function errText(x){const c=(x&&(x.code||x.message))||'';
+  if(/PT423/.test(c))return tr('Blocked by hard rule HR-09: $0 down payment is not allowed below 600 FICO. / Bloqueado por la regla dura HR-09: no se permite enganche $0 con FICO menor a 600.');
+  if(/PT424/.test(c))return tr('Add a written reason: this is below the FICO floor or the down payment minimum. / Escribe el motivo: está por debajo del piso de FICO o del enganche mínimo.');
+  if(/PT422/.test(c))return tr('Missing condition or reason. / Falta la condición o el motivo.');
+  if(/PT403/.test(c))return tr('No access. / Sin acceso.');
+  return tr('Could not save. Try again. / No se pudo guardar. Intenta de nuevo.');}
+function chips(d){const o=[];
+  o.push(d.existente?'<span class="chip good">'+esc(tr('Existing Daniels customer / Cliente de Daniels'))+'</span>':'<span class="chip">'+esc(tr('New to Daniels / Nuevo en Daniels'))+'</span>');
+  const late=+d.late||0; o.push(late>0?'<span class="chip bad">'+esc(tr('Max '+late+' days late / Máx. '+late+' días de atraso'))+'</span>':'<span class="chip good">'+esc(tr('No late history seen / Sin atrasos vistos'))+'</span>');
+  if(d.bad)o.push('<span class="chip bad">'+esc(tr('Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante'))+'</span>');
+  if(d.autozone)o.push('<span class="chip">Auto-Zone</span>');
+  return '<div class="chips">'+o.join('')+'</div>';}
+function salBox(r,d){const rec=r.recomendacion||'escalado';
+  const codes=(r.codes||[]).map(c=>'<li><code>'+esc(c.c)+'</code>'+esc(tr(c.t))+'</li>').join('');
+  const warns=(r.warns||[]).concat(r.notes||[]).slice(0,4).map(w=>'<div class="warn">'+esc(tr(w))+'</div>').join('');
+  const kv=[r.dp!=null?money(r.dp)+(r.dp_pct!=null?' ('+r.dp_pct+'%)':''):null,r.plazo?r.plazo+' '+tr('mo / meses'):null,r.pago?'~'+money(r.pago)+tr('/mo / /mes'):null].filter(Boolean).join(' · ');
+  return '<div class="sal"><span class="badge b-'+esc(rec)+'">'+esc(tr('SAL: / SAL: '))+esc(tr(REC[rec]||rec))+'</span> <span class="sub">'+esc(r.regla?'· '+r.regla:'')+'</span>'
+    +(kv?'<p><b>'+esc(kv)+'</b></p>':'')+(r.sugerencia&&r.sugerencia.texto?'<p>'+esc(tr(r.sugerencia.texto))+'</p>':'')+warns
+    +(codes?'<details class="codes"><summary>'+esc(tr('Reason codes / Códigos de razón'))+'</summary><ul>'+codes+'</ul></details>':'')+'</div>';}
+function primary(q){const r=q.resultado||{},d=q.datos||{},rec=r.recomendacion;
+  const off=d.dp===''||d.dp==null?null:+d.dp, min=(r.dp==null||r.dp==='')?null:+r.dp;
+  if(rec==='aprobado')return {t:'🟢 '+tr('Approve as SAL suggests / Aprobar como sugiere SAL'),c:'g',a:{decision:'aprobado',dp:null,nota:'',razon:''}};
+  if(rec==='aprobado_condiciones'&&min!=null&&(off==null||min>off))return {t:'🟡 '+tr('Approve if down payment is ' +money(min)+' / Aprobar si el enganche es '+money(min)),c:'y',a:{decision:'aprobado_condiciones',dp:min,nota:tr('Per SAL: down payment '+money(min)+' / Según SAL: enganche '+money(min)),razon:''}};
+  if(rec==='externo')return {t:'↗ '+tr('Route external / Enviar a externo'),c:'x',a:{decision:'externo',dp:null,nota:'',razon:''}};
+  return null;}
+function panelHtml(q){const p=PANEL[q.id]; if(!p)return '';
+  const d=q.datos||{},r=q.resultado||{};
+  if(p.mode==='approve'){const f=+d.fico, low=(f&&f<550);
+    return '<div class="panel"><b>'+esc(tr('Confirm approval / Confirmar aprobación'))+'</b>'
+     +(low?'<div class="warn">'+esc(tr('Below the 550 FICO floor: a written reason is required. / Debajo del piso de 550 de FICO: se requiere un motivo escrito.'))+'</div>':'')
+     +'<label>'+esc(tr('Note (optional) / Nota (opcional)'))+'</label><textarea data-f="nota" rows="2" maxlength="300">'+esc(p.nota||'')+'</textarea>'
+     +'<div class="row"><button class="btn g" data-act="send" data-id="'+q.id+'">'+esc(tr('Confirm 🟢 Approve / Confirmar 🟢 Aprobar'))+'</button><button class="btn alt" data-act="close" data-id="'+q.id+'">'+esc(tr('Cancel / Cancelar'))+'</button></div></div>';}
+  if(p.mode==='cond'){const base=+d.dp||0;
+    return '<div class="panel"><b>'+esc(tr('Approve with a condition / Aprobar con condición'))+'</b>'
+     +'<label>'+esc(tr('Required down payment ($) / Enganche requerido ($)'))+'</label><input data-f="dp" type="number" inputmode="decimal" min="0" value="'+esc(p.dp==null?'':p.dp)+'">'
+     +'<div class="qk">'+[100,200,300].map(n=>'<button type="button" class="btn alt" data-act="plus" data-n="'+n+'" data-id="'+q.id+'">+$'+n+'</button>').join('')+(r.dp!=null?'<button type="button" class="btn alt" data-act="setdp" data-n="'+esc(r.dp)+'" data-id="'+q.id+'">'+esc(tr('SAL min / Mín. SAL'))+' '+money(r.dp)+'</button>':'')+'</div>'
+     +'<label>'+esc(tr('Quick note / Nota rápida'))+'</label><textarea data-f="nota" rows="2" maxlength="300" placeholder="'+esc(tr('e.g. only if down payment goes up / ej. solo si sube el enganche'))+'">'+esc(p.nota||'')+'</textarea>'
+     +'<div class="row"><button class="btn y" data-act="send" data-id="'+q.id+'">'+esc(tr('Send 🟡 condition / Enviar 🟡 condición'))+'</button><button class="btn alt" data-act="close" data-id="'+q.id+'">'+esc(tr('Cancel / Cancelar'))+'</button></div></div>';}
+  if(p.mode==='decline'){
+    return '<div class="panel"><b>'+esc(tr('Reason for not approving (required) / Motivo para no aprobar (obligatorio)'))+'</b>'
+     +'<select data-f="razon"><option value="">'+esc(tr('Choose a reason / Elige un motivo'))+'</option>'+RZ.map(z=>'<option value="'+z[0]+'"'+(p.razon===z[0]?' selected':'')+'>'+esc(tr(z[1]))+'</option>').join('')+'</select>'
+     +'<label>'+esc(tr('Note (optional) / Nota (opcional)'))+'</label><textarea data-f="nota" rows="2" maxlength="300">'+esc(p.nota||'')+'</textarea>'
+     +'<div class="row"><button class="btn r" data-act="send" data-id="'+q.id+'">'+esc(tr('Send 🔴 Not approved / Enviar 🔴 No aprobado'))+'</button><button class="btn alt" data-act="close" data-id="'+q.id+'">'+esc(tr('Cancel / Cancelar'))+'</button></div>'
+     +'<p class="legal">'+esc(tr('Adverse-action notices stay with the approver. / Los avisos de acción adversa los hace el aprobador.'))+'</p></div>';}
+  return '';}
+function pendCard(q){const d=q.datos||{},r=q.resultado||{},pr=primary(q);
+  const f=+d.fico, hard=(f&&f<600&&(+d.dp||0)<=0);
+  return '<div class="card pend" data-q="'+q.id+'"><div class="top"><div><div class="big">FICO '+esc(d.fico||'—')+(d.score&&d.score!=='U'?' · '+esc(d.score):'')+' · '+money(d.monto)+'</div>'
+   +'<div class="sub">'+esc(tr(PR[d.producto]||d.producto||''))+(d.motivo?' · '+esc(tr(MO[d.motivo]||d.motivo)):'')+'</div></div><div class="sub" style="text-align:right">'+esc(q.por||'')+'<br>'+esc(ago(q.creado))+'</div></div>'
+   +'<div class="dp">'+esc(tr('Customer offers / Cliente ofrece'))+' <b>'+money(d.dp||0)+'</b> '+esc(tr('down / de enganche'))+(r.dp!=null?' · '+esc(tr('System requires / El sistema pide'))+' <b>'+money(r.dp)+'</b>':'')+(d.plazo?' · '+esc(d.plazo)+' '+esc(tr('mo / meses')):'')+'</div>'
+   +chips(d)+(q.claves?'<div class="facts">'+esc(q.claves)+'</div>':'')+salBox(r,d)
+   +(pr?'<button class="btn prim '+pr.c+'" data-act="prim" data-id="'+q.id+'">'+esc(pr.t)+'</button>':'<p class="sub" style="margin-top:6px">'+esc(tr('SAL needs your judgment on this one. / SAL necesita tu criterio en este caso.'))+'</p>')
+   +'<div class="row">'+(hard?'':'<button class="btn alt" data-act="open" data-m="approve" data-id="'+q.id+'">🟢 '+esc(tr('Approve / Aprobar'))+'</button><button class="btn alt" data-act="open" data-m="cond" data-id="'+q.id+'">🟡 '+esc(tr('Condition / Condición'))+'</button>')
+   +'<button class="btn alt" data-act="open" data-m="decline" data-id="'+q.id+'">🔴 '+esc(tr('Don\'t approve / No aprobar'))+'</button></div>'
+   +(hard?'<div class="warn">'+esc(tr('Hard rule HR-09: $0 down payment is not allowed below 600 FICO. To approve, use a condition with a down payment. / Regla dura HR-09: no se permite enganche $0 con FICO menor a 600. Para aprobar, usa una condición con enganche.'))+'</div>':'')
+   +(hard?'<div class="row"><button class="btn alt" data-act="open" data-m="cond" data-id="'+q.id+'">🟡 '+esc(tr('Condition / Condición'))+'</button></div>':'')
+   +panelHtml(q)+'<p class="errm hide" id="m-'+q.id+'" role="alert"></p></div>';}
+function doneCard(q){const d=q.datos||{};
+  return '<div class="card"><div class="top"><div class="big" style="font-size:16px">FICO '+esc(d.fico||'—')+' · '+money(d.monto)+'</div><div class="sub" style="text-align:right">'+esc(q.por||'')+'</div></div>'
+   +'<div class="done"><b>'+esc(tr(OUT[q.decision]||q.decision||''))+'</b> · '+esc(q.decidio||'')+' · '+esc(ago(q.decidido_at))+(q.dp_nuevo!=null?'<br>'+esc(tr('Down payment / Enganche'))+': <b>'+money(q.dp_nuevo)+'</b>':'')+(q.razon?'<br>'+esc(tr((RZ.find(z=>z[0]===q.razon)||[0,q.razon])[1])):'')+(q.decision_nota?'<br>'+esc(q.decision_nota):'')+'</div></div>';}
+function render(force){
+  const sig=JSON.stringify(D.items.map(q=>[q.id,q.estado,q.decision]));
+  if(!force&&sig===SIG)return; SIG=sig;
+  const p=D.items.filter(q=>q.estado==='pendiente'), dn=D.items.filter(q=>q.estado!=='pendiente');
+  $('intro').textContent=D.decisor?tr('Cases waiting for a final decision. The first person to decide closes it for everyone. / Casos esperando decisión final. Quien decide primero lo cierra para todos.'):tr('Your cases sent for a final decision. / Tus casos enviados a decisión final.');
+  $('pend').innerHTML=p.length?p.map(D.decisor?pendCard:q=>statusCard(q)).join(''):'<div class="card"><p class="empty">'+esc(tr('Nothing waiting. 🎉 / Nada pendiente. 🎉'))+'</p></div>';
+  $('h-done').textContent=tr('Recently decided (2 days) / Decididos recientemente (2 días)'); $('h-done').classList.toggle('hide',!dn.length);
+  $('done').innerHTML=dn.map(doneCard).join('');
+}
+function statusCard(q){const d=q.datos||{};return '<div class="card pend"><div class="big" style="font-size:16px">FICO '+esc(d.fico||'—')+' · '+money(d.monto)+'</div><div class="sub">'+esc(tr('Waiting for a decision… sent / Esperando decisión… enviado'))+' '+esc(ago(q.creado))+'</div></div>';}
+async function load(force){ if(BUSY)return; try{ D=await DH.rpc('credito_cola_listar'); }catch(e){ return; } if(Object.keys(PANEL).length&&!force){ const open=document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName); if(open)return; } render(force); }
+function val(id,f){const c=document.querySelector('[data-q="'+id+'"]'); const e=c&&c.querySelector('[data-f="'+f+'"]'); return e?e.value:'';}
+async function send(id,a){
+  const m=$('m-'+id); m.classList.add('hide'); BUSY=true;
+  try{ const r=await DH.rpc('credito_cola_decidir',{p_id:id,p_decision:a.decision,p_nota:a.nota||'',p_dp_nuevo:(a.dp===''||a.dp==null)?null:+a.dp,p_razon:a.razon||''});
+    if(r&&r.ok===false&&r.ya){ m.textContent=tr('Already decided by '+(r.por||'someone')+'. / Ya lo decidió '+(r.por||'alguien')+'.'); m.classList.remove('hide'); delete PANEL[id]; BUSY=false; await load(true); return; }
+    delete PANEL[id]; BUSY=false; await load(true);
+  }catch(x){ BUSY=false; m.textContent=errText(x); m.classList.remove('hide'); }
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-act]'); if(!b)return; const id=b.dataset.id, q=D.items.find(x=>x.id===id); if(!q)return; const act=b.dataset.act;
+  if(act==='prim'){ const pr=primary(q); if(pr){ b.disabled=true; send(id,pr.a).then(()=>{b.disabled=false;}); } return; }
+  if(act==='open'){ const m=b.dataset.m; PANEL[id]={mode:m, dp:(m==='cond'?((q.resultado&&q.resultado.dp!=null)?q.resultado.dp:((+q.datos.dp||0)+100)):null), nota:'', razon:''}; render(true); return; }
+  if(act==='close'){ delete PANEL[id]; render(true); return; }
+  if(act==='plus'||act==='setdp'){ const p=PANEL[id]; if(!p)return; const cur=+val(id,'dp')||+q.datos.dp||0; p.dp=(act==='plus')?cur+(+b.dataset.n):+b.dataset.n; p.nota=val(id,'nota'); render(true); return; }
+  if(act==='send'){ const p=PANEL[id]; if(!p)return; const nota=val(id,'nota').trim(), m=$('m-'+id);
+    if(p.mode==='approve'){ if(+q.datos.fico<550&&!nota){ m.textContent=errText({code:'PT424'}); m.classList.remove('hide'); return; } send(id,{decision:'aprobado',dp:null,nota,razon:''}); }
+    else if(p.mode==='cond'){ const dp=val(id,'dp'); if(dp===''&&!nota){ m.textContent=errText({code:'PT422'}); m.classList.remove('hide'); return; } send(id,{decision:'aprobado_condiciones',dp:dp===''?null:+dp,nota,razon:''}); }
+    else if(p.mode==='decline'){ const rz=val(id,'razon'); if(!rz||(rz==='otra'&&!nota)){ m.textContent=tr('Choose a reason (and explain if "Other"). / Elige un motivo (y explica si es "Otra").'); m.classList.remove('hide'); return; } send(id,{decision:'rechazado',dp:null,nota,razon:rz}); } }
+});
+document.addEventListener('input',e=>{const c=e.target.closest('[data-q]'); if(!c)return; const p=PANEL[c.dataset.q]; if(!p)return; const f=e.target.dataset.f; if(f)p[f]=e.target.value;});
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden)load(); });
+(async()=>{
+  if(!DH.token()){location.href='index.html';return;}
+  let s=null; try{ s=await DH.rpc('credito_cola_estado'); }catch(e){}
+  if(!s||(!s.decisor&&!s.aprobador)){ $('deny').classList.remove('hide'); $('denyt').textContent=tr('This section is only for credit approvers and decision-makers. / Esta sección es solo para aprobadores y decisores de crédito.'); return; }
+  $('app').classList.remove('hide'); await load(true); setInterval(()=>{ if(!document.hidden)load(); },15000);
+})();
+</script>
+</body>
+</html>

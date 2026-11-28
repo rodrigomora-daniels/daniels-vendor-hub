@@ -101,6 +101,13 @@
       <h2 style="margin-top:14px" id="h-dec"></h2>
       <div class="dec" id="decb"></div>
       <p id="dmsg" role="status" style="margin-top:6px"></p>
+      <div id="qbox" style="margin-top:14px;border-top:1px solid #eef1f6;padding-top:12px">
+        <h2 id="h-q" style="margin-bottom:4px"></h2><p class="mut" id="p-q"></p>
+        <label id="l-qk"></label><textarea id="qk" rows="2" maxlength="400"></textarea>
+        <button class="btn" type="button" id="qsend" style="margin-top:10px;width:100%"></button>
+        <p id="qmsg" role="status" style="margin-top:8px"></p>
+        <div id="qstat"></div>
+      </div>
     </div>
 
     <div class="card">
@@ -128,6 +135,7 @@ const T={
  'h-cases':'Recent cases (7 days) / Casos recientes (7 días)','p-cases':'Visible to all credit approvers. / Visible para todos los aprobadores de crédito.','h-stats':'Agreement with the algorithm (90 days) / Coincidencia con el algoritmo (90 días)',
  'rlegal':'SAL recommends; you decide. Rules come from the Infinity X090 quick guide (Nov 17, 2026). Estimated payments use prescreener APRs and are not an offer. If you decline or change terms, record the real reason; adverse-action notices stay with the approver. / SAL recomienda; tú decides. Las reglas vienen de la guía rápida X090 de Infinity (17 nov 2026). Los pagos estimados usan APR del prescreener y no son una oferta. Si niegas o cambias términos, registra el motivo real; los avisos de acción adversa siguen siendo del aprobador.'
 };
+T['h-q']='Need a final decision? / ¿Necesitas decisión final?';T['p-q']='Sends this case to Rodrigo, Maricela, Ted and Dani with a notification. They see the key data and SAL\'s suggestion and answer here. / Envía este caso a Rodrigo, Maricela, Ted y Dani con una notificación. Ven los datos clave y la sugerencia de SAL y responden aquí.';T['l-qk']='Key facts about the customer (optional) / Datos clave del cliente (opcional)';T['qsend']='⚖️ Send for final decision / Enviar a decisión final';
 T['newcase']=T['newcase2']='🔄 Next customer / Siguiente cliente';
 T['s-drop']='Press Ctrl+V (or Cmd+V) anywhere on this page, drop files here, or use the button. SAL reads them and gives its recommendation right away. If something is missing it tells you exactly what to add. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra archivos aquí o usa el botón. SAL los lee y te da su recomendación al momento. Si falta algo, te dice exactamente qué agregar. Las imágenes no se guardan.';
 T['l-manual']='Enter or correct data by hand (only if you have no screenshots or files) / Capturar o corregir datos a mano (solo si no tienes capturas ni archivos)';
@@ -151,7 +159,7 @@ function showRes(r){
   $('rcodes').innerHTML=(r.codes||[]).map(c=>`<li data-no-i18n><code>${c.c}</code>${tr(c.t).replace(/</g,'&lt;')}</li>`).join('')+(r.externo&&r.recomendacion!=='externo'?`<li data-no-i18n><code>ALT</code>${tr('Alternative / Alternativa')}: ${r.externo}</li>`:'');
   const D=[['aprobado','Approved / Aprobé'],['aprobado_condiciones','Approved with conditions / Aprobé con condiciones'],['externo','External / Externo'],['rechazado','Declined / Rechacé'],['escalado','Escalated / Escalé']];
   $('decb').innerHTML=D.map(d=>`<button class="btn alt" data-d="${d[0]}" data-no-i18n>${tr(d[1])}</button>`).join('');
-  $('dmsg').textContent=''; $('res').scrollIntoView({behavior:'smooth'}); loadExp();
+  qReset(true); $('dmsg').textContent=''; $('res').scrollIntoView({behavior:'smooth'}); loadExp();
 }
 
 // Historical experience (anonymous aggregates from Infinity quotations 2023-2026). Informational only: it is never a credit rule.
@@ -186,7 +194,7 @@ $('go').addEventListener('click',async()=>{
 });
 
 // ---- Screenshots: paste / attach / drop -> SAL fills the form ----
-let SHOTS=[], INF=null;
+let SHOTS=[], INF=null, NOTAS='', CURQ=null, QT=null;
 function dataUrl(file){return new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1600,k=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.85));};im.onerror=no;im.src=fr.result;};fr.onerror=no;fr.readAsDataURL(file);});}
 function drawTh(){ $('th').innerHTML=SHOTS.map((u,i)=>`<div><img src="${u}" alt=""><button type="button" data-i="${i}" aria-label="remove">×</button></div>`).join(''); $('read').classList.toggle('hide',!SHOTS.length); }
 
@@ -291,7 +299,7 @@ async function readShots(){
     const r=await DH.creditRead(SHOTS); const f=r.fields||{}; INF=f.infinity||null;
     fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);
     fill('producto',f.producto);fill('bad',f.bad,true);fill('existente',f.existente,true);
-    m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
+    NOTAS=f.notas||''; m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
   }catch(x){ if(x.code==='NO_KEY'||x.code==='LLM_401'||x.code==='LLM_402'||x.code==='LLM_429'){ try{ await ocrFallback(); $('read').disabled=false; return; }catch(e2){} }
     m.className='err'; $('manual').open=true; m.textContent=x.code==='NO_KEY'?tr('Screenshot reading is not enabled yet. Type the fields below. / La lectura de capturas aún no está activa. Captura los campos abajo.'):x.code==='PT403'?tr('No access. / Sin acceso.'):tr('Could not read the screenshots. Type the fields below. / No se pudieron leer las capturas. Captura los campos abajo.')+' ('+String((x&&x.message)||x).slice(0,80)+')'; }
   $('read').disabled=false;
@@ -299,7 +307,7 @@ async function readShots(){
 
 // Clear everything so the next customer starts clean (the saved record stays for statistics; attachments are never saved).
 function resetCase(){
-  SHOTS=[]; PDFTEXT=''; INF=null; CUR=null; drawTh();
+  SHOTS=[]; PDFTEXT=''; INF=null; CUR=null; NOTAS=''; qReset(false); drawTh();
   ['fico','monto','dp','plazo','ingreso','deudas','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
   $('late').value='0'; $('score').value='U'; $('score').classList.remove('fromshot');
   ['bad','autozone','existente'].forEach(i=>{$(i).checked=false;});
@@ -310,6 +318,33 @@ function resetCase(){
 }
 $('newcase').onclick=$('newcase2').onclick=resetCase;
 document.querySelectorAll('input,select').forEach(el=>el.addEventListener('input',()=>el.classList.remove('fromshot')));
+
+// ---- Send for final decision (decision-makers get a push; the answer appears here) ----
+const QOUT={aprobado:'🟢 Approved / Aprobado',aprobado_condiciones:'🟡 Approved with condition / Aprobado con condición',rechazado:'🔴 Not approved / No aprobado',externo:'↗ Route external / Enviar a externo'};
+function qReset(prefill){
+  CURQ=null; if(QT){clearInterval(QT);QT=null;}
+  $('qstat').innerHTML=''; $('qmsg').textContent=''; $('qmsg').className=''; $('qsend').disabled=false; $('qsend').classList.remove('hide');
+  if(prefill){ const d=CUR?{existente:$('existente').checked,late:+$('late').value||0,bad:$('bad').checked}:{};
+    const f=[]; if(d.existente)f.push(tr('Existing Daniels customer. / Cliente de Daniels.')); if(d.late>0)f.push(tr('Max '+d.late+' days late. / Máx. '+d.late+' días de atraso.')); if(d.bad)f.push(tr('Returned check, charge-off or co-signer. / Cheque devuelto, cargo incobrable o cofirmante.')); if(NOTAS)f.push(NOTAS);
+    $('qk').value=f.join(' ').slice(0,400); } else $('qk').value='';
+}
+async function qPoll(){
+  if(!CURQ)return;
+  try{ const o=await DH.rpc('credito_cola_listar'); const q=(o.items||[]).find(x=>x.id===CURQ); if(!q)return;
+    if(q.estado==='pendiente'){ $('qstat').innerHTML='<div class="warn" data-no-i18n>⏳ '+tr('Waiting for a decision… sent / Esperando decisión… enviado')+' '+Math.max(0,Math.round((Date.now()-new Date(q.creado))/60000))+' min</div>'; return; }
+    clearInterval(QT);QT=null;
+    const rz=q.razon?'<br>'+tr(({fico_bajo:'Credit score below requirement / Score de crédito bajo el requisito',atrasos:'History of late payments / Historial de atrasos',dp_insuf:'Insufficient down payment / Enganche insuficiente',monto:'Amount over guideline / Monto sobre la guía',cofirmante:'Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante',otra:'Other / Otra'})[q.razon]||q.razon):'';
+    $('qstat').innerHTML='<div class="sug" data-no-i18n style="font-size:16px"><b>'+tr(QOUT[q.decision]||q.decision)+'</b> · '+String(q.decidio||'').split(' ')[0]+(q.dp_nuevo!=null?'<br>'+tr('Down payment / Enganche')+': <b>'+money(q.dp_nuevo)+'</b>':'')+rz+(q.decision_nota?'<br>'+String(q.decision_nota).replace(/</g,'&lt;'):'')+'</div>';
+    loadList();
+  }catch(e){}
+}
+$('qsend').addEventListener('click',async()=>{
+  if(!CUR||!CUR.id)return; const m=$('qmsg'); m.className='mut'; m.textContent=tr('Sending… / Enviando…'); $('qsend').disabled=true;
+  try{ CURQ=await DH.rpc('credito_cola_enviar',{p_caso:CUR.id,p_claves:$('qk').value||''});
+    m.className='ok'; m.textContent=tr('Sent. Decision-makers were notified; the answer will appear here. / Enviado. Los decisores fueron notificados; la respuesta aparecerá aquí.');
+    $('qsend').classList.add('hide'); qPoll(); QT=setInterval(qPoll,12000);
+  }catch(x){ m.className='err'; m.textContent=(x&&x.code==='PT403')?tr('No access. / Sin acceso.'):tr('Could not send. Try again. / No se pudo enviar. Intenta de nuevo.'); $('qsend').disabled=false; }
+});
 async function loadList(){
   try{ const o=await DH.rpc('credito_listar'); const c=o.casos||[];
     $('cases').innerHTML=c.length?c.map(x=>{const dd=x.datos||{},rs=x.resultado||{};
