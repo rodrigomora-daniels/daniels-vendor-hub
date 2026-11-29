@@ -15,7 +15,11 @@
   var small = Math.min(screen.width || 9999, screen.height || 9999) <= 600;
   var touch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
   var w = window.innerWidth || document.documentElement.clientWidth || 0;
-  var forced = f === '1' || (f !== '0' && small && touch && w > 700);
+  // A phone turned sideways is NOT "Desktop site" mode: its page width simply equals the long side of its screen.
+  // Only a page much wider than the screen's long side means the browser is faking a ~980px desktop page.
+  var longSide = Math.max(screen.width || 0, screen.height || 0);
+  var desktopMode = !longSide || w > longSide * 1.08;
+  var forced = f === '1' || (f !== '0' && small && touch && w > 700 && desktopMode);
   if (!forced || w <= VW + 40) return;
   var root = document.documentElement;
   root.classList.add('dh-phone');

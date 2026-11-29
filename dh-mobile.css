@@ -1,3 +1,5 @@
+/* Never let the browser inflate text when the phone is rotated (iOS/Android do this by default and it blows up headers). Every width. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 /* Phone layout (<=700px). Tablets and desktop are untouched. Shared by every page. */
 @media (max-width:700px){
   html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
