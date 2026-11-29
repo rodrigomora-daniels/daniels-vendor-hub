@@ -17,3 +17,26 @@
   dialog,.modal,.dlg{max-width:calc(100vw - 20px)!important}
   h1{font-size:24px}h2{font-size:20px}h3{font-size:17px}
 }
+
+/* Phone held sideways (short screens): the top bar and bottom bar must not eat the content. Shared by every page. */
+@media (orientation:landscape) and (max-height:520px){
+  body > header,.top-bar,.site-header,.cockpit-header{position:static!important;padding:4px 14px!important;padding-left:max(14px,env(safe-area-inset-left))!important;padding-right:max(14px,env(safe-area-inset-right))!important;border-bottom-width:2px!important;min-height:0!important;gap:8px!important;flex-wrap:nowrap!important}
+  body > header h1,.top-bar h1,.site-header h1{font-size:16px!important;line-height:1.2}
+  body > header small{display:none}
+  .dh-logo{margin-right:8px}
+  .dh-logo img{height:22px!important}
+  .dh-home{min-height:32px!important;padding-top:4px!important;padding-bottom:4px!important}
+  .dash-header{padding:4px 14px!important;gap:6px!important}
+  .dash-header .greeting .role{display:none}
+  .dash-header .greeting .name{font-size:15px!important}
+  input,select,textarea{min-height:40px!important}
+  main,.wrap,.container,.page,.content,.dash-content{padding-top:8px!important}
+  h1{font-size:19px}h2{font-size:17px}
+  /* bottom tab bar: one slim row, icon beside the label */
+  #mnav{padding:2px max(6px,env(safe-area-inset-right)) calc(2px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))!important}
+  #mnav button{flex-direction:row!important;gap:6px!important;min-height:38px!important;font-size:13px!important}
+  #mnav button span{font-size:20px!important}
+  body.mnav-open .side{padding-bottom:calc(52px + env(safe-area-inset-bottom))!important}
+  /* chat: more room for messages */
+  .comp textarea{min-height:40px!important}
+}
