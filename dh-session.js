@@ -224,7 +224,7 @@
     function init() {
       if (!document.querySelector('meta[name="dh-i18n"]')) return;
       var st = document.createElement('style');
-      st.textContent = '#dh-lang button{background:transparent;border:0;color:#D6E4F7;font:700 11px Arial,sans-serif;padding:5px 10px;cursor:pointer}#dh-lang button.on{background:#C8922A;color:#fff}';
+      st.textContent = '#dh-lang button{background:transparent;border:0;color:#D6E4F7;font:700 12.5px Arial,sans-serif;padding:5px 10px;cursor:pointer}#dh-lang button.on{background:#C8922A;color:#fff}';
       document.head.appendChild(st);
       var box = document.createElement('div'); box.id = 'dh-lang'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Language');
       var base = 'display:inline-flex;overflow:hidden;border:1px solid rgba(255,255,255,.55);border-radius:16px;background:#1B3A6B;margin-right:12px;flex:none;';

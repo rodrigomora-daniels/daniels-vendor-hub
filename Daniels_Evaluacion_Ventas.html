@@ -14,7 +14,7 @@
   body{font-family:Arial,sans-serif;background:#f0f2f5;min-height:100vh;}
   .top-bar{background:var(--navy);border-bottom:4px solid var(--gold);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
   .top-bar h1{color:var(--white);font-size:18px;}
-  .top-bar .sub{color:var(--ltblue);font-size:12px;margin-top:2px;}
+  .top-bar .sub{color:var(--ltblue);font-size:13px;margin-top:2px;}
   .btn-back{background:transparent;border:1px solid var(--ltblue);color:var(--ltblue);padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-weight:600;}
   .content{max-width:760px;margin:0 auto;padding:24px 20px 60px;}
   .card{background:var(--white);border-radius:14px;padding:26px 24px;box-shadow:0 2px 12px rgba(0,0,0,.07);margin-bottom:20px;}
@@ -25,7 +25,7 @@
   .dim-block{border-top:1px solid #eee;padding-top:20px;margin-top:20px;}
   .dim-block:first-of-type{border-top:none;padding-top:0;margin-top:0;}
   .dim-title{color:var(--navy);font-size:15px;font-weight:700;margin-bottom:4px;}
-  .dim-num{display:inline-block;background:var(--navy);color:var(--white);width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:11px;margin-right:8px;}
+  .dim-num{display:inline-block;background:var(--navy);color:var(--white);width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:12.5px;margin-right:8px;}
   .dim-q{color:var(--dkgray);font-size:14px;font-style:italic;margin-bottom:14px;line-height:1.5;}
   .bars-option{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:2px solid #e8e4dc;border-radius:10px;margin-bottom:8px;cursor:pointer;transition:all .15s;}
   .bars-option:hover{border-color:var(--gold);background:var(--cream);}
@@ -39,7 +39,7 @@
   .btn-primary:active:not(:disabled){opacity:.85;}
   .progress-track{background:#e8e4dc;border-radius:6px;height:8px;overflow:hidden;margin-bottom:6px;}
   .progress-fill{background:var(--gold);height:100%;transition:width .3s;}
-  .progress-label{font-size:12px;color:var(--mgray);text-align:right;margin-bottom:20px;}
+  .progress-label{font-size:13px;color:var(--mgray);text-align:right;margin-bottom:20px;}
   .error-msg{background:#fdecea;border-left:4px solid var(--red);color:var(--red);padding:10px 14px;border-radius:6px;font-size:13px;margin-bottom:16px;display:none;}
   .error-msg.show{display:block;}
   .success-screen{text-align:center;padding:40px 20px;}
@@ -444,12 +444,12 @@ async function showLeadershipSummary() {
   else if (r.estado === 'pocos') body = '<p>Not enough answers yet to protect everyone\'s anonymity. A summary appears once at least 3 people have answered. / Aún no hay suficientes respuestas para proteger el anonimato. El resumen aparece cuando al menos 3 personas hayan contestado.</p>';
   else {
     const L = LEVEL[r.nivel];
-    body = `<div style="border-left:5px solid ${L[1]};padding:10px 14px;background:#f8f6f0;border-radius:8px;margin-bottom:14px;"><strong style="color:${L[1]}">${L[0]}</strong><div style="font-size:13px;margin-top:4px;">${L[2]}</div><div style="font-size:11px;color:var(--mgray);margin-top:6px;">Based on ${r.n} anonymous answers. / Basado en ${r.n} respuestas anónimas.</div></div>
+    body = `<div style="border-left:5px solid ${L[1]};padding:10px 14px;background:#f8f6f0;border-radius:8px;margin-bottom:14px;"><strong style="color:${L[1]}">${L[0]}</strong><div style="font-size:13px;margin-top:4px;">${L[2]}</div><div style="font-size:12.5px;color:var(--mgray);margin-top:6px;">Based on ${r.n} anonymous answers. / Basado en ${r.n} respuestas anónimas.</div></div>
       ${(r.fortalezas || []).length ? `<div style="margin-bottom:10px;"><strong>What your team values / Lo que tu equipo valora</strong><br>${r.fortalezas.map(k => '• ' + titleOf(k)).join('<br>')}</div>` : ''}
       ${(r.oportunidades || []).length ? `<div><strong>Where you can grow / Dónde puedes crecer</strong><br>${r.oportunidades.map(k => '• ' + titleOf(k)).join('<br>')}</div>` : ''}`;
   }
   content.innerHTML = `<div class="card"><h2>My Leadership Summary / Mi Resumen de Liderazgo</h2>${body}
-    <div style="font-size:11px;color:var(--mgray);margin-top:14px;">🔒 This is a group summary. Individual answers are never shown and nobody can tell who answered what. / Este es un resumen del grupo. Nunca se muestran respuestas individuales y nadie puede saber quién contestó qué.</div>
+    <div style="font-size:12.5px;color:var(--mgray);margin-top:14px;">🔒 This is a group summary. Individual answers are never shown and nobody can tell who answered what. / Este es un resumen del grupo. Nunca se muestran respuestas individuales y nadie puede saber quién contestó qué.</div>
     <button class="btn" style="margin-top:10px;background:transparent;color:var(--navy);text-decoration:underline;font-weight:600;" onclick="location.reload()">← Back / Regresar</button></div>`;
 }
 
@@ -463,10 +463,10 @@ async function showRecords() {
   const e = t => String(t == null ? '' : t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const body = rows.length ? rows.map(r => `
     <div style="border:1px solid #e8e4dc;border-radius:10px;padding:12px 14px;margin-bottom:10px;">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>${e(r.evaluado)}</strong><span style="color:var(--mgray);font-size:12px;">${e(r.ciclo)} · ${(r.fecha || '').slice(0, 10)}</span></div>
-      <div style="font-size:12px;color:var(--mgray);margin:2px 0 8px;">Evaluator / Evaluador: ${e(r.evaluador)} · Final: <strong style="color:var(--navy);">${r.score_final ?? '—'}</strong> · KPI: ${r.kpi_pct ?? '—'}% · Behavior / Conducta: ${r.score_conducta ?? '—'}</div>
-      ${(r.kpis || []).map(k => `<div style="display:flex;justify-content:space-between;font-size:12px;padding:2px 0;"><span>${e(k.nombre)}${k.extra ? ' <em>(extra)</em>' : ''} · ${k.peso ?? ''}%</span><span>${k.real} / ${k.meta} ${e(k.unidad)} → <strong>${k.pct ?? '—'}%</strong></span></div>`).join('')}
-      ${r.recomendacion || r.fortalezas || r.debilidades || r.comentarios || r.tendencia || (r.notas || []).length ? `<div style="margin-top:8px;padding:8px 10px;background:#f7f5ef;border-left:3px solid var(--navy);border-radius:6px;font-size:12px;"><strong>🔒 Recommendation / Recomendación:</strong> ${e(({none:'No change / Sin cambio',raise:'Raise / Aumento',promotion:'Promotion / Promoción',transfer:'Transfer / Traslado',termination:'Termination / Terminación'})[r.recomendacion] || '—')}${r.aumento ? ' · $' + e(r.aumento) : ''}${r.fortalezas ? '<br><strong>Strengths:</strong> ' + e(r.fortalezas) : ''}${r.debilidades ? '<br><strong>To improve:</strong> ' + e(r.debilidades) : ''}${r.comentarios ? '<br><strong>Comments:</strong> ' + e(r.comentarios) : ''}${r.ult_aumento_fecha || r.ult_aumento_monto ? '<br><strong>Last increase / Último aumento:</strong> ' + e(r.ult_aumento_fecha || '') + (r.ult_aumento_monto ? ' · $' + e(r.ult_aumento_monto) : '') : ''}${r.tendencia ? '<br><strong>Since last appraisal:</strong> ' + e(({mejoro:'Improved / Ha mejorado',igual:'Little or no change / Poco o ningún cambio',empeoro:'Has gone back / Ha empeorado'})[r.tendencia]) : ''}${r.apto_actual === true || r.apto_actual === false ? '<br><strong>Suited for current work:</strong> ' + (r.apto_actual ? 'Yes / Sí' : 'No') : ''}${r.apto_otro && r.apto_otro !== 'no' ? '<br><strong>Suited for other level:</strong> ' + e(r.apto_otro === 'menor' ? 'Lower / Menor' : 'Higher / Mayor') + (r.apto_expl ? ' — ' + e(r.apto_expl) : '') : ''}${(r.notas || []).length ? '<br><strong>Notes by factor / Notas por factor:</strong>' + r.notas.map(n => '<br>• ' + e(String(n.titulo || n.dimension).split(' / ')[0].slice(0, 60)) + ' (' + e(n.score) + '/5): ' + e(n.texto)).join('') : ''}</div>` : ''}
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><strong>${e(r.evaluado)}</strong><span style="color:var(--mgray);font-size:13px;">${e(r.ciclo)} · ${(r.fecha || '').slice(0, 10)}</span></div>
+      <div style="font-size:13px;color:var(--mgray);margin:2px 0 8px;">Evaluator / Evaluador: ${e(r.evaluador)} · Final: <strong style="color:var(--navy);">${r.score_final ?? '—'}</strong> · KPI: ${r.kpi_pct ?? '—'}% · Behavior / Conducta: ${r.score_conducta ?? '—'}</div>
+      ${(r.kpis || []).map(k => `<div style="display:flex;justify-content:space-between;font-size:13px;padding:2px 0;"><span>${e(k.nombre)}${k.extra ? ' <em>(extra)</em>' : ''} · ${k.peso ?? ''}%</span><span>${k.real} / ${k.meta} ${e(k.unidad)} → <strong>${k.pct ?? '—'}%</strong></span></div>`).join('')}
+      ${r.recomendacion || r.fortalezas || r.debilidades || r.comentarios || r.tendencia || (r.notas || []).length ? `<div style="margin-top:8px;padding:8px 10px;background:#f7f5ef;border-left:3px solid var(--navy);border-radius:6px;font-size:13px;"><strong>🔒 Recommendation / Recomendación:</strong> ${e(({none:'No change / Sin cambio',raise:'Raise / Aumento',promotion:'Promotion / Promoción',transfer:'Transfer / Traslado',termination:'Termination / Terminación'})[r.recomendacion] || '—')}${r.aumento ? ' · $' + e(r.aumento) : ''}${r.fortalezas ? '<br><strong>Strengths:</strong> ' + e(r.fortalezas) : ''}${r.debilidades ? '<br><strong>To improve:</strong> ' + e(r.debilidades) : ''}${r.comentarios ? '<br><strong>Comments:</strong> ' + e(r.comentarios) : ''}${r.ult_aumento_fecha || r.ult_aumento_monto ? '<br><strong>Last increase / Último aumento:</strong> ' + e(r.ult_aumento_fecha || '') + (r.ult_aumento_monto ? ' · $' + e(r.ult_aumento_monto) : '') : ''}${r.tendencia ? '<br><strong>Since last appraisal:</strong> ' + e(({mejoro:'Improved / Ha mejorado',igual:'Little or no change / Poco o ningún cambio',empeoro:'Has gone back / Ha empeorado'})[r.tendencia]) : ''}${r.apto_actual === true || r.apto_actual === false ? '<br><strong>Suited for current work:</strong> ' + (r.apto_actual ? 'Yes / Sí' : 'No') : ''}${r.apto_otro && r.apto_otro !== 'no' ? '<br><strong>Suited for other level:</strong> ' + e(r.apto_otro === 'menor' ? 'Lower / Menor' : 'Higher / Mayor') + (r.apto_expl ? ' — ' + e(r.apto_expl) : '') : ''}${(r.notas || []).length ? '<br><strong>Notes by factor / Notas por factor:</strong>' + r.notas.map(n => '<br>• ' + e(String(n.titulo || n.dimension).split(' / ')[0].slice(0, 60)) + ' (' + e(n.score) + '/5): ' + e(n.texto)).join('') : ''}</div>` : ''}
     </div>`).join('') : '<p>No records yet. / Aún no hay registros.</p>';
   content.innerHTML = `<div class="card"><h2>Evaluation Records / Registro de Evaluaciones</h2>${body}
     <button class="btn" style="margin-top:10px;background:transparent;color:var(--navy);text-decoration:underline;font-weight:600;" onclick="location.reload()">← Back / Regresar</button></div>`;
@@ -515,17 +515,17 @@ function tdProgressHtml() {
   const fmt = x => new Date(x + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
   const act = P.personas.filter(p => p.en_ciclo && !p.no_elegible);
   const cnt = k => act.filter(p => tdStatus(p)[0] === k).length;
-  const card = (t, v, c) => `<div style="flex:1;min-width:90px;background:#f7f7f7;border-radius:8px;padding:8px 10px"><div style="font-size:10px;color:#777;text-transform:uppercase">${t}</div><div style="font-size:20px;font-weight:800;color:${c || 'inherit'}">${v}</div></div>`;
+  const card = (t, v, c) => `<div style="flex:1;min-width:90px;background:#f7f7f7;border-radius:8px;padding:8px 10px"><div style="font-size:12px;color:#777;text-transform:uppercase">${t}</div><div style="font-size:20px;font-weight:800;color:${c || 'inherit'}">${v}</div></div>`;
   const rows = P.personas.map(p => { const st = tdStatus(p), b = p.hechas ? tdBand(p.final) : null, pct = p.esperadas ? Math.round(p.hechas / p.esperadas * 100) : 0;
-    return `<tr style="border-top:1px solid #eee"><td style="padding:7px 6px"><strong>${tdEsc(p.nombre)}</strong><div style="font-size:11px;color:#777">${tdEsc(p.puesto)}</div></td>
-      <td style="min-width:90px"><div style="background:#eee;border-radius:6px;height:7px;overflow:hidden"><div style="width:${pct}%;height:7px;background:#27AE60"></div></div><div style="font-size:11px;color:#777">${p.hechas}/${p.esperadas}</div></td>
-      <td style="color:${st[1]};font-weight:700;font-size:12px">${st[0]}</td>
+    return `<tr style="border-top:1px solid #eee"><td style="padding:7px 6px"><strong>${tdEsc(p.nombre)}</strong><div style="font-size:12.5px;color:#777">${tdEsc(p.puesto)}</div></td>
+      <td style="min-width:90px"><div style="background:#eee;border-radius:6px;height:7px;overflow:hidden"><div style="width:${pct}%;height:7px;background:#27AE60"></div></div><div style="font-size:12.5px;color:#777">${p.hechas}/${p.esperadas}</div></td>
+      <td style="color:${st[1]};font-weight:700;font-size:13px">${st[0]}</td>
       <td>${p.hechas && p.final != null ? '<strong>' + Number(p.final).toFixed(0) + '</strong>' : '—'}</td>
-      <td style="font-size:12px;color:${b ? b[1] : '#777'};font-weight:700">${b ? b[0] + (st[0] !== 'Completed' ? ' (provisional)' : '') : ''}</td></tr>`; }).join('');
+      <td style="font-size:13px;color:${b ? b[1] : '#777'};font-weight:700">${b ? b[0] + (st[0] !== 'Completed' ? ' (provisional)' : '') : ''}</td></tr>`; }).join('');
   return `<div style="border-left:5px solid ${col};background:#fff;padding:8px 12px;margin-bottom:10px"><strong>${fmt(P.inicio)} → ${fmt(P.cierre)}</strong> · <span style="color:${col};font-weight:700">${over ? 'Overdue by ' + (-d) + ' day(s)' : d + ' day(s) left / ' + d + ' día(s) restantes'}</span></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${card('Completed', cnt('Completed'), '#27AE60')}${card('In progress', cnt('In progress'), '#B8860B')}${card('Not started', cnt('Not started'), '#C0392B')}${card('Awaiting sign-up', cnt('Awaiting sign-up'))}</div>
-    <div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr style="text-align:left;font-size:11px;color:#777"><th>Person</th><th>Progress</th><th>Status</th><th>Final</th><th>Result</th></tr></thead><tbody>${rows || '<tr><td colspan="5">No team members.</td></tr>'}</tbody></table></div>
-    <div style="font-size:11px;color:#777;margin-top:8px">Final = weighted score from KPIs, behavior and (when applicable) leadership/peers. Provisional until all expected evaluations are done. 70+ = approved. / Final = calificación ponderada; provisional hasta completar todas las evaluaciones. 70+ = aprobado.</div>`;
+    <div style="overflow-x:auto"><table style="width:100%;font-size:13px;border-collapse:collapse"><thead><tr style="text-align:left;font-size:12.5px;color:#777"><th>Person</th><th>Progress</th><th>Status</th><th>Final</th><th>Result</th></tr></thead><tbody>${rows || '<tr><td colspan="5">No team members.</td></tr>'}</tbody></table></div>
+    <div style="font-size:12.5px;color:#777;margin-top:8px">Final = weighted score from KPIs, behavior and (when applicable) leadership/peers. Provisional until all expected evaluations are done. 70+ = approved. / Final = calificación ponderada; provisional hasta completar todas las evaluaciones. 70+ = aprobado.</div>`;
 }
 function tdKpisHtml() {
   const K = TD.kpis || { roles: [], empresa: [] };
@@ -535,10 +535,10 @@ function tdKpisHtml() {
       const comp = (K.empresa || []).filter(k => k.rol_evaluado === role);
       const mine = TD.custom.map((c, i) => ({ c, i })).filter(x => x.c.rol === role);
       return `<div style="border:1px solid #e5e5e5;border-radius:10px;padding:10px 12px;margin-bottom:12px"><div style="font-weight:800;margin-bottom:6px">${TD_ROLE[role] || role}</div>
-        ${comp.length ? comp.map(k => `<div style="font-size:13px;padding:3px 0">🔒 ${tdEsc(k.nombre)} <span style="color:#777">${k.unidad ? '(' + tdEsc(k.unidad) + ')' : ''}${k.meta_default != null ? ' · goal ' + k.meta_default : ''} · weight ${k.peso ?? 1}</span></div>`).join('') : '<div style="font-size:12px;color:#777">No company KPIs for this role.</div>'}
-        <div style="margin-top:8px;font-size:12px;font-weight:700;color:#555">Your KPIs / Tus KPIs</div>
+        ${comp.length ? comp.map(k => `<div style="font-size:13px;padding:3px 0">🔒 ${tdEsc(k.nombre)} <span style="color:#777">${k.unidad ? '(' + tdEsc(k.unidad) + ')' : ''}${k.meta_default != null ? ' · goal ' + k.meta_default : ''} · weight ${k.peso ?? 1}</span></div>`).join('') : '<div style="font-size:13px;color:#777">No company KPIs for this role.</div>'}
+        <div style="margin-top:8px;font-size:13px;font-weight:700;color:#555">Your KPIs / Tus KPIs</div>
         ${mine.map(x => `<div style="display:flex;gap:6px;margin:5px 0;flex-wrap:wrap"><input placeholder="KPI name / Nombre" value="${tdEsc(x.c.nombre)}" oninput="TD.custom[${x.i}].nombre=this.value" style="${inp}flex:2;min-width:150px"><input placeholder="Unit" value="${tdEsc(x.c.unidad)}" oninput="TD.custom[${x.i}].unidad=this.value" style="${inp}width:60px"><input type="number" min="0" step="any" placeholder="Goal" value="${tdEsc(x.c.meta)}" oninput="TD.custom[${x.i}].meta=this.value" style="${inp}width:90px"><input type="number" min="0.5" max="10" step="0.5" placeholder="Weight" title="Relative weight / Peso relativo (company KPIs = 1)" value="${tdEsc(x.c.peso ?? 1)}" oninput="TD.custom[${x.i}].peso=this.value" style="${inp}width:75px"><button class="btn" onclick="tdRemoveKpi(${x.i})" style="background:transparent;color:#777;font-size:16px">✕</button></div>`).join('')}
-        ${mine.length < (K.max_por_rol || 3) ? `<button class="btn" onclick="tdAddKpi('${role}')" style="background:transparent;color:var(--navy);font-weight:600;text-decoration:underline">+ Add KPI / Agregar KPI</button>` : '<div style="font-size:11px;color:#777">Maximum reached / Máximo alcanzado</div>'}</div>`; }).join('') +
+        ${mine.length < (K.max_por_rol || 3) ? `<button class="btn" onclick="tdAddKpi('${role}')" style="background:transparent;color:var(--navy);font-weight:600;text-decoration:underline">+ Add KPI / Agregar KPI</button>` : '<div style="font-size:12.5px;color:#777">Maximum reached / Máximo alcanzado</div>'}</div>`; }).join('') +
     `<div id="td-msg" style="font-size:13px;margin:6px 0"></div><button class="btn btn-primary" onclick="tdSaveKpis()">Save team KPIs / Guardar KPIs</button>`;
 }
 function tdAddKpi(role) { TD.custom.push({ rol: role, nombre: '', unidad: '', meta: '', peso: 1 }); renderTeamDashboard(); }
@@ -570,7 +570,7 @@ function renderMyProgress(p) {
     <div style="background:#eee;border-radius:8px;height:10px;overflow:hidden"><div style="width:${pct}%;height:10px;background:#27AE60"></div></div>
     <div style="font-size:13px;margin-top:6px">${done} of ${req.length} completed / ${done} de ${req.length} completadas</div>
     ${pend.length ? `<ul style="font-size:13px;margin:8px 0 0 18px;line-height:1.6">${list}</ul>` : '<div style="font-size:13px;margin-top:6px">✅ You are all caught up. / Estás al corriente.</div>'}
-    ${blocked ? `<div style="font-size:12px;color:#777;margin-top:8px">${blocked} person(s) have not registered yet; you can evaluate them once they sign up. / ${blocked} persona(s) aún no se registran; podrás evaluarlas cuando lo hagan.</div>` : ''}
+    ${blocked ? `<div style="font-size:13px;color:#777;margin-top:8px">${blocked} person(s) have not registered yet; you can evaluate them once they sign up. / ${blocked} persona(s) aún no se registran; podrás evaluarlas cuando lo hagan.</div>` : ''}
   </div>`;
 }
 
@@ -772,7 +772,7 @@ async function startManagerFeedback() {
   }
   const rows = (managers || []).map(m => m.ya_respondido
     ? `<div class="bars-option" style="opacity:.55;cursor:default;"><div class="num">✅</div><div class="txt"><strong>${m.nombre}</strong> — Sent / Enviado</div></div>`
-    : `<div class="bars-option" onclick="selectFeedbackManager('${m.manager_id}','${(m.nombre || '').replace(/'/g, "\\'")}')"><div class="num">👤</div><div class="txt"><strong>${m.nombre}</strong> <span style="color:var(--mgray);font-size:11px;">(${m.tienda || ''})</span></div></div>`
+    : `<div class="bars-option" onclick="selectFeedbackManager('${m.manager_id}','${(m.nombre || '').replace(/'/g, "\\'")}')"><div class="num">👤</div><div class="txt"><strong>${m.nombre}</strong> <span style="color:var(--mgray);font-size:12.5px;">(${m.tienda || ''})</span></div></div>`
   ).join('');
   content.innerHTML = `
     <div class="card">
@@ -790,13 +790,13 @@ function selectFeedbackManager(id, nombre) {
   const qs = MANAGER_FEEDBACK_QUESTIONS.map((q, i) => `
     <div style="margin-bottom:22px;">
       <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:2px;">${i + 1}. ${q.title}</div>
-      <div style="font-size:12px;color:var(--mgray);margin-bottom:8px;">${q.q}</div>
+      <div style="font-size:13px;color:var(--mgray);margin-bottom:8px;">${q.q}</div>
       ${q.opts.map((t, k) => `<div class="bars-option" id="fb-${q.key}-${k + 1}" onclick="pickFeedback('${q.key}',${k + 1})" style="padding:9px 12px;margin-bottom:6px;"><div class="num">${k + 1}</div><div class="txt">${t}</div></div>`).join('')}
     </div>`).join('');
   content.innerHTML = `
     <div class="card">
       <h2>${nombre}</h2>
-      <div style="background:#eaf3ea;border-left:4px solid #27AE60;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:12px;">🔒 <strong>Your answers are anonymous and protected.</strong> The system does not store who answered. Your manager never sees individual answers, only a summary of the whole group, and only when at least 3 people have answered. Detailed results are visible only to a small part of leadership. / <strong>Tus respuestas son anónimas y están protegidas.</strong> El sistema no guarda quién contestó. Tu jefe nunca ve respuestas individuales, solo un resumen del grupo completo y únicamente cuando al menos 3 personas contestaron. Los resultados detallados solo los ve una parte pequeña de la dirección.</div>
+      <div style="background:#eaf3ea;border-left:4px solid #27AE60;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:12px;">🔒 <strong>Your answers are anonymous and protected.</strong> The system does not store who answered. Your manager never sees individual answers, only a summary of the whole group, and only when at least 3 people have answered. Detailed results are visible only to a small part of leadership. / <strong>Tus respuestas son anónimas y están protegidas.</strong> El sistema no guarda quién contestó. Tu jefe nunca ve respuestas individuales, solo un resumen del grupo completo y únicamente cuando al menos 3 personas contestaron. Los resultados detallados solo los ve una parte pequeña de la dirección.</div>
       <div class="desc">Anonymous. Pick the statement that best describes what you have actually seen — 1 is the lowest, 5 the highest. Describe behavior, not personality. / Anónimo. Elige la frase que mejor describe lo que has visto realmente — 1 es lo más bajo, 5 lo más alto. Describe conductas, no personalidad.</div>
       ${qs}
       <div class="error-msg" id="fb-error">Please answer every question. / Por favor responde todas las preguntas.</div>
@@ -921,11 +921,11 @@ function renderSupervisorResults(query) {
   const pool = (allEmployeesForSearch || []).filter(e => !q || (e.nombre_completo || '').toLowerCase().includes(q));
   function empRow(e) {
     const meta = [e.puesto, e.tienda].filter(Boolean).join(' · ');
-    const cover = e.cubre ? ` <span style="color:var(--mgray);font-size:11px;">(reports to ${e.cubre} — not registered yet / aún sin registro)</span>` : '';
-    if (!e.registrado) return `<div class="bars-option" style="opacity:.5;cursor:default;"><div class="num">⏳</div><div class="txt"><strong>${e.nombre_completo}</strong> <span style="color:var(--mgray);font-size:11px;">${meta}</span><br><span style="font-size:11px;color:var(--mgray);">Not registered yet — can be evaluated after they sign up. / Aún no se registra.</span>${cover}</div></div>`;
-    if (!e.en_ciclo) return `<div class="bars-option" style="opacity:.5;cursor:default;"><div class="num">➖</div><div class="txt"><strong>${e.nombre_completo}</strong> <span style="color:var(--mgray);font-size:11px;">${meta}</span><br><span style="font-size:11px;color:var(--mgray);">Not in this cycle. / No entra a este ciclo.</span></div></div>`;
-    const neTag = noElegibles[e.id] ? ' <span style="color:var(--red);font-size:11px;font-weight:700;">N/A — not eligible</span>' : '';
-    return `<div class="bars-option" onclick="selectEvaluado('${e.id}')"><div class="num">👤</div><div class="txt"><strong>${e.nombre_completo}</strong> <span style="color:var(--mgray);font-size:11px;">${meta}</span>${neTag}${cover}</div></div>`;
+    const cover = e.cubre ? ` <span style="color:var(--mgray);font-size:12.5px;">(reports to ${e.cubre} — not registered yet / aún sin registro)</span>` : '';
+    if (!e.registrado) return `<div class="bars-option" style="opacity:.5;cursor:default;"><div class="num">⏳</div><div class="txt"><strong>${e.nombre_completo}</strong> <span style="color:var(--mgray);font-size:12.5px;">${meta}</span><br><span style="font-size:12.5px;color:var(--mgray);">Not registered yet — can be evaluated after they sign up. / Aún no se registra.</span>${cover}</div></div>`;
+    if (!e.en_ciclo) return `<div class="bars-option" style="opacity:.5;cursor:default;"><div class="num">➖</div><div class="txt"><strong>${e.nombre_completo}</strong> <span style="color:var(--mgray);font-size:12.5px;">${meta}</span><br><span style="font-size:12.5px;color:var(--mgray);">Not in this cycle. / No entra a este ciclo.</span></div></div>`;
+    const neTag = noElegibles[e.id] ? ' <span style="color:var(--red);font-size:12.5px;font-weight:700;">N/A — not eligible</span>' : '';
+    return `<div class="bars-option" onclick="selectEvaluado('${e.id}')"><div class="num">👤</div><div class="txt"><strong>${e.nombre_completo}</strong> <span style="color:var(--mgray);font-size:12.5px;">${meta}</span>${neTag}${cover}</div></div>`;
   }
   box.innerHTML = `<div style="max-height:420px;overflow-y:auto;">${pool.length ? pool.map(empRow).join('') : '<p style="color:var(--mgray);font-size:13px;padding:10px 0;">No matches found. / No se encontraron coincidencias.</p>'}</div>`;
 }
@@ -1057,7 +1057,7 @@ async function startPeerEval() {
   window.__peers = peers || [];
   const rows = window.__peers.map(m => doneIds.has(m.id)
     ? `<div class="bars-option" style="opacity:.55;cursor:default;"><div class="num">✅</div><div class="txt"><strong>${m.nombre_completo}</strong> — Done / Listo</div></div>`
-    : `<div class="bars-option" onclick="selectPeer('${m.id}')"><div class="num">👤</div><div class="txt"><strong>${m.nombre_completo}</strong> <span style="color:var(--mgray);font-size:11px;">(${m.tienda || ''})</span></div></div>`).join('');
+    : `<div class="bars-option" onclick="selectPeer('${m.id}')"><div class="num">👤</div><div class="txt"><strong>${m.nombre_completo}</strong> <span style="color:var(--mgray);font-size:12.5px;">(${m.tienda || ''})</span></div></div>`).join('');
   content.innerHTML = `
     <div class="card">
       <h2>Fellow Manager Evaluation / Evaluación de Gerente Colega</h2>
@@ -1155,13 +1155,13 @@ function renderQuotaScreen() {
     <div style="display:grid;grid-template-columns:${cols};gap:6px;align-items:center;margin-bottom:8px;">
       <div>
         <input type="text" placeholder="Extra KPI / KPI adicional" value="${nm}" oninput="updateMetric(${i},'nombre',this.value)" style="${fld}" ${r.custom ? '' : 'readonly tabindex="-1" title="Standard KPI for this position"'}>
-        ${r.bench ? `<div style="font-size:10px;color:var(--mgray);margin:2px 2px 0;">${r.bench}${r.metaLimite != null ? ` · goal ${r.dir === 'down' ? 'max' : 'min'} ${r.metaLimite}` : ''}</div>` : ''}
+        ${r.bench ? `<div style="font-size:12px;color:var(--mgray);margin:2px 2px 0;">${r.bench}${r.metaLimite != null ? ` · goal ${r.dir === 'down' ? 'max' : 'min'} ${r.metaLimite}` : ''}</div>` : ''}
       </div>
       <input type="text" placeholder="Unit" value="${(r.unidad || '').replace(/"/g, '&quot;')}" oninput="updateMetric(${i},'unidad',this.value)" style="${fld}" ${r.custom ? '' : 'readonly tabindex="-1"'}>
       <input type="number" min="0" step="any" placeholder="Goal / Meta" value="${r.meta}" oninput="updateMetric(${i},'meta',this.value)" onblur="blurMetricGoal(${i})" style="${fld}">
       <input type="number" min="0" step="any" placeholder="Actual / Real" value="${r.real}" oninput="updateMetric(${i},'real',this.value)" style="${fld}">
-      <div><input type="number" min="${lo}" max="${hi}" step="1" value="${r.peso}" oninput="updateMetric(${i},'peso',this.value)" onblur="blurMetricWeight(${i})" style="${fld}" title="Allowed ${lo}–${hi}"><div style="font-size:10px;color:var(--mgray);text-align:center;">${lo}–${hi}</div></div>
-      <div style="text-align:center;"><strong id="metric-pct-${i}" style="color:var(--navy);font-size:13px;">${metricPct(r) === null ? '—' : metricPct(r) + '%'}</strong><div style="font-size:10px;color:var(--mgray);">wt <span id="metric-w-${i}">${Math.round(ew[i] * 10) / 10}%</span></div></div>
+      <div><input type="number" min="${lo}" max="${hi}" step="1" value="${r.peso}" oninput="updateMetric(${i},'peso',this.value)" onblur="blurMetricWeight(${i})" style="${fld}" title="Allowed ${lo}–${hi}"><div style="font-size:12px;color:var(--mgray);text-align:center;">${lo}–${hi}</div></div>
+      <div style="text-align:center;"><strong id="metric-pct-${i}" style="color:var(--navy);font-size:13px;">${metricPct(r) === null ? '—' : metricPct(r) + '%'}</strong><div style="font-size:12px;color:var(--mgray);">wt <span id="metric-w-${i}">${Math.round(ew[i] * 10) / 10}%</span></div></div>
       ${r.custom ? `<button class="btn" onclick="removeMetricRow(${i})" style="padding:4px 9px;background:transparent;color:var(--mgray);font-size:16px;" title="Remove">✕</button>` : '<span></span>'}
     </div>`; }).join('');
 
@@ -1180,7 +1180,7 @@ function renderQuotaScreen() {
       <div class="desc">Evaluating: <strong>${selectedEvaluado.nombre_completo}</strong>${metricCfg.perfil_nombre ? ' — ' + metricCfg.perfil_nombre : ''} — ${activeCycle.nombre}<br>
       These KPIs come pre-filled for this position. You can adjust weights and goals within the allowed range, and add up to ${metricCfg.max_custom} extra KPIs (max ${metricCfg.custom_total_max}% combined). Weights always total 100%. / Los KPIs vienen pre-llenados para este puesto. Puedes ajustar pesos y metas dentro del rango permitido y agregar hasta ${metricCfg.max_custom} KPIs extra (máx. ${metricCfg.custom_total_max}% combinado). Los pesos siempre suman 100%.</div>
       ${prevHtml}
-      <div style="display:grid;grid-template-columns:${cols};gap:6px;font-size:11px;font-weight:700;color:var(--mgray);margin-bottom:6px;">
+      <div style="display:grid;grid-template-columns:${cols};gap:6px;font-size:12.5px;font-weight:700;color:var(--mgray);margin-bottom:6px;">
         <span>KPI</span><span>UNIT</span><span>GOAL</span><span>ACTUAL</span><span>WEIGHT</span><span style="text-align:center;">% MET</span><span></span>
       </div>
       ${rowsHtml}
@@ -1190,7 +1190,7 @@ function renderQuotaScreen() {
       </div>
       <div class="error-msg" id="quota-error">Fill in goal and actual for every KPI. / Llena meta y real en todos los KPIs.</div>
       <button class="btn btn-primary" onclick="confirmQuota()">Continue / Continuar</button>
-      ${metricCfg.kpi_opcional ? `<button class="btn" style="margin-top:10px;background:#f4f1ea;color:var(--navy);font-weight:600;" onclick="skipKpis()">No KPI data yet: skip KPIs / Aún no hay datos de KPIs: omitir</button><div style="font-size:11px;color:var(--mgray);margin-top:4px;">The score will use the behavior ratings only. / El puntaje usará solo las calificaciones de conducta.</div>` : ''}
+      ${metricCfg.kpi_opcional ? `<button class="btn" style="margin-top:10px;background:#f4f1ea;color:var(--navy);font-weight:600;" onclick="skipKpis()">No KPI data yet: skip KPIs / Aún no hay datos de KPIs: omitir</button><div style="font-size:12.5px;color:var(--mgray);margin-top:4px;">The score will use the behavior ratings only. / El puntaje usará solo las calificaciones de conducta.</div>` : ''}
       <button class="btn" style="margin-top:10px;background:transparent;color:var(--navy);text-decoration:underline;font-weight:600;" onclick="renderSupervisorSearchScreen('')">← Back / Regresar</button>
     </div>`;
 }
@@ -1242,7 +1242,7 @@ function renderQuestionScreen() {
     ? `<div class="badge-admin">🔍 Admin Preview Mode — this run will NOT be saved to any employee's record. / Modo Vista Admin — esta sesión NO se guardará en el registro de ningún empleado.</div>`
     : '';
 
-  const privacyBanner = `<div style="font-size:11px;color:var(--mgray);margin-bottom:10px;">🔒 ${evalMode === 'supervisor' || evalMode === 'peer' ? 'Your answers are confidential: only you, the person\'s leadership and company leadership can see them. / Tus respuestas son confidenciales: solo las ven tú, la dirección del área y la dirección de la empresa.' : 'Your answers are confidential: only you, your evaluator and company leadership can see them. Answer honestly. / Tus respuestas son confidenciales: solo las ven tú, tu evaluador y la dirección de la empresa. Responde con honestidad.'}</div>`;
+  const privacyBanner = `<div style="font-size:12.5px;color:var(--mgray);margin-bottom:10px;">🔒 ${evalMode === 'supervisor' || evalMode === 'peer' ? 'Your answers are confidential: only you, the person\'s leadership and company leadership can see them. / Tus respuestas son confidenciales: solo las ven tú, la dirección del área y la dirección de la empresa.' : 'Your answers are confidential: only you, your evaluator and company leadership can see them. Answer honestly. / Tus respuestas son confidenciales: solo las ven tú, tu evaluador y la dirección de la empresa. Responde con honestidad.'}</div>`;
 
   const evaluandoBanner = isRatedMode()
     ? `<div class="badge-admin" style="background:var(--ltblue);border-left-color:var(--navy);">Evaluating / Evaluando: <strong>${selectedEvaluado.nombre_completo}</strong></div>`
@@ -1277,7 +1277,7 @@ function renderQuestionScreen() {
       <div class="dim-q">${dim.q}</div>
       ${optsHtml}
       ${evalMode === 'supervisor' && dim.opcional ? `<div class="bars-option${naDims[dim.key] ? ' selected' : ''}" onclick="selectNA('${dim.key}')"><div class="num">–</div><div class="txt">Not applicable / No aplica</div></div>` : ''}
-      ${evalMode === 'supervisor' ? `<label style="font-size:12px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">Comments (optional) / Comentarios (opcional)</label><textarea rows="2" maxlength="500" oninput="dimNotes['${dim.key}']=this.value" style="padding:9px 10px;border:2px solid #e8e4dc;border-radius:8px;font-size:13px;width:100%;font-family:inherit;">${String(dimNotes[dim.key] || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>` : ''}
+      ${evalMode === 'supervisor' ? `<label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">Comments (optional) / Comentarios (opcional)</label><textarea rows="2" maxlength="500" oninput="dimNotes['${dim.key}']=this.value" style="padding:9px 10px;border:2px solid #e8e4dc;border-radius:8px;font-size:13px;width:100%;font-family:inherit;">${String(dimNotes[dim.key] || '').replace(/&/g, '&amp;').replace(/</g, '&lt;')}</textarea>` : ''}
       <div class="error-msg" id="dim-error">Please select an option before continuing. / Por favor selecciona una opción antes de continuar.</div>
       <button class="btn btn-primary" id="btn-next" style="margin-top:18px" onclick="nextDimension()">
         ${currentDimIdx === dims.length - 1 ? 'Review & Submit / Revisar y Enviar' : 'Next / Siguiente →'}
@@ -1322,28 +1322,28 @@ function renderRecoScreen() {
     <div class="card">
       <h2>Recommendation & Comments / Recomendación y Comentarios</h2>
       <div class="desc">Evaluating: <strong>${selectedEvaluado.nombre_completo}</strong></div>
-      <div style="background:#eaf3ea;border-left:4px solid #27AE60;border-radius:8px;padding:10px 12px;font-size:12px;margin-bottom:14px;">🔒 <strong>Confidential.</strong> Only you, company leadership and HR can see this section. The employee does not. / <strong>Confidencial.</strong> Solo tú, la dirección y RH ven esta sección. El empleado no la ve.</div>
+      <div style="background:#eaf3ea;border-left:4px solid #27AE60;border-radius:8px;padding:10px 12px;font-size:13px;margin-bottom:14px;">🔒 <strong>Confidential.</strong> Only you, company leadership and HR can see this section. The employee does not. / <strong>Confidencial.</strong> Solo tú, la dirección y RH ven esta sección. El empleado no la ve.</div>
       <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:6px;">Do you recommend a change in this person's status? / ¿Recomiendas un cambio en el estatus de esta persona?</div>
       ${opts}
-      <div id="reco-amt" style="display:${showAmt ? 'block' : 'none'};margin:6px 0 10px;"><label style="font-size:12px;font-weight:700;color:var(--navy);">Proposed increase ($) / Aumento propuesto ($)</label><input type="number" min="0" step="any" value="${esc(recoData.aumento)}" oninput="recoData.aumento=this.value" style="${fld}"></div>
+      <div id="reco-amt" style="display:${showAmt ? 'block' : 'none'};margin:6px 0 10px;"><label style="font-size:13px;font-weight:700;color:var(--navy);">Proposed increase ($) / Aumento propuesto ($)</label><input type="number" min="0" step="any" value="${esc(recoData.aumento)}" oninput="recoData.aumento=this.value" style="${fld}"></div>
       <div style="font-size:14px;font-weight:700;color:var(--navy);margin:14px 0 6px;">Context / Contexto</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <div style="flex:1;min-width:140px;"><label style="font-size:12px;font-weight:700;color:var(--navy);">Last increase — date / Último aumento — fecha</label><input type="date" value="${esc(recoData.ult_fecha)}" oninput="recoData.ult_fecha=this.value" style="${fld}"></div>
-        <div style="flex:1;min-width:140px;"><label style="font-size:12px;font-weight:700;color:var(--navy);">Amount ($) / Monto ($)</label><input type="number" min="0" step="any" value="${esc(recoData.ult_monto)}" oninput="recoData.ult_monto=this.value" style="${fld}"></div>
+        <div style="flex:1;min-width:140px;"><label style="font-size:13px;font-weight:700;color:var(--navy);">Last increase — date / Último aumento — fecha</label><input type="date" value="${esc(recoData.ult_fecha)}" oninput="recoData.ult_fecha=this.value" style="${fld}"></div>
+        <div style="flex:1;min-width:140px;"><label style="font-size:13px;font-weight:700;color:var(--navy);">Amount ($) / Monto ($)</label><input type="number" min="0" step="any" value="${esc(recoData.ult_monto)}" oninput="recoData.ult_monto=this.value" style="${fld}"></div>
       </div>
-      <div style="font-size:12px;font-weight:700;color:var(--navy);margin:10px 0 4px;">Since the last appraisal, this person has… / Desde la última evaluación, esta persona…</div>
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin:10px 0 4px;">Since the last appraisal, this person has… / Desde la última evaluación, esta persona…</div>
       ${[['mejoro','Improved / Ha mejorado'],['igual','Little or no change / Poco o ningún cambio'],['empeoro','Has gone back / Ha empeorado']].map(x => `<div class="bars-option${recoData.tendencia === x[0] ? ' selected' : ''}" onclick="recoData.tendencia='${x[0]}';renderRecoScreen()" style="padding:8px 12px;margin-bottom:5px;"><div class="txt">${x[1]}</div></div>`).join('')}
-      <div style="font-size:12px;font-weight:700;color:var(--navy);margin:12px 0 4px;">Is this person suited for the type of work they are doing now? / ¿Esta persona es adecuada para el trabajo que hace ahora?</div>
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 4px;">Is this person suited for the type of work they are doing now? / ¿Esta persona es adecuada para el trabajo que hace ahora?</div>
       ${[['yes','Yes / Sí'],['no','No']].map(x => `<div class="bars-option${recoData.apto_actual === x[0] ? ' selected' : ''}" onclick="recoData.apto_actual='${x[0]}';renderRecoScreen()" style="padding:8px 12px;margin-bottom:5px;"><div class="txt">${x[1]}</div></div>`).join('')}
-      <div style="font-size:12px;font-weight:700;color:var(--navy);margin:12px 0 4px;">Would this person be suited for other, lower or higher level work? / ¿Sería adecuada para otro trabajo de nivel menor o mayor?</div>
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin:12px 0 4px;">Would this person be suited for other, lower or higher level work? / ¿Sería adecuada para otro trabajo de nivel menor o mayor?</div>
       ${[['no','No'],['menor','Lower level / Nivel menor'],['mayor','Higher level / Nivel mayor']].map(x => `<div class="bars-option${recoData.apto_otro === x[0] ? ' selected' : ''}" onclick="recoData.apto_otro='${x[0]}';renderRecoScreen()" style="padding:8px 12px;margin-bottom:5px;"><div class="txt">${x[1]}</div></div>`).join('')}
-      <label style="font-size:12px;font-weight:700;color:var(--navy);display:block;margin-top:8px;">Explain (optional) / Explica (opcional)</label>
+      <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:8px;">Explain (optional) / Explica (opcional)</label>
       <textarea rows="2" maxlength="1000" oninput="recoData.apto_expl=this.value" style="${fld}">${esc(recoData.apto_expl)}</textarea>
-      <label style="font-size:12px;font-weight:700;color:var(--navy);display:block;margin-top:14px;">Strengths / Fortalezas</label>
+      <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:14px;">Strengths / Fortalezas</label>
       <textarea rows="2" maxlength="2000" oninput="recoData.fortalezas=this.value" style="${fld}">${esc(recoData.fortalezas)}</textarea>
-      <label style="font-size:12px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">Areas to improve and what is being done about it / Áreas de mejora y qué se está haciendo</label>
+      <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">Areas to improve and what is being done about it / Áreas de mejora y qué se está haciendo</label>
       <textarea rows="2" maxlength="2000" oninput="recoData.debilidades=this.value" style="${fld}">${esc(recoData.debilidades)}</textarea>
-      <label style="font-size:12px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">General comments / Comentarios generales</label>
+      <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">General comments / Comentarios generales</label>
       <textarea rows="3" maxlength="2000" oninput="recoData.comentarios=this.value" style="${fld}">${esc(recoData.comentarios)}</textarea>
       <div class="error-msg" id="reco-error">A termination recommendation needs a written explanation in the comments. / Una recomendación de terminación requiere una explicación por escrito en los comentarios.</div>
       <button class="btn btn-primary" style="margin-top:14px;" onclick="confirmReco()">Continue / Continuar</button>

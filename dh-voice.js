@@ -73,7 +73,7 @@
   }
 
   var css = document.createElement('style');
-  css.textContent = 'button[data-lang]{position:relative}button[data-lang]::after{display:none}.dh-lang{margin-left:4px;min-width:36px;height:28px;padding:0 8px;border-radius:14px;border:1px solid #1B3A6B;background:#E8EEF8;color:#1B3A6B;font:700 12px/1 "Segoe UI",Arial,sans-serif;cursor:pointer;vertical-align:middle}' +
+  css.textContent = 'button[data-lang]{position:relative}button[data-lang]::after{display:none}.dh-lang{margin-left:4px;min-width:36px;height:28px;padding:0 8px;border-radius:14px;border:1px solid #1B3A6B;background:#E8EEF8;color:#1B3A6B;font:700 13px/1 "Segoe UI",Arial,sans-serif;cursor:pointer;vertical-align:middle}' +
     '.dh-rec{background:#C0392B!important;color:#fff!important;border-color:#C0392B!important;animation:dhrec 1.3s ease-in-out infinite}' +
     '@keyframes dhrec{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.55)}50%{box-shadow:0 0 0 8px rgba(192,57,43,0)}}' +
     '@media (prefers-reduced-motion:reduce){.dh-rec{animation:none}}' +

@@ -43,7 +43,7 @@
   .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
   @media (max-width:900px){ .kpi-grid{grid-template-columns:repeat(2,1fr);} }
   .kpi-card{background:var(--white);border-radius:12px;padding:18px 20px;box-shadow:0 2px 10px rgba(0,0,0,.06);}
-  .kpi-card .lbl{font-size:11px;color:var(--mgray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+  .kpi-card .lbl{font-size:12px;color:var(--mgray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
   .kpi-card .val{font-size:28px;font-weight:700;color:var(--navy);}
   .kpi-card .sub{font-size:12px;color:var(--mgray);margin-top:4px;}
   .section{background:var(--white);border-radius:14px;padding:22px;box-shadow:0 2px 10px rgba(0,0,0,.06);margin-bottom:24px;}
@@ -67,13 +67,13 @@
   .tw tbody td:first-child,.tw thead th:first-child{position:sticky;left:0;background:#fff;z-index:2;box-shadow:2px 0 0 #f0ece2;}
   .tw thead th:first-child{z-index:4;background:var(--gray);}
   .tw tr:hover td:first-child{background:#fafafa;}
-  .pill{display:inline-block;padding:3px 9px;border-radius:10px;font-size:11px;font-weight:700;}
+  .pill{display:inline-block;padding:3px 9px;border-radius:10px;font-size:12px;font-weight:700;}
   .pill-green{background:#eaf7ea;color:var(--green);}
   .pill-red{background:#fdecea;color:var(--red);}
   .pill-gray{background:#eee;color:var(--mgray);}
   .pill-gold{background:#fdf3e3;color:var(--gold);}
   .row-actions{display:flex;gap:6px;}
-  .row-actions .btn{padding:5px 10px;font-size:11px;}
+  .row-actions .btn{padding:5px 10px;font-size:12px;}
   .empty-state{text-align:center;padding:30px;color:var(--mgray);font-size:13px;}
   .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:center;justify-content:center;}
   .modal-overlay.show{display:flex;}
@@ -279,7 +279,7 @@
         </div>
       </div>
       <div style="font-size:13px;color:var(--mgray);margin-bottom:14px;" id="codes-summary-line">Loading…</div>
-      <div style="font-size:11px;color:var(--mgray);margin-bottom:8px;">Showing 10 most recent</div>
+      <div style="font-size:12px;color:var(--mgray);margin-bottom:8px;">Showing 10 most recent</div>
       <div class="tw">
         <table id="tbl-codes">
           <thead><tr><th>Code</th><th>Status</th><th>Used By</th><th>Created</th></tr></thead>
@@ -301,7 +301,7 @@
         <div class="kpi-card"><div class="lbl">Top Employee</div><div class="val" id="kpi-ls-emp" style="font-size:16px">—</div></div>
         <div class="kpi-card"><div class="lbl">This Week</div><div class="val" id="kpi-ls-week">—</div></div>
       </div>
-      <div style="font-size:11px;color:var(--mgray);margin-bottom:8px;">Showing 10 most recent</div>
+      <div style="font-size:12px;color:var(--mgray);margin-bottom:8px;">Showing 10 most recent</div>
       <div class="tw">
         <table id="tbl-leadsource">
           <thead><tr><th>Employee</th><th>Source</th><th>Note</th><th>Date</th></tr></thead>
@@ -323,7 +323,7 @@
         <h2>📋 Admin Activity Log</h2>
         <button class="btn btn-ghost" onclick="openAuditLogFullList()">View Full List</button>
       </div>
-      <div style="font-size:11px;color:var(--mgray);margin-bottom:8px;">Showing 5 most recent</div>
+      <div style="font-size:12px;color:var(--mgray);margin-bottom:8px;">Showing 5 most recent</div>
       <div class="tw">
         <table id="tbl-auditlog">
           <thead><tr><th>Admin</th><th>Action</th><th>Detail</th><th>Date</th></tr></thead>
@@ -389,7 +389,7 @@
     <div id="reset-pw-result" style="display:none;background:var(--gray);border-radius:8px;padding:14px;margin-bottom:14px;">
       <div style="font-size:12px;font-weight:700;color:var(--navy);margin-bottom:6px;">Reset code — share with the employee:</div>
       <div id="reset-pw-value" style="font-family:monospace;font-size:20px;font-weight:700;color:var(--navy);"></div>
-      <div style="font-size:11px;color:var(--mgray);margin-top:8px;line-height:1.5;">Tell them: <em>"Go to Sign In, tap 'New employee? Sign Up', and enter this code."</em></div>
+      <div style="font-size:12px;color:var(--mgray);margin-top:8px;line-height:1.5;">Tell them: <em>"Go to Sign In, tap 'New employee? Sign Up', and enter this code."</em></div>
     </div>
     <button class="btn btn-primary btn-block" id="btn-reset-pw-generate" onclick="submitResetPassword()">Lock Account &amp; Generate Reset Code</button>
     <button class="btn btn-ghost btn-block" style="margin-top:8px" onclick="closeModal('modal-reset')">Close</button>
@@ -506,7 +506,7 @@
     <input type="text" class="field-input" id="org-row-titulo" placeholder="e.g. Customer Service Manager">
     <label class="field-label" style="margin-top:10px">Weight % of this supervisor's evaluation</label>
     <input type="number" min="1" max="100" class="field-input" id="org-row-peso" value="100">
-    <p style="font-size:11px;color:var(--mgray);margin-top:4px;">For co-evaluation (two managers each own part of the score), add this person twice — once per supervisor — with weights that add up to 100.</p>
+    <p style="font-size:12px;color:var(--mgray);margin-top:4px;">For co-evaluation (two managers each own part of the score), add this person twice — once per supervisor — with weights that add up to 100.</p>
     <div id="org-row-error" class="error-msg"></div>
     <div style="display:flex;gap:8px;margin-top:14px;">
       <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-add-org-row')">Cancel</button>
@@ -523,7 +523,7 @@
     <input type="number" class="field-input" id="unlock-attempts-qty" value="1" min="1" max="10">
     <label class="field-label" style="margin-top:10px">Reason / Notes (optional)</label>
     <input type="text" class="field-input" id="unlock-attempts-notes" placeholder="e.g. approved by Ted, retrained">
-    <p style="font-size:11px;color:var(--mgray);margin-top:8px;line-height:1.5">This does not delete or reset anything — every past attempt stays in their history. It simply raises how many total attempts they're allowed.</p>
+    <p style="font-size:12px;color:var(--mgray);margin-top:8px;line-height:1.5">This does not delete or reset anything — every past attempt stays in their history. It simply raises how many total attempts they're allowed.</p>
     <div style="display:flex;gap:8px;margin-top:10px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-unlock-attempts')">Cancel</button>
       <button class="btn btn-primary" style="flex:1" onclick="submitUnlockAttempts()">Unlock Attempts</button>
@@ -733,7 +733,7 @@ function renderOrganigramaTable(rows) {
       <td>${r.track}</td>
       <td>${r.nivel}</td>
       <td>${r.titulo_display || (emp ? emp.rol : '')}</td>
-      <td>${canOrg() ? `<button class="btn btn-red" style="padding:4px 10px;font-size:11px;" onclick="deleteOrgRow('${r.id}')">Remove</button>` : ''}</td>
+      <td>${canOrg() ? `<button class="btn btn-red" style="padding:4px 10px;font-size:12px;" onclick="deleteOrgRow('${r.id}')">Remove</button>` : ''}</td>
     </tr>`;
   }).join('');
 }
@@ -842,7 +842,7 @@ async function loadRoster() {
   try {
     const rows = await DH.rpc('admin_roster_listar');
     const cls = { vendedor: 'Seller', manager: 'Manager', director: 'Director', staff: 'Staff' };
-    body.innerHTML = (rows || []).map(r => `<tr><td><strong>${r.nombre}</strong>${r.nota ? '<br><span style="font-size:11px;color:var(--mgray);">' + r.nota + '</span>' : ''}${r.se_evalua ? '' : ' <span class="pill pill-gray">not evaluated</span>'}</td><td>${r.puesto || ''}</td><td>${r.ubicacion || ''}</td><td>${cls[r.rol_eval] || r.rol_eval}</td><td>${r.jefes || '—'}</td><td>${r.n_reportes || ''}</td>` +
+    body.innerHTML = (rows || []).map(r => `<tr><td><strong>${r.nombre}</strong>${r.nota ? '<br><span style="font-size:12px;color:var(--mgray);">' + r.nota + '</span>' : ''}${r.se_evalua ? '' : ' <span class="pill pill-gray">not evaluated</span>'}</td><td>${r.puesto || ''}</td><td>${r.ubicacion || ''}</td><td>${cls[r.rol_eval] || r.rol_eval}</td><td>${r.jefes || '—'}</td><td>${r.n_reportes || ''}</td>` +
       `<td>${r.registrado ? '<span class="pill pill-green">Registered</span>' : '<span class="pill pill-gray">Not yet</span>'}</td>` +
       `<td>${r.se_evalua ? `<input type="checkbox" ${r.en_ciclo ? 'checked' : ''} onchange="toggleRosterCycle('${r.roster_id}', this.checked)">` : ''}</td></tr>`).join('');
   } catch (err) {
@@ -916,8 +916,8 @@ function renderProgDue() {
   const col = over ? 'var(--red)' : d <= 7 ? 'var(--gold)' : 'var(--green)';
   const fmt = x => x ? new Date(x + 'T12:00:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—';
   el.innerHTML = `<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;background:#fff;border:1px solid #e5e5e5;border-left:5px solid ${col};border-radius:10px;padding:10px 14px">
-    <div><div style="font-size:11px;color:var(--mgray);text-transform:uppercase">Evaluation period</div><div style="font-weight:700">${fmt(PROG.inicio)} → ${fmt(PROG.cierre)}</div></div>
-    <div><div style="font-size:11px;color:var(--mgray);text-transform:uppercase">Due date</div><div style="font-weight:800;color:${col}">${over ? 'Overdue by ' + (-d) + ' day(s)' : d + ' day(s) left'}</div></div>
+    <div><div style="font-size:12px;color:var(--mgray);text-transform:uppercase">Evaluation period</div><div style="font-weight:700">${fmt(PROG.inicio)} → ${fmt(PROG.cierre)}</div></div>
+    <div><div style="font-size:12px;color:var(--mgray);text-transform:uppercase">Due date</div><div style="font-weight:800;color:${col}">${over ? 'Overdue by ' + (-d) + ' day(s)' : d + ' day(s) left'}</div></div>
     <div style="flex:1;font-size:12px;color:var(--mgray)">${PROG.alcance === 'team' ? 'Showing only the people in your reporting line.' : 'Showing everyone in the company.'}</div>
     ${isSuperAdmin() ? '<button class="btn btn-ghost" onclick="editCycleDates()">✎ Edit period</button>' : ''}
   </div>`;
@@ -939,7 +939,7 @@ function renderProgCards() {
   const appr = scored.filter(p => p._band.ok).length, fail = scored.filter(p => !p._band.ok).length, crit = scored.filter(p => p._band.key === 'critical').length;
   const exp = PROG.detalle.filter(d => !['no_en_ciclo', 'no_elegible'].includes(d.estado));
   const done = exp.filter(d => d.estado === 'completada').length;
-  const card = (t, v, sub, color) => `<div style="flex:1;min-width:130px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:10px 12px"><div style="font-size:11px;color:var(--mgray);text-transform:uppercase;letter-spacing:.5px">${t}</div><div style="font-size:24px;font-weight:800;color:${color || 'inherit'}">${v}</div><div style="font-size:11px;color:var(--mgray)">${sub || ''}</div></div>`;
+  const card = (t, v, sub, color) => `<div style="flex:1;min-width:130px;background:#fff;border:1px solid #e5e5e5;border-radius:10px;padding:10px 12px"><div style="font-size:12px;color:var(--mgray);text-transform:uppercase;letter-spacing:.5px">${t}</div><div style="font-size:24px;font-weight:800;color:${color || 'inherit'}">${v}</div><div style="font-size:12px;color:var(--mgray)">${sub || ''}</div></div>`;
   document.getElementById('prog-cards').innerHTML =
     card('Evaluations done', done + '/' + exp.length, exp.length ? Math.round(done / exp.length * 100) + '% of expected' : '') +
     card('Completed', n('completed'), 'people fully evaluated', 'var(--green)') +
@@ -974,11 +974,11 @@ function renderProg() {
     body.innerHTML = rows.length ? rows.map(p => {
       const pct = p.esperadas ? Math.round(p.hechas / p.esperadas * 100) : 0;
       const b = p._band;
-      return `<tr><td><strong>${pesc(p.nombre)}</strong><div style="font-size:11px;color:var(--mgray)">${pesc(p.puesto)}</div></td><td>${PROG_ROLE[p.rol_eval] || p.rol_eval}</td><td>${pesc(p.ubicacion)}</td>` +
-        `<td style="min-width:110px"><div style="background:#eee;border-radius:6px;height:8px;overflow:hidden"><div style="width:${pct}%;height:8px;background:var(--green)"></div></div><div style="font-size:11px;color:var(--mgray)">${p.hechas}/${p.esperadas}</div></td>` +
+      return `<tr><td><strong>${pesc(p.nombre)}</strong><div style="font-size:12px;color:var(--mgray)">${pesc(p.puesto)}</div></td><td>${PROG_ROLE[p.rol_eval] || p.rol_eval}</td><td>${pesc(p.ubicacion)}</td>` +
+        `<td style="min-width:110px"><div style="background:#eee;border-radius:6px;height:8px;overflow:hidden"><div style="width:${pct}%;height:8px;background:var(--green)"></div></div><div style="font-size:12px;color:var(--mgray)">${p.hechas}/${p.esperadas}</div></td>` +
         `<td><span class="pill ${PROG_STATUS_CLS[p._status]}">${PROG_STATUS[p._status]}</span></td><td>${v(p.kpi)}</td><td>${v(p.conducta)}</td>` +
-        `<td>${v(p.liderazgo)}${p.n_liderazgo ? ` <span style="font-size:11px;color:var(--mgray)">(n=${p.n_liderazgo}${p.n_liderazgo < 3 ? ' ⚠️' : ''})</span>` : ''}</td><td>${v(p.pares)}${p.n_pares ? ` <span style="font-size:11px;color:var(--mgray)">(n=${p.n_pares})</span>` : ''}</td><td>${v(p.auto)}</td>` +
-        `<td><strong>${v(p.final)}</strong></td><td>${b ? `<span class="pill ${b.cls}">${b.label}</span>${p._status !== 'completed' ? ' <span style="font-size:11px;color:var(--mgray)">provisional</span>' : ''}` : '—'}</td></tr>`;
+        `<td>${v(p.liderazgo)}${p.n_liderazgo ? ` <span style="font-size:12px;color:var(--mgray)">(n=${p.n_liderazgo}${p.n_liderazgo < 3 ? ' ⚠️' : ''})</span>` : ''}</td><td>${v(p.pares)}${p.n_pares ? ` <span style="font-size:12px;color:var(--mgray)">(n=${p.n_pares})</span>` : ''}</td><td>${v(p.auto)}</td>` +
+        `<td><strong>${v(p.final)}</strong></td><td>${b ? `<span class="pill ${b.cls}">${b.label}</span>${p._status !== 'completed' ? ' <span style="font-size:12px;color:var(--mgray)">provisional</span>' : ''}` : '—'}</td></tr>`;
     }).join('') : '<tr><td colspan="12" class="empty-state">Nothing matches these filters.</td></tr>';
   } else if (progTabCur === 'evaluator') {
     note.textContent = 'Everyone who has evaluations to complete this cycle: done vs pending. Chase the ones with pending items before the due date. People not yet registered cannot evaluate; their bosses cover them where noted.';
@@ -1060,7 +1060,7 @@ function renderEvalConfig() {
     return `<div style="border:1px solid #e8e4dc;border-radius:10px;padding:14px;margin-bottom:14px;">
       <h3 style="font-size:14px;color:var(--navy);margin-bottom:10px;">${CFG_ROLES[role]}</h3>
       <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:6px;">${weights}<strong id="cfg-total-${role}" style="font-size:13px;"></strong></div>
-      <div style="font-size:11px;font-weight:700;color:var(--mgray);margin:12px 0 6px;">KPIs</div>
+      <div style="font-size:12px;font-weight:700;color:var(--mgray);margin:12px 0 6px;">KPIs</div>
       ${kpis || (role === 'staff' ? '<p class="empty-state" style="padding:6px 0;">Staff are rated mostly on behavior. Their KPIs (when they apply) come from each position\'s profile template, already filled in when the evaluator opens the evaluation. / Su evaluación es principalmente de conducta; los KPIs de su puesto vienen precargados en la evaluación.</p>' : '<p class="empty-state" style="padding:6px 0;">No KPIs yet.</p>')}
       <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="addCfgKpi('${role}')">+ Add KPI</button>
     </div>`;
@@ -1123,8 +1123,8 @@ function renderEvalCyclesTable(rows) {
     const statusPill = c.activo ? '<span class="pill pill-green">ACTIVE</span>' : '<span class="pill pill-gray">Closed</span>';
     const toggleBtn = isSuperAdmin()
       ? (c.activo
-          ? `<button class="btn btn-red" style="padding:4px 10px;font-size:11px;" onclick="closeEvalCycle('${c.id}')">Close</button>`
-          : `<button class="btn btn-primary" style="padding:4px 10px;font-size:11px;" onclick="reopenEvalCycle('${c.id}')">Reopen</button>`)
+          ? `<button class="btn btn-red" style="padding:4px 10px;font-size:12px;" onclick="closeEvalCycle('${c.id}')">Close</button>`
+          : `<button class="btn btn-primary" style="padding:4px 10px;font-size:12px;" onclick="reopenEvalCycle('${c.id}')">Reopen</button>`)
       : '';
     return `<tr>
       <td>${c.nombre}</td>
@@ -1221,11 +1221,11 @@ function renderEmployeesTable(employees) {
     const isMe = admin && e.id === admin.id;
     const changeRoleBtn = (isSuperAdmin() && !isMe) ? `<button class="btn btn-ghost" onclick="openChangeRoleModal('${e.id}','${escName}','${e.rol}','${e.nivel_admin || ''}')">Change Role</button>` : '';
     const deptDisplay = e.departamento ? e.departamento.replace('_', ' ').replace(/\b\w/g, c => c.toUpperCase()) : '<span style="color:var(--red)">Unset</span>';
-    const reclassifyBtn = canOrg() ? ` <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;" onclick="openReclassifyModal('${e.id}','${escName}','${e.departamento || ''}')">✎</button>` : '';
-    const renameBtn = canOrg() ? ` <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;" title="Rename" onclick="renameEmployee('${e.id}','${escName}')">✎ Name</button>` : '';
+    const reclassifyBtn = canOrg() ? ` <button class="btn btn-ghost" style="padding:2px 8px;font-size:12px;" onclick="openReclassifyModal('${e.id}','${escName}','${e.departamento || ''}')">✎</button>` : '';
+    const renameBtn = canOrg() ? ` <button class="btn btn-ghost" style="padding:2px 8px;font-size:12px;" title="Rename" onclick="renameEmployee('${e.id}','${escName}')">✎ Name</button>` : '';
     const canEditStore = isSuperAdmin() || (admin && admin.nivel_admin === 'admin_secundario');
     const storeDisplay = e.tienda || '<span style="color:var(--red)">Unset</span>';
-    const storeBtn = canEditStore ? ` <button class="btn btn-ghost" style="padding:2px 8px;font-size:11px;" onclick="openReclassifyStoreModal('${e.id}','${escName}','${e.tienda || ''}')">✎</button>` : '';
+    const storeBtn = canEditStore ? ` <button class="btn btn-ghost" style="padding:2px 8px;font-size:12px;" onclick="openReclassifyStoreModal('${e.id}','${escName}','${e.tienda || ''}')">✎</button>` : '';
     return `<tr>
       <td>${e.nombre_completo}${renameBtn}${adminBadge}${isMe ? ' <span class="pill pill-gray">YOU</span>' : ''}</td>
       <td>${e.username}</td>
@@ -1855,7 +1855,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const DEF = { 'tbl-codes': ['Created', 'desc'], 'tbl-auditlog': ['Date', 'desc'], 'tbl-certattempts': ['Date', 'desc'], 'tbl-leadsource': ['Date', 'desc'], 'tbl-eval-cycles': ['Start', 'desc'], 'full-list-table': ['', ''] };
   const state = new WeakMap(), filt = new WeakMap(), watched = new WeakSet();
   const css = document.createElement('style');
-  css.textContent = '.tw th.srt,#full-list-table th.srt{cursor:pointer;user-select:none;}.tw th.srt:hover{text-decoration:underline;}th[data-dir="asc"]::after{content:" ▲";font-size:9px;}th[data-dir="desc"]::after{content:" ▼";font-size:9px;}.tbl-filter{margin:0 0 8px;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;width:100%;max-width:280px;}';
+  css.textContent = '.tw th.srt,#full-list-table th.srt{cursor:pointer;user-select:none;}.tw th.srt:hover{text-decoration:underline;}th[data-dir="asc"]::after{content:" ▲";font-size:12px;}th[data-dir="desc"]::after{content:" ▼";font-size:12px;}.tbl-filter{margin:0 0 8px;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;width:100%;max-width:280px;}';
   document.head.appendChild(css);
   function val(td) {
     const t = (td ? td.textContent : '').trim();

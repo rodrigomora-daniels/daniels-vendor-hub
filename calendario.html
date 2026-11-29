@@ -24,7 +24,7 @@
   .now .nx{display:flex;gap:10px 22px;flex-wrap:wrap;margin-top:16px;font-size:14px;color:#cfe0f7}
   .now .nx b{color:#fff;display:block;font-size:15px}
   .now .r{background:rgba(255,255,255,.06);padding:16px;display:flex;gap:10px;align-items:center;justify-content:center;overflow:hidden}
-  .now .r a{flex:0 1 128px;text-decoration:none;color:#fff;font-size:12px;min-width:0}
+  .now .r a{flex:0 1 128px;text-decoration:none;color:#fff;font-size:13px;min-width:0}
   .now .r img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:4px;display:block;box-shadow:0 8px 18px -8px rgba(0,0,0,.6)}
   .now .r span{display:block;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .now .r .none{color:#9fb6d6;font-size:14px;text-align:center;padding:10px;line-height:1.5}
@@ -42,12 +42,12 @@
   /* Month grid */
   .cal{background:#fff;border-radius:8px;padding:12px 12px 6px;box-shadow:0 1px 0 #dfe5ee}
   .dow,.days{display:grid;grid-template-columns:repeat(7,1fr)}
-  .dow div{font:700 12px 'Segoe UI',Arial,sans-serif;color:#677;padding:4px 6px;border-bottom:2px solid var(--navy)}
+  .dow div{font:700 13px 'Segoe UI',Arial,sans-serif;color:#677;padding:4px 6px;border-bottom:2px solid var(--navy)}
   .wk{position:relative;border-bottom:1px solid #e5e8ee;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/7 - 1px),#e5e8ee calc(100%/7 - 1px),#e5e8ee calc(100%/7))}
-  .days div{padding:4px 7px;font:600 12px Arial,sans-serif;color:#555;min-height:26px}
+  .days div{padding:4px 7px;font:600 13px Arial,sans-serif;color:#555;min-height:26px}
   .days div.o{color:#bbb} .days div.t span{background:var(--navy);color:#fff;border-radius:10px;padding:1px 7px}
   .bars{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:26px;gap:3px 0;padding:0 2px 8px;min-height:20px}
-  .ev{margin:0 2px;border:0;border-radius:5px;color:#fff;font:600 12px/26px 'Segoe UI',Arial,sans-serif;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px}
+  .ev{margin:0 2px;border:0;border-radius:5px;color:#fff;font:600 13px/26px 'Segoe UI',Arial,sans-serif;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left;display:flex;align-items:center;gap:6px}
   .ev.pr{background:#fff!important;color:var(--ink);border:2px solid var(--gold);padding:0 6px 0 2px}
   .ev.pr img{height:20px;width:15px;object-fit:cover;border-radius:2px;flex:none}
   /* Agenda */
@@ -55,7 +55,7 @@
   .ag h4{font:700 15px 'Segoe UI',Arial,sans-serif;color:var(--navy);margin:16px 0 6px}
   .ag .it{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;padding:8px 4px;border-top:1px solid #eef0f4;cursor:pointer;font-size:15px;min-height:44px}
   .ag .it i{width:6px;align-self:stretch;border-radius:3px;flex:none}
-  .ag .it small{color:var(--gray);display:block;font-size:12px}
+  .ag .it small{color:var(--gray);display:block;font-size:13px}
   .ag .it img{height:44px;width:33px;object-fit:cover;border-radius:3px;margin-left:auto}
   .empty{color:var(--gray);padding:16px 4px}
   /* Dialog */
@@ -64,7 +64,7 @@
   .dlg>.p{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:14px 14px 0 0;padding:20px 20px 22px}
   @media(min-width:700px){.dlg{align-items:center}.dlg>.p{border-radius:12px}}
   .dlg h2{font:700 24px/1.2 Georgia,'Times New Roman',serif;color:var(--navy);margin:6px 0}
-  .tag{display:inline-block;color:#fff;border-radius:10px;padding:2px 10px;font:700 12px 'Segoe UI',Arial,sans-serif}
+  .tag{display:inline-block;color:#fff;border-radius:10px;padding:2px 10px;font:700 13px 'Segoe UI',Arial,sans-serif}
   .dlg .when{color:var(--gray);margin:2px 0 12px;font-size:15px}
   .dlg .note{white-space:pre-wrap;line-height:1.55;font-size:15px;margin-bottom:12px;overflow-wrap:anywhere}
   .dlg img.big{width:100%;border-radius:6px;margin-bottom:12px;display:block}
@@ -92,14 +92,14 @@
   .pop:nth-of-type(even){transform:rotate(3deg)}.pop.bf{z-index:6;transform:rotate(-4deg) scale(1.12)}.pop:hover{transform:rotate(-1deg) scale(1.06)}
   .pop b{font:900 clamp(11px,1.35vw,17px)/1 'Arial Black',Arial,sans-serif;text-align:center;overflow-wrap:anywhere}
   .pop i{position:absolute;right:-8px;top:-16px;font-style:normal;font-size:28px;transform:rotate(14deg);filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}
-  .pop small{font:700 11px 'Segoe UI',Arial,sans-serif;color:var(--ac)}
+  .pop small{font:700 12.5px 'Segoe UI',Arial,sans-serif;color:var(--ac)}
   .ag .it.hero{background:var(--bg);color:var(--fg);border-radius:8px;margin:8px 0;padding:12px 14px;border-top:0;box-shadow:4px 4px 0 var(--ac)}
   .ag .it.hero small{color:var(--ac)} .ag .it.hero i{background:var(--ac)}
   .ag .it.hero b{font:900 20px 'Arial Black',Arial,sans-serif}
   .tag.hero{background:var(--bg)!important;color:var(--ac)}
   @media(prefers-reduced-motion:reduce){.pop{transition:none}}
   .hide{display:none!important}
-  @media(max-width:760px){.now{grid-template-columns:1fr}.now .r{justify-content:flex-start;padding:12px 16px}.now .r a{flex:0 1 84px}.ev{font-size:11px}}
+  @media(max-width:760px){.now{grid-template-columns:1fr}.now .r{justify-content:flex-start;padding:12px 16px}.now .r a{flex:0 1 84px}.ev{font-size:12.5px}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
@@ -346,7 +346,7 @@ async function openEd(){
   let G;try{G=await DH.rpc('calendario_editores');}catch(e){return;}
   if(!G||G.error)return;
   $('dp').innerHTML=`<h2>${esc(tr('Who can edit the calendar / Quién puede editar el calendario'))}</h2><div class="when">${esc(tr('They can add events, upload Excel files and edit or delete events. Super admins can always edit. / Pueden agregar eventos, subir Excel y editar o borrar eventos. Los super admin siempre pueden editar.'))}</div>
-  <div>${G.editores.map(g=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:15px"><span data-no-i18n>${esc(g.nombre)} <i style="color:#6B6B6B;font-size:12px;font-style:normal">${esc(g.puesto||'')}${g.cuenta?'':' · '+esc(tr('no account yet / sin cuenta aún'))}</i></span><button class="btn" style="color:#C0392B" data-r="${g.roster_id}" onclick="edSet(this.dataset.r,false)">${esc(tr('Remove / Quitar'))}</button></div>`).join('')||`<div class="when">${esc(tr('Nobody yet. / Nadie aún.'))}</div>`}</div>
+  <div>${G.editores.map(g=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eee;font-size:15px"><span data-no-i18n>${esc(g.nombre)} <i style="color:#6B6B6B;font-size:13px;font-style:normal">${esc(g.puesto||'')}${g.cuenta?'':' · '+esc(tr('no account yet / sin cuenta aún'))}</i></span><button class="btn" style="color:#C0392B" data-r="${g.roster_id}" onclick="edSet(this.dataset.r,false)">${esc(tr('Remove / Quitar'))}</button></div>`).join('')||`<div class="when">${esc(tr('Nobody yet. / Nadie aún.'))}</div>`}</div>
   <select style="width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #c5ccd8;border-radius:8px;min-height:46px;margin-top:12px" onchange="if(this.value)edSet(this.value,true)"><option value="">${esc(tr('+ Add a person / + Agregar persona'))}</option>${G.personas.map(x=>`<option value="${x.id}">${esc(x.nombre)} — ${esc(x.puesto||'')}${x.cuenta?'':' ('+esc(tr('no account yet / sin cuenta aún'))+')'}</option>`).join('')}</select>
   <div class="acts"><button class="btn p" onclick="closeDlg()">${esc(tr('Done / Listo'))}</button></div>`;
   $('dlg').classList.add('show');
