@@ -15,13 +15,13 @@
   var small = Math.min(screen.width || 9999, screen.height || 9999) <= 600;
   var touch = (navigator.maxTouchPoints || 0) > 0 || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
   var w = window.innerWidth || document.documentElement.clientWidth || 0;
-  // Only a browser that is faking a desktop page ("Desktop site") needs the rescale. A real phone in landscape (or the installed app)
-  // identifies as a mobile device, so it is never rescaled, whatever screen sizes it reports. ?phone=1 in the URL still forces it.
-  var ua = navigator.userAgent || '';
-  var mobileUA = /Android|iPhone|iPod|Mobile/i.test(ua);
-  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
-  var viaUrl = /[?&]phone=1/.test(location.search);
-  var forced = viaUrl || (f !== '0' && !mobileUA && !standalone && (f === '1' || (small && touch && w > 700)));
+  // Phone showing a desktop-width page (tiny text): rescale it so the layout is ~400px wide, like a normal phone page.
+  // In portrait that is the old behaviour. Sideways, a 400px-wide layout would leave almost no height (the header covered the
+  // screen), so the layout width grows with the screen's aspect ratio (w / innerHeight is the device's true aspect even when zoomed out):
+  // the text keeps the same physical size as in portrait, and a real landscape phone page (already ~device wide) is left alone.
+  var h = window.innerHeight || 0, aspect = h ? w / h : 0;
+  if (aspect > 1.2) VW = Math.min(900, Math.round(400 * aspect));
+  var forced = f === '1' || (f !== '0' && small && touch && w > 700);
   if (!forced || w <= VW + 40) return;
   var root = document.documentElement;
   root.classList.add('dh-phone');
