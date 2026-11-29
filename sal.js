@@ -109,7 +109,23 @@
     '.sal-ask{display:flex;gap:6px;align-items:center;justify-content:space-between;background:#fff;border:1px dashed #9FB4CF;border-radius:10px;padding:6px 8px;font-size:13px}.sal-ask b{font-weight:600;overflow-wrap:anywhere}' +
     '.sal-row{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #D9E3EF;border-radius:10px;padding:8px 10px;font-size:13px}.sal-row .t{min-width:0;overflow-wrap:anywhere}.sal-row small{display:block;color:#5B6B82}' +
     '.sal-err{color:#b3261e;font-size:13.5px;font-weight:600;margin-top:6px}' +
+    'html.sal-typing #sal-fab,html.sal-typing #sal-tip{display:none!important}' +
     '@media print{#sal-root{display:none!important}}';
+
+  /* ---------- hide the bubble while typing (phone keyboard) ---------- */
+  (function () {
+    var de = document.documentElement, tm;
+    function typing(el) {
+      if (!el || !el.closest || el.closest('#sal-root')) return false;
+      if (el.isContentEditable) return true;
+      var tg = (el.tagName || '').toLowerCase();
+      if (tg === 'textarea') return true;
+      if (tg !== 'input') return false;
+      return !/^(button|checkbox|radio|submit|reset|range|file|color|image)$/i.test(el.type || 'text');
+    }
+    document.addEventListener('focusin', function (e) { clearTimeout(tm); if (typing(e.target)) de.classList.add('sal-typing'); });
+    document.addEventListener('focusout', function () { clearTimeout(tm); tm = setTimeout(function () { if (!typing(document.activeElement)) de.classList.remove('sal-typing'); }, 150); });
+  })();
 
   /* ---------- state face ---------- */
   function setFace(state, holdMs) {
