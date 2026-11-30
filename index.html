@@ -721,7 +721,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <button class="nl" id="nl-leadsource" onclick="navigateToTool('leadsource')"><span>📍</span>How They Found Us / Cómo nos encontraron</button>
   <button class="nl" id="nl-reportes" onclick="navigateToTool('reportes')" style="display:none"><span>📊</span>My reports / Mis reportes</button>
   <button class="nl" id="nl-logistica" onclick="navigateToTool('logistica')" style="display:none"><span>🚚</span>Receiving &amp; Deliveries / Recepción y Entregas</button>
-  <button class="nl" id="nl-tickets" style="display:none" onclick="navigateToTool('tickets')"><span>🛠</span>IT Support / Soporte de TI</button>
+  <button class="nl" id="nl-tickets" onclick="navigateToTool('tickets')"><span>🛠</span>IT Support / Soporte de TI</button>
   <button class="nl" id="nl-credito" onclick="navigateToTool('credito')"><span>💳</span>Ask SAL Credit / Ask SAL Crédito</button>
   <button class="nl" id="nl-inventario" style="display:none" onclick="navigateToTool('inventario')"><span>📦</span>Inventory upload / Cargar inventario</button>
   <button class="nl" onclick="navigateToTool('notas')"><span>📝</span>My notes / Mis notas</button>
@@ -902,7 +902,7 @@ document.addEventListener('DOMContentLoaded',function(){
           <h3>My notes / Mis notas</h3>
           <p>Private quick notes and follow-ups. / Notas rápidas y seguimientos privados.</p>
         </div>
-        <div class="home-card" id="card-it" style="display:none" onclick="navigateToTool('tickets')">
+        <div class="home-card" id="card-it" onclick="navigateToTool('tickets')">
           <div class="home-card-icon">🛠</div>
           <h3>IT Support / Soporte de TI</h3>
           <p>Report a problem and follow your requests. / Reporta un problema y da seguimiento a tus solicitudes.</p>
@@ -1397,7 +1397,7 @@ async function loadDashboard() {
   try{ DH.rpc('board_puede').then(ok=>{ const b=document.getElementById('nl-board'); if(!b||ok!==true) return; b.disabled=false; b.removeAttribute('aria-disabled'); b.removeAttribute('title'); b.style.opacity=''; b.style.cursor=''; b.style.display=''; const sm=b.querySelector('small'); if(sm) sm.remove(); b.onclick=()=>{ location.href='board.html'; }; }).catch(()=>{}); }catch(e){}
   try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credito'); if(!b||!s)return; window.CC_AUTH=!!(s.decisor||s.aprobador); var sp=b.querySelector('span'); if(sp)sp.textContent=window.CC_AUTH?'💳':'🔒'; b.title=window.CC_AUTH?'':'Credit approvers only / Solo aprobadores de crédito'; var n=document.getElementById('credcola-n'); if(!n){n=document.createElement('b');n.id='credcola-n';n.style.cssText='display:none;background:#C0392B;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:6px';b.appendChild(n);} if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
   try{ DH.rpc('inventario_puede').then(ok=>{ const n=document.getElementById('nl-inventario'); if(n&&ok===true) n.style.display=''; }).catch(()=>{}); }catch(e){}
-  try{ DH.rpc('tickets_mi_rol').then(r=>{ const n=document.getElementById('nl-tickets'); if(n&&r&&r.reporta) n.style.display=''; const c=document.getElementById('card-it'); if(c&&r&&r.reporta) c.style.display=''; }).catch(()=>{}); }catch(e){}
+  try{ DH.rpc('tickets_mi_rol').then(r=>{ if(!r||r.reporta!==false) return; const n=document.getElementById('nl-tickets'); if(n) n.style.display='none'; const c=document.getElementById('card-it'); if(c) c.style.display='none'; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('logistica_mi_acceso').then(r=>{ const n=document.getElementById('nl-logistica'); if(n&&r&&(r.rec||r.ndd)) n.style.display=''; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('reportes_mis').then(r=>{ const n=document.getElementById('nl-reportes'); if(n&&r&&((r.items&&r.items.length)||r.admin)) n.style.display=''; }).catch(()=>{}); }catch(e){}
   const isMgr = emp.es_admin || ['manager','admin'].includes(emp.rol) || /^(ted|karen)\s+rosenberg/i.test(emp.nombre_completo || '');
@@ -2136,7 +2136,6 @@ async function loadNewsHero(){
     NEWS_ITEMS=(r.items||[]).filter(function(i){return i.estado==='vigente';});
     var hero=document.getElementById('news-hero'), ib=document.getElementById('imp-board');
     var imp=NEWS_ITEMS.filter(function(i){return i.fijada;}), rest=NEWS_ITEMS.filter(function(i){return !i.fijada;});
-    var canReport=false; try{var tr=await DH.rpc('tickets_mi_rol'); canReport=!!(tr&&tr.reporta);}catch(e){}
     var itp=[]; try{var ia=await DH.rpc('ti_info_listar'); itp=((ia&&ia.items)||[]).filter(function(x){return x.publicada;});}catch(e){}
     var item=function(i){return '<div class="ib-i" role="button" tabindex="0" onclick="openNews(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openNews(this)}"><b data-no-i18n>'+nhEsc(i.titulo)+'</b><div class="ib-b" data-no-i18n>'+nhEsc(i.cuerpo)+'</div><div class="ib-m">'+nhFmt(i.publicada_en)+(i.autor?' · '+nhEsc(i.autor):'')+'</div></div>';};
     var itItem=function(i){return '<div class="ib-i" role="button" tabindex="0" onclick="this.classList.toggle(\'open\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.classList.toggle(\'open\')}"><b data-no-i18n>'+nhEsc(i.titulo)+'</b>'+(i.cuerpo?'<div class="ib-b" data-no-i18n>'+nhEsc(i.cuerpo)+'</div>':'')+'<div class="ib-m">'+nhFmt(i.creado)+'</div></div>'+(i.enlace_url?'<div class="ib-bw"><a class="ib-btn" href="'+nhEsc(i.enlace_url)+'" target="_blank" rel="noopener noreferrer">🔗 '+nhEsc(i.enlace_texto||'Open link / Abrir enlace')+'</a></div>':'');};
@@ -2156,10 +2155,10 @@ async function loadNewsHero(){
         +imp.slice(0,3).map(item).join('')
         +(imp.length>3?'<div class="ib-all" role="button" tabindex="0" onclick="openNews(this)">See all '+imp.length+' / Ver las '+imp.length+' ›</div>':'');
     }
-    if(itp.length||canReport){
+    if(itp.length){
       colR='<div class="ib-h it"><span>🛠 IT / TI</span>'+(itp.length>1?'<span class="ib-n">'+itp.length+'</span>':'')+'</div>'
         +itp.slice(0,3).map(itItem).join('')
-        +(canReport?'<div class="ib-bw"><a class="ib-btn pri" href="tickets.html">🛠 Report an IT issue / Reportar un problema de TI</a></div>':'');
+        ;
     }
     if(colL||colR){
       ib.innerHTML=(colL?'<div class="ib-col">'+colL+'</div>':'')+(colR?'<div class="ib-col">'+colR+'</div>':'');
