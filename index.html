@@ -107,6 +107,17 @@
   #hero2 #goal-card,#hero2 #season-card{margin-bottom:0}
   #hero2-r{display:flex;flex-direction:column;gap:16px;min-width:0}
   #hero2-r #me-card{flex:1}
+  #pin2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:0 0 16px;align-items:stretch}
+  #pin2:not(:has(>:not(.hide))){display:none}
+  #tip-card{background:#fff;border-radius:6px;border-left:6px solid #C8922A;padding:14px 18px;box-shadow:0 14px 34px -26px rgba(18,40,74,.7);min-width:0;display:flex;flex-direction:column;cursor:pointer;font-family:'Segoe UI',Arial,sans-serif}
+  #tip-card.hide{display:none}
+  #tip-card:hover{background:#FBFCFE}
+  #tip-card:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+  #tip-card h3{font:700 17px Georgia,serif;color:#1B3A6B;margin:0 0 8px}
+  #tip-card .tt{font:700 16px/1.3 'Segoe UI',Arial,sans-serif;color:#12284A}
+  #tip-card .tb{font-size:14px;line-height:1.5;color:#33404f;margin-top:6px;white-space:pre-wrap;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  #tip-card .tm{color:#6B6B6B;font-size:13px;margin-top:6px}
+  #tip-card .tl{margin-top:auto;padding-top:10px;font:700 13px 'Segoe UI',Arial,sans-serif;color:#1B3A6B;min-height:40px;display:flex;align-items:center}
   #dome-card{background:#fff;border-radius:6px;border-left:6px solid #C8922A;padding:14px 18px;box-shadow:0 14px 34px -26px rgba(18,40,74,.7);min-width:0}
   #dome-card.hide{display:none}
   #cmp-card{background:#fff;border-radius:6px;border-left:6px solid #1B3A6B;padding:14px 18px;box-shadow:0 14px 34px -26px rgba(18,40,74,.7);min-width:0;margin-top:12px;font:13px 'Segoe UI',Arial,sans-serif;color:#1E2735}
@@ -304,9 +315,6 @@
   #imp-board .ib-col+.ib-col{border-left:2px solid var(--navy)}
   @media(max-width:760px){#imp-board.split{grid-template-columns:1fr}#imp-board .ib-col+.ib-col{border-left:0;border-top:2px solid var(--navy)}}
   #imp-board .ib-h.it{background:#13507A}
-  #imp-board .ib-h.tp{background:#8A5A00}
-  #imp-board .ib-tipc{grid-column:1/-1}
-  #imp-board .ib-col+.ib-tipc,#imp-board .ib-tipc:not(:first-child){border-top:2px solid var(--navy)}
   #imp-board .ib-bw{padding:0 14px 12px}
   #imp-board .ib-btn{display:inline-block;background:#fff;color:var(--navy);border:2px solid var(--navy);border-radius:8px;padding:8px 14px;font-weight:700;font-size:14px;text-decoration:none}
   #imp-board .ib-btn.pri{background:var(--navy);color:#fff}
@@ -755,9 +763,10 @@ document.addEventListener('DOMContentLoaded',function(){
       <section id="season-card" class="hide" hidden data-no-i18n aria-label="Black Friday season"></section>
       <section id="goal-card" class="hide" data-no-i18n aria-label="Sales vs goal"></section>
       <div id="hero2-r"><section id="cd-strip" class="hide" data-no-i18n aria-label="Countdown"></section><section id="dome-card" class="hide" data-no-i18n aria-label="My sales today"></section><section id="cmp-card" class="hide" data-no-i18n aria-label="Sales vs last year"></section>
-      <section id="me-card" class="hide" data-no-i18n aria-label="My panel"></section></div>
+      </div>
       </div>
       <section id="imp-board" aria-label="Important communications"></section>
+      <div id="pin2"><section id="tip-card" class="hide" aria-label="Tip of the week"></section><section id="me-card" class="hide" data-no-i18n aria-label="My panel"></section></div>
       <div id="briefing">
       <section id="alerts-card" class="hide" aria-label="Priority updates">
         <div id="ac-alarms" class="hide"></div>
@@ -1745,10 +1754,10 @@ async function _renderMeCard(){
     if(me){body='<div class="mbig">🎉 '+T('Happy Birthday, ','¡Feliz cumpleaños, ')+meEsc(me.nombre.split(' ')[0])+'!</div><div class="msub">'+T('Everyone at DHC wishes you a great day.','Todos en DHC te deseamos un gran día.')+'</div>'}
     else if(list.length){
       var today=list.filter(function(x){return x.en_dias===0});
-      if(today.length){body='<div style="text-align:center;padding:6px 0"><div style="font-size:64px;line-height:1" aria-hidden="true">🎂</div><div class="mbig" style="margin-top:8px">'+T('Happy Birthday ','Feliz cumpleaños ')+today.map(function(x){return meEsc(x.nombre)}).join(', ')+'!</div></div>'}
+      if(today.length){body='<div style="text-align:center;padding:2px 0"><div style="font-size:40px;line-height:1" aria-hidden="true">🎂</div><div class="mbig" style="margin-top:6px">'+T('Happy Birthday ','Feliz cumpleaños ')+today.map(function(x){return meEsc(x.nombre)}).join(', ')+'!</div></div>'}
       var next=list.filter(function(x){return x.en_dias>0});
       if(next.length)body+=(today.length?'':'<div class="msub" style="margin-bottom:4px">'+T('Coming up this week','Esta semana')+'</div>')+next.map(function(x){return '<div class="mrow"><span>🎈 '+meEsc(x.nombre)+'</span><b>'+fd(x)+'</b></div>'}).join('');
-    } else body='<div style="text-align:center;padding:8px 0"><div style="font-size:48px;line-height:1" aria-hidden="true">🎂</div><div class="msub" style="margin-top:6px">'+T('No birthdays this week.','No hay cumpleaños esta semana.')+(d.mi_cumple?'':' '+T('Add yours in ⚙ so the team can celebrate with you.','Agrega el tuyo en ⚙ para que el equipo lo celebre contigo.'))+'</div></div>';
+    } else body='<div style="text-align:center;padding:4px 0"><div style="font-size:36px;line-height:1" aria-hidden="true">🎂</div><div class="msub" style="margin-top:6px">'+T('No birthdays this week.','No hay cumpleaños esta semana.')+(d.mi_cumple?'':' '+T('Add yours in ⚙ so the team can celebrate with you.','Agrega el tuyo en ⚙ para que el equipo lo celebre contigo.'))+'</div></div>';
   } else {
     var r=null; try{r=await DH.rpc('ventas_meta',{p_fecha:null,p_hora:null,p_demo:false})}catch(e){}
     var $=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
@@ -2131,13 +2140,14 @@ async function loadNewsHero(){
     var itp=[]; try{var ia=await DH.rpc('ti_info_listar'); itp=((ia&&ia.items)||[]).filter(function(x){return x.publicada;});}catch(e){}
     var item=function(i){return '<div class="ib-i" role="button" tabindex="0" onclick="openNews(this)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openNews(this)}"><b data-no-i18n>'+nhEsc(i.titulo)+'</b><div class="ib-b" data-no-i18n>'+nhEsc(i.cuerpo)+'</div><div class="ib-m">'+nhFmt(i.publicada_en)+(i.autor?' · '+nhEsc(i.autor):'')+'</div></div>';};
     var itItem=function(i){return '<div class="ib-i" role="button" tabindex="0" onclick="this.classList.toggle(\'open\')" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();this.classList.toggle(\'open\')}"><b data-no-i18n>'+nhEsc(i.titulo)+'</b>'+(i.cuerpo?'<div class="ib-b" data-no-i18n>'+nhEsc(i.cuerpo)+'</div>':'')+'<div class="ib-m">'+nhFmt(i.creado)+'</div></div>'+(i.enlace_url?'<div class="ib-bw"><a class="ib-btn" href="'+nhEsc(i.enlace_url)+'" target="_blank" rel="noopener noreferrer">🔗 '+nhEsc(i.enlace_texto||'Open link / Abrir enlace')+'</a></div>':'');};
-    var tipH=''; try{
+    var tc=document.getElementById('tip-card'); if(tc){tc.classList.add('hide');tc.innerHTML='';} try{
       var tt=await DH.rpc('tips_listar'), tl=((tt&&tt.items)||[]).filter(function(x){return x.publicada&&!x.programada;})[0];
-      if(tl&&(new Date(tt.hoy+'T00:00:00')-new Date(tl.publicada_en+'T00:00:00'))/864e5<=14){
-        var es=(DH.i18n&&DH.i18n.lang)==='es', tT=es?(tl.titulo_es||tl.titulo):(tl.titulo||tl.titulo_es), tB=es?(tl.cuerpo_es||tl.cuerpo):(tl.cuerpo||tl.cuerpo_es);
-        tipH='<div class="ib-tipc"><div class="ib-h tp"><span>💡 Tip of the week / Tip de la semana</span></div>'
-          +'<div class="ib-i" role="button" tabindex="0" onclick="location.href=\'tips.html#t-'+nhEsc(tl.id)+'\'" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();location.href=\'tips.html#t-'+nhEsc(tl.id)+'\'}"><b data-no-i18n>'+nhEsc(tT)+'</b><div class="ib-b" data-no-i18n>'+nhEsc(tB)+'</div><div class="ib-m">'+nhFmt(tl.publicada_en)+'</div></div>'
-          +'<div class="ib-all" role="button" tabindex="0" onclick="location.href=\'tips.html\'">More tips / Más tips ›</div></div>';
+      if(tc&&tl&&(new Date(tt.hoy+'T00:00:00')-new Date(tl.publicada_en+'T00:00:00'))/864e5<=14){
+        var es=(DH.i18n&&DH.i18n.lang)==='es', tT=es?(tl.titulo_es||tl.titulo):(tl.titulo||tl.titulo_es), tB=es?(tl.cuerpo_es||tl.cuerpo):(tl.cuerpo||tl.cuerpo_es), go='tips.html#t-'+tl.id;
+        tc.innerHTML='<h3>💡 Tip of the week / Tip de la semana</h3><div data-no-i18n><div class="tt">'+nhEsc(tT)+'</div><div class="tb">'+nhEsc(tB)+'</div><div class="tm">'+nhFmt(tl.publicada_en)+'</div></div><div class="tl">More tips / Más tips ›</div>';
+        tc.setAttribute('role','button'); tc.tabIndex=0; tc.dataset.go=go;
+        tc.onclick=function(){location.href=this.dataset.go}; tc.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();location.href=this.dataset.go}};
+        tc.classList.remove('hide');
       }
     }catch(e){}
     var colL='', colR='';
@@ -2151,8 +2161,8 @@ async function loadNewsHero(){
         +itp.slice(0,3).map(itItem).join('')
         +(canReport?'<div class="ib-bw"><a class="ib-btn pri" href="tickets.html">🛠 Report an IT issue / Reportar un problema de TI</a></div>':'');
     }
-    if(colL||colR||tipH){
-      ib.innerHTML=(colL?'<div class="ib-col">'+colL+'</div>':'')+(colR?'<div class="ib-col">'+colR+'</div>':'')+tipH;
+    if(colL||colR){
+      ib.innerHTML=(colL?'<div class="ib-col">'+colL+'</div>':'')+(colR?'<div class="ib-col">'+colR+'</div>':'');
       ib.classList.toggle('split',!!(colL&&colR));
       ib.classList.add('show');
     } else {ib.classList.remove('show','split');ib.innerHTML='';}
