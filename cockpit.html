@@ -152,12 +152,12 @@
         <table id="tbl-employees">
           <thead>
             <tr>
-              <th>Name</th><th>Username</th><th>Employee ID</th><th>Store</th><th>Department</th><th>Location</th>
+              <th>Name</th><th>Username</th><th>Employee ID</th><th>Store</th><th>Department</th><th>Location</th><th>Registered</th>
               <th>Tier 1</th><th>Tier 2</th><th>Points</th><th id="th-employees-actions">Actions</th>
             </tr>
           </thead>
           <tbody id="tbl-employees-body">
-            <tr><td colspan="10" class="empty-state">Loading...</td></tr>
+            <tr><td colspan="11" class="empty-state">Loading...</td></tr>
           </tbody>
         </table>
       </div>
@@ -694,7 +694,7 @@ async function loadEmployees() {
     populatePlantDropdown(merged);
   } catch (err) {
     console.error('Failed to load employees:', err);
-    document.getElementById('tbl-employees-body').innerHTML = `<tr><td colspan="10" class="empty-state">Error loading employees.</td></tr>`;
+    document.getElementById('tbl-employees-body').innerHTML = `<tr><td colspan="11" class="empty-state">Error loading employees.</td></tr>`;
   }
 }
 
@@ -1201,8 +1201,8 @@ function renderEmployeesTable(employees) {
   const searchEl = document.getElementById('employee-search');
   const q = (searchEl && searchEl.value || '').trim().toLowerCase();
   const filtered = q ? employees.filter(e => (e.nombre_completo || '').toLowerCase().includes(q) || (e.username || '').toLowerCase().includes(q)) : employees;
-  if (employees.length === 0) { tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No employees yet.</td></tr>`; return; }
-  if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="10" class="empty-state">No employees match "${q}".</td></tr>`; return; }
+  if (employees.length === 0) { tbody.innerHTML = `<tr><td colspan="11" class="empty-state">No employees yet.</td></tr>`; return; }
+  if (filtered.length === 0) { tbody.innerHTML = `<tr><td colspan="11" class="empty-state">No employees match "${q}".</td></tr>`; return; }
   tbody.innerHTML = filtered.map(e => {
     const t1Lock = certLockStatus(e.id, 'tier1');
     const t2Lock = certLockStatus(e.id, 'tier2');
@@ -1233,6 +1233,7 @@ function renderEmployeesTable(employees) {
       <td>${e.tienda || '—'}</td>
       <td>${deptDisplay}${reclassifyBtn}</td>
       <td>${storeDisplay}${storeBtn}</td>
+      <td>${e.created_at ? new Date(e.created_at).toLocaleDateString('en-US', { timeZone: 'America/Los_Angeles' }) : '—'}</td>
       <td>${e.tier1 ? `<span class="pill pill-green">${e.tier1.porcentaje}%</span>` : (t1Lock && t1Lock.locked ? '<span class="pill pill-red">Locked</span>' : '<span class="pill pill-gray">—</span>')}</td>
       <td>${e.tier2 ? `<span class="pill pill-green">${e.tier2.porcentaje}%</span>` : (t2Lock && t2Lock.locked ? '<span class="pill pill-red">Locked</span>' : '<span class="pill pill-gray">—</span>')}</td>
       <td>${e.totalPoints}</td>
@@ -1852,7 +1853,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 /* ════════ Sortable + filterable admin tables (click a header to sort; newest first by default where there is a date) ════════ */
 (function () {
-  const DEF = { 'tbl-codes': ['Created', 'desc'], 'tbl-auditlog': ['Date', 'desc'], 'tbl-certattempts': ['Date', 'desc'], 'tbl-leadsource': ['Date', 'desc'], 'tbl-eval-cycles': ['Start', 'desc'], 'full-list-table': ['', ''] };
+  const DEF = { 'tbl-codes': ['Created', 'desc'], 'tbl-auditlog': ['Date', 'desc'], 'tbl-certattempts': ['Date', 'desc'], 'tbl-leadsource': ['Date', 'desc'], 'tbl-eval-cycles': ['Start', 'desc'], 'tbl-employees': ['Registered', 'desc'], 'full-list-table': ['', ''] };
   const state = new WeakMap(), filt = new WeakMap(), watched = new WeakSet();
   const css = document.createElement('style');
   css.textContent = '.tw th.srt,#full-list-table th.srt{cursor:pointer;user-select:none;}.tw th.srt:hover{text-decoration:underline;}th[data-dir="asc"]::after{content:" ▲";font-size:12px;}th[data-dir="desc"]::after{content:" ▼";font-size:12px;}.tbl-filter{margin:0 0 8px;padding:7px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;width:100%;max-width:280px;}';
