@@ -120,3 +120,10 @@ window.dhTop = function () {
   }
   if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
 })();
+
+
+/* App-icon badge: clear it whenever the app is opened or comes back to the front. */
+(function () {
+  function clr() { try { if (!document.hidden && navigator.clearAppBadge) navigator.clearAppBadge(); } catch (e) {} }
+  document.addEventListener('visibilitychange', clr); window.addEventListener('focus', clr); clr();
+})();

@@ -3,7 +3,7 @@
    - NETWORK-FIRST for our own pages: users always get the latest deploy when online (bypassing the browser's 10-minute HTTP cache);
      the cached copy is only a fallback when the connection drops.
    - Never touches Supabase or any other cross-origin request, and never caches POSTs. */
-const CACHE = 'dhc-v253';
+const CACHE = 'dhc-v254';
 const PRECACHE = ['offline.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -41,10 +41,18 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(d.title || 'My Workspace', {
     body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png',
     tag: d.tag || undefined, data: { url: d.url || 'index.html' }
-  }));
+  }).then(setIconBadge));
 });
+/* App-icon dot/number = notifications waiting in the tray (Android + iOS installed app). Cleared when the app is opened (dh-phone.js). */
+function setIconBadge() {
+  return self.registration.getNotifications().then(list => {
+    const n = list.length, nav = self.navigator;
+    if (nav && nav.setAppBadge) return n > 0 ? nav.setAppBadge(n) : nav.clearAppBadge();
+  }).catch(() => {});
+}
 self.addEventListener('notificationclick', e => {
   e.notification.close();
+  e.waitUntil(setIconBadge());
   const u = new URL((e.notification.data && e.notification.data.url) || 'index.html', self.registration.scope).href;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     for (const c of list) {
