@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Did you know? / ¿Sabías que?</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;color:#fff;gap:10px}
+  header h1{font-size:18px} header a{color:var(--lt);font-size:13px;text-decoration:none;white-space:nowrap}
+  main{max-width:760px;margin:0 auto;padding:16px 14px 70px}
+  .intro{font-size:15px;line-height:1.5;color:#46505f;margin-bottom:14px}
+  .card{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 1px 0 #dfe5ee,0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:12px;scroll-margin-top:12px}
+  .card.latest{border-left:6px solid var(--gold)}
+  .card.hl{outline:3px solid var(--gold)}
+  .card h2{font-size:18px;color:var(--navy);margin:6px 0 10px;line-height:1.3}
+  .body{font-size:15.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+  .body a{color:var(--navy);font-weight:600}
+  .meta{font-size:13.5px;color:var(--gray);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700}
+  .p-new{background:#fff1d6;color:#8a5a00} .p-draft{background:#eceff3;color:#5b6472} .p-sched{background:#e8eef8;color:var(--navy)}
+  .lnk{display:inline-block;margin-top:12px;background:var(--navy);color:#fff;border-radius:10px;min-height:44px;line-height:44px;padding:0 18px;font-weight:700;font-size:15px;text-decoration:none}
+  label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:12px 0 3px}
+  input,textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
+  textarea{min-height:150px;resize:vertical}
+  .chk{display:flex;gap:8px;align-items:center;font-weight:600;font-size:14px;margin-top:12px}.chk input{width:22px;min-height:22px}
+  .btn{border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:0 18px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--navy);border:1px solid #cfd6e2} .btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .empty{color:var(--gray);padding:18px 2px;font-size:15px}
+  .okm{color:var(--green);font-size:14px;margin-top:8px}.errm{color:var(--red);font-size:14px;margin-top:8px}
+  .hide{display:none!important}
+  .hint{font-size:13px;color:var(--gray);margin-top:3px}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+</head>
+<body>
+<header><h1>💡 Did you know? / ¿Sabías que?</h1><a href="index.html">← Home / Inicio</a></header>
+<main>
+  <p class="intro" id="intro"></p>
+  <div class="card hide" id="ed"></div>
+  <div class="row hide" id="newrow" style="margin:0 0 12px"><button class="btn" id="newbtn" type="button"></button></div>
+  <div id="list"></div>
+</main>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
+const L=()=>(window.DH&&DH.i18n&&DH.i18n.lang)||'en';
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D={puede:false,hoy:'',items:[]};
+const pickT=(x,k)=>L()==='es'?(x[k+'_es']||x[k]):(x[k]||x[k+'_es']);
+const fmt=d=>{const p=String(d).split('-');return p[1]+'/'+p[2]+'/'+p[0];};
+const rich=t=>esc(t).replace(/(https:\/\/[^\s<]+)/g,u=>'<a href="'+u+'" target="_blank" rel="noopener noreferrer">'+u+'</a>');
+function render(){
+  $('intro').textContent=tr('Short, practical tips to get more out of your Workspace app. A new one every week. / Tips cortos y prácticos para sacarle más provecho a tu app de Workspace. Uno nuevo cada semana.');
+  $('newrow').classList.toggle('hide',!D.puede); $('newbtn').textContent=tr('+ New tip / + Nuevo tip');
+  const live=D.items.filter(x=>x.publicada&&!x.programada); const latestId=live.length?live[0].id:null;
+  $('list').innerHTML=D.items.length?D.items.map(x=>{
+    const isNew=x.id===latestId&&(new Date(D.hoy+'T00:00:00')-new Date(x.publicada_en+'T00:00:00'))/864e5<=7;
+    return `<div class="card${x.id===latestId?' latest':''}" id="t-${esc(x.id)}"><div class="meta">${isNew?'<span class="pill p-new">'+esc(tr('This week / Esta semana'))+'</span>':''}${!x.publicada?'<span class="pill p-draft">'+esc(tr('Draft / Borrador'))+'</span>':(x.programada?'<span class="pill p-sched">'+esc(tr('Scheduled / Programado'))+'</span>':'')}<span>${esc(fmt(x.publicada_en))}</span></div><h2 data-no-i18n>${esc(pickT(x,'titulo'))}</h2><div class="body" data-no-i18n>${rich(pickT(x,'cuerpo'))}</div>${x.enlace_url?`<a class="lnk" href="${esc(x.enlace_url)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(tr(x.enlace_texto||'Open link / Abrir enlace'))}</a>`:''}${D.puede?`<div class="row"><button class="btn alt sm" data-e="${esc(x.id)}" type="button">${esc(tr('Edit / Editar'))}</button><button class="btn alt sm" data-d="${esc(x.id)}" type="button">${esc(tr('Delete / Borrar'))}</button></div>`:''}</div>`;
+  }).join(''):`<div class="empty">${esc(tr('No tips yet. Check back soon. / Aún no hay tips. Vuelve pronto.'))}</div>`;
+  const h=(location.hash||'').replace('#',''); if(h){const n=document.getElementById(h); if(n){n.classList.add('hl'); setTimeout(()=>n.scrollIntoView({behavior:'smooth',block:'start'}),50);}}
+}
+function editor(x){
+  const nextMon=(()=>{const d=new Date(D.hoy+'T00:00:00'); d.setDate(d.getDate()+((8-d.getDay())%7||7)); return d.toISOString().slice(0,10);})();
+  x=x||{titulo:'',titulo_es:'',cuerpo:'',cuerpo_es:'',publicada:true,publicada_en:D.hoy};
+  const ed=$('ed'); ed.classList.remove('hide'); ed.dataset.id=x.id||'';
+  ed.innerHTML=`<label for="e-t">${esc(tr('Title in English / Título en inglés'))}</label><input id="e-t" maxlength="160" value="${esc(x.titulo)}" placeholder="Did you know…?">
+  <label for="e-b">${esc(tr('Tip in English (tap-by-tap steps work best; links starting with https:// become clickable) / Tip en inglés (funciona mejor con pasos cortos; los enlaces con https:// se vuelven clicables)'))}</label><textarea id="e-b" maxlength="6000">${esc(x.cuerpo)}</textarea>
+  <label for="e-ts">${esc(tr('Title in Spanish / Título en español'))}</label><input id="e-ts" maxlength="160" value="${esc(x.titulo_es||'')}" placeholder="¿Sabías que…?">
+  <label for="e-bs">${esc(tr('Tip in Spanish / Tip en español'))}</label><textarea id="e-bs" maxlength="6000">${esc(x.cuerpo_es||'')}</textarea>
+  <p class="hint">${esc(tr('If one language is empty, people see the other one. / Si un idioma queda vacío, la gente ve el otro.'))}</p>
+  <label for="e-d">${esc(tr('Publish date (a future date schedules it) / Fecha de publicación (una fecha futura lo programa)'))}</label><input id="e-d" type="date" value="${esc(x.publicada_en)}">
+  <div class="row" style="margin-top:6px"><button class="btn alt sm" id="e-nm" type="button">${esc(tr('Next Monday / Próximo lunes'))} (${esc(fmt(nextMon))})</button></div>
+  <label for="e-u">${esc(tr('Button link (optional, https://) / Enlace del botón (opcional, https://)'))}</label><input id="e-u" maxlength="500" placeholder="https://" value="${esc(x.enlace_url||'')}">
+  <label for="e-lt">${esc(tr('Button text (optional) / Texto del botón (opcional)'))}</label><input id="e-lt" maxlength="40" value="${esc(x.enlace_texto||'')}">
+  <label class="chk"><input type="checkbox" id="e-p"${x.publicada?' checked':''}>${esc(tr('Published (uncheck to keep as a draft) / Publicado (desmarca para dejarlo como borrador)'))}</label>
+  <div class="row"><button class="btn" id="e-s" type="button">${esc(tr('Save / Guardar'))}</button><button class="btn alt" id="e-c" type="button">${esc(tr('Cancel / Cancelar'))}</button></div><p id="e-m" role="status"></p>`;
+  $('e-nm').onclick=()=>{$('e-d').value=nextMon;};
+  $('e-c').onclick=()=>ed.classList.add('hide');
+  $('e-s').onclick=async()=>{const m=$('e-m'); const t=$('e-t').value.trim(), b=$('e-b').value.trim(), ts=$('e-ts').value.trim(), bs=$('e-bs').value.trim();
+    const T=t||ts, B=b||bs; if(!T||!B){m.className='errm';m.textContent=tr('Add a title and text in at least one language. / Agrega título y texto en al menos un idioma.');return;}
+    $('e-s').disabled=true;
+    try{ await DH.rpc('tip_guardar',{p_id:ed.dataset.id||null,p_titulo:T,p_titulo_es:ts||null,p_cuerpo:B,p_cuerpo_es:bs||null,p_publicada_en:$('e-d').value||null,p_publicada:$('e-p').checked,p_enlace_url:$('e-u').value.trim()||null,p_enlace_texto:$('e-lt').value.trim()||null}); ed.classList.add('hide'); await load(); }
+    catch(e){ m.className='errm'; m.textContent=tr('Could not save. Check that the link starts with https://. / No se pudo guardar. Revisa que el enlace empiece con https://.'); $('e-s').disabled=false; } };
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('newbtn').onclick=()=>editor();
+$('list').addEventListener('click',async e=>{
+  const be=e.target.closest('button[data-e]'), bd=e.target.closest('button[data-d]');
+  if(be){ editor(D.items.find(x=>x.id===be.dataset.e)); }
+  if(bd&&confirm(tr('Delete this tip? / ¿Borrar este tip?'))){ try{ await DH.rpc('tip_borrar',{p_id:bd.dataset.d}); await load(); }catch(x){} }
+});
+async function load(){ try{ D=await DH.rpc('tips_listar'); }catch(e){ D={puede:false,hoy:new Date().toISOString().slice(0,10),items:[]}; } render(); }
+(async()=>{ if(!DH.token()){location.href='index.html';return;} await load(); })();
+</script>
+</body>
+</html>
