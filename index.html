@@ -107,14 +107,14 @@
   #hero2 #goal-card,#hero2 #season-card{margin-bottom:0}
   #hero2-r{display:flex;flex-direction:column;gap:16px;min-width:0}
   #hero2-r #me-card{flex:1}
-  #pin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:0 0 16px;align-items:stretch}
-  #pin-grid #imp-board{margin:0}
+  #home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px;align-items:start}
+  #home-grid>#briefing,#home-grid>#pin-grid{display:contents}
+  #home-grid #imp-board,#home-grid #alerts-card{margin:0}
+  @media(max-width:900px){#home-grid{grid-template-columns:1fr}}
   #it-wrap{background:#fff;border:2px solid #1B3A6B;border-radius:10px;overflow:hidden;box-shadow:0 10px 26px -18px rgba(10,22,45,.55);font-family:'Segoe UI',Arial,sans-serif;display:flex;flex-direction:column;min-width:0}
   #it-wrap:not(:has(#it-top:not(:empty))):not(:has(#me-card:not(.hide))){display:none}
   #it-wrap #me-card{box-shadow:none;border-left:0;border-radius:0;flex:1}
   #it-top:not(:empty)+#me-card{border-top:2px solid #1B3A6B}
-  #it-wrap{grid-column:1/-1}
-  #pin-grid:not(:has(#imp-board.show)) #tip-card{grid-column:1/-1}
   #tip-card{background:#fff;border-radius:6px;border-left:6px solid #C8922A;padding:14px 18px;box-shadow:0 14px 34px -26px rgba(18,40,74,.7);min-width:0;font-family:'Segoe UI',Arial,sans-serif}
   #tip-card.hide{display:none}
   #tip-card h3{font:700 17px Georgia,serif;color:#1B3A6B;margin:0 0 8px}
@@ -750,6 +750,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <div id="hero2-r"><section id="cd-strip" class="hide" data-no-i18n aria-label="Countdown"></section><section id="dome-card" class="hide" data-no-i18n aria-label="My sales today"></section><section id="cmp-card" class="hide" data-no-i18n aria-label="Sales vs last year"></section>
       </div>
       </div>
+      <div id="home-grid">
       <div id="briefing">
       <section id="alerts-card" class="hide" aria-label="Priority updates">
         <div id="ac-alarms" class="hide"></div>
@@ -767,6 +768,7 @@ document.addEventListener('DOMContentLoaded',function(){
         <section id="imp-board" class="pinbox" aria-label="Important communications"></section>
         <section id="tip-card" class="hide" aria-label="Tip of the week and what's new"></section>
         <div id="it-wrap" class="pinbox"><div id="it-top"></div><section id="me-card" class="hide" data-no-i18n aria-label="My panel"></section></div>
+      </div>
       </div>
       <section id="promo-strip" style="display:none">
         <div class="ps-head"><h2>Current promotions / Promociones vigentes</h2><a href="calendario.html">Calendar / Calendario</a> <a href="promociones.html">See all / Ver todas</a></div>
