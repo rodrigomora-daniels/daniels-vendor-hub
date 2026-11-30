@@ -92,3 +92,31 @@ window.dhTop = function () {
     for (var i = 0; i < c.length; i++) { if (c[i].scrollTop) c[i].scrollTop = 0; }
   } catch (e) {}
 };
+
+/* Diagnostics: add ?diag=1 to any page to print the screen/viewport numbers on it (read-only, changes no layout). */
+(function () {
+  try { if (!/[?&]diag=1/.test(location.search)) return; } catch (e) { return; }
+  function mount() {
+    var d = document.createElement('pre');
+    d.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:2147483647;margin:0;padding:6px 8px;background:rgba(0,0,0,.85);color:#7CFC9A;font:12px/1.35 monospace;white-space:pre-wrap;max-width:96vw;border-radius:6px;pointer-events:none';
+    document.body.appendChild(d);
+    function box(sel) { var e = document.querySelector(sel); if (!e) return '-'; var r = e.getBoundingClientRect(); return Math.round(r.width) + 'x' + Math.round(r.height) + ' ' + getComputedStyle(e).position; }
+    function upd() {
+      var vv = window.visualViewport || {};
+      d.textContent = [
+        'inner ' + innerWidth + 'x' + innerHeight + '  client ' + document.documentElement.clientWidth + 'x' + document.documentElement.clientHeight,
+        'screen ' + screen.width + 'x' + screen.height + '  dpr ' + devicePixelRatio,
+        'visualVP ' + Math.round(vv.width || 0) + 'x' + Math.round(vv.height || 0) + ' scale ' + (vv.scale || 1),
+        'root zoom "' + (document.documentElement.style.zoom || '') + '"  body zoom "' + (document.body.style.zoom || '') + '"',
+        'landscape-compact ' + matchMedia('(orientation:landscape) and (max-height:520px)').matches + '  narrow<=700 ' + matchMedia('(max-width:700px)').matches,
+        'standalone ' + matchMedia('(display-mode:standalone)').matches + '  touch ' + (navigator.maxTouchPoints || 0),
+        'header .top-bar ' + box('.top-bar') + ' | header ' + box('body > header') + ' | .site-header ' + box('.site-header'),
+        'UA ' + navigator.userAgent.replace(/^Mozilla\/5.0 /, '').slice(0, 90)
+      ].join('\n');
+    }
+    upd(); addEventListener('resize', upd); addEventListener('orientationchange', function () { setTimeout(upd, 300); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', upd);
+    setInterval(upd, 1500);
+  }
+  if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
+})();
