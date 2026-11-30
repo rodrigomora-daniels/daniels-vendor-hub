@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
 <meta name="robots" content="noindex">
-<title>My Workspace — What's New / Novedades</title>
+<title>My Workspace — What's New &amp; Tips / Novedades y Tips</title>
 <style>
   :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -67,12 +67,13 @@
 <script src="dh-chrome.js" defer></script>
 </head>
 <body>
-<header><h1>📰 What's New / Novedades</h1><a href="index.html">← Home / Inicio</a></header>
+<header><h1>📰 What's New &amp; Tips / Novedades y Tips</h1><a href="index.html">← Home / Inicio</a></header>
 <main>
   <div id="msg" class="msg hide"></div>
-  <div class="mast"><div class="kick">Daniel's Home Center</div><h2>Company What's New / Novedades de la empresa</h2><div class="dl" data-no-i18n><span id="mdate"></span><span id="mcount"></span></div></div>
+  <div class="mast"><div class="kick">Daniel's Home Center</div><h2>What's New &amp; Tips / Novedades y Tips</h2><div class="dl" data-no-i18n><span id="mdate"></span><span id="mcount"></span></div></div>
+  <div class="tabs" id="kinds"></div>
   <div class="tabs" id="tabs"></div>
-  <div id="pubbar" class="hide" style="margin-bottom:12px"><button class="btn" onclick="edit(null)">+ New post / Nueva noticia</button></div>
+  <div id="pubbar" class="hide" style="margin-bottom:12px"><button class="btn" onclick="edit(null)">+ New post / Nueva publicación</button></div>
   <div id="edit" class="card hide"></div>
   <div id="list"></div>
   <div id="perm" class="card hide" style="margin-top:20px"></div>
@@ -83,6 +84,12 @@
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D=null, URLS={}, TAB='vigente';
+const L=()=>(window.DH&&DH.i18n&&DH.i18n.lang)||'en';
+const ttl=n=>L()==='es'?(n.titulo_es||n.titulo):(n.titulo||n.titulo_es);
+const cue=n=>L()==='es'?(n.cuerpo_es||n.cuerpo):(n.cuerpo||n.cuerpo_es);
+let KIND=new URLSearchParams(location.search).get('tipo')||'';
+const KINDS=[['','All / Todo'],['noticia','News / Noticias'],['anuncio','Announcements / Anuncios'],['tip','Tips']];
+const KLAB={anuncio:'📣 Announcement / Anuncio',tip:'💡 Tip of the week / Tip de la semana'};
 const TABS=[['vigente','Latest / Recientes'],['programada','Scheduled / Programadas'],['vencida','Expired / Vencidas'],['oculta','Hidden / Ocultas']];
 const ROLES=['vendedor','staff','manager','director'];
 function err(t){const m=$('msg');m.textContent=t;m.className='msg';}
@@ -105,17 +112,17 @@ function blocks(t){ // light formatting: "UPPERCASE HEADING" + lines => little b
   return {secs:parts.filter(isHead).length>=3 && parts.every(isHead), parts};
 }
 function body(n,clamp){
-  const bl=blocks(n.cuerpo);
+  const bl=blocks(cue(n));
   if(bl.secs&&!clamp) return '<div class="secs">'+bl.parts.map(x=>{const ls=x.split('\n');return `<div class="sec"><b>${esc(ls[0])}</b><div>${ls.slice(1).map(esc).join('<br>')}</div></div>`;}).join('')+'</div>';
-  return `<div class="tx${clamp?' clamp':''}">${esc(n.cuerpo)}</div>`;
+  return `<div class="tx${clamp?' clamp':''}">${esc(cue(n))}</div>`;
 }
 function tags(n){return (n.estado==='programada'?'<span class="tag warn">Scheduled</span>':'')+(n.estado==='vencida'?'<span class="tag off">Expired</span>':'')+(n.estado==='oculta'?'<span class="tag off">Hidden</span>':'')+(n.roles?`<span class="tag">${esc(n.roles.join(', '))}</span>`:'');}
 function story(n,lead){
   const u=n.imagen_archivo_id&&URLS[n.imagen_archivo_id];
-  const long=!lead&&String(n.cuerpo||'').length>260;
+  const long=!lead&&String(cue(n)||'').length>260;
   return `<article class="st ${lead?'lead':'side'}" id="s-${n.id}">${u?`<img loading="lazy" src="${esc(u.url)}" alt="" onclick="zoom('${n.id}')">`:''}
-    <div class="kick">${n.fijada?'📌 Important communication / Comunicado importante':(lead?'Latest / Reciente':'News / Noticia')} ${tags(n)}</div>
-    <h3 data-no-i18n>${esc(n.titulo)}</h3>
+    <div class="kick">${n.fijada?'📌 Important communication / Comunicado importante':(KLAB[n.tipo]||(lead?'Latest / Reciente':'News / Noticia'))} ${tags(n)}</div>
+    <h3 data-no-i18n>${esc(ttl(n))}</h3>
     <div class="by" data-no-i18n>${fmt(n.publicada_en)}${n.autor?' · '+esc(n.autor):''}${n.expira_en?' · until '+fmt(n.expira_en):''}</div>
     <div data-no-i18n>${body(n,long)}</div>
     ${long?`<button class="more" onclick="more('${n.id}')">Read more / Leer más</button>`:''}
@@ -128,10 +135,12 @@ function render(){
   const counts={};(D.items||[]).forEach(i=>counts[i.estado]=(counts[i.estado]||0)+1);
   const tabs=TABS.filter(t=>t[0]==='vigente'||D.puede_publicar);
   $('tabs').innerHTML=tabs.length>1?tabs.map(t=>`<button class="tab ${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';render()">${t[1]}${counts[t[0]]?' ('+counts[t[0]]+')':''}</button>`).join(''):'';
-  const items=(D.items||[]).filter(i=>i.estado===TAB);
+  $('kinds').innerHTML=KINDS.map(k=>`<button class="tab ${k[0]===KIND?'on':''}" onclick="KIND='${k[0]}';render()">${k[1]}</button>`).join('');
+  const items=(D.items||[]).filter(i=>i.estado===TAB&&(!KIND||i.tipo===KIND));
   const mc=$('mcount'); if(mc) mc.textContent=items.length?items.length+(items.length===1?' story':' stories'):'';
-  if(!items.length){$('list').innerHTML='<div class="empty">No news yet. / Todavía no hay noticias.</div>';return;}
+  if(!items.length){$('list').innerHTML='<div class="empty">Nothing here yet. / Todavía no hay nada aquí.</div>';return;}
   $('list').innerHTML=story(items[0],true)+(items.length>1?`<div class="grid2">${items.slice(1).map(n=>story(n,false)).join('')}</div>`:'');
+  const h=(location.hash||'').replace('#',''); if(h&&document.getElementById(h)){const e=document.getElementById(h); e.style.outline='3px solid var(--gold)'; setTimeout(()=>e.scrollIntoView({behavior:'smooth',block:'start'}),60);}
 }
 function zoom(id){const n=D.items.find(x=>x.id===id),u=URLS[n.imagen_archivo_id];if(!u)return;$('lbi').src=u.url;$('lb').classList.remove('hide');document.body.style.overflow='hidden';}
 function closeLb(){$('lb').classList.add('hide');$('lbi').src='';document.body.style.overflow='';}
@@ -140,11 +149,15 @@ window.addEventListener('dh-lang',()=>{if(D)render();});
 
 function edit(id){
   const today=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
-  const n=id?D.items.find(x=>x.id===id):{titulo:'',cuerpo:'',publicada_en:today,expira_en:'',roles:null,fijada:false,activo:true};
+  const n=id?D.items.find(x=>x.id===id):{titulo:'',cuerpo:'',titulo_es:'',cuerpo_es:'',tipo:KIND||'noticia',publicada_en:today,expira_en:'',roles:null,fijada:false,activo:true};
   const roles=n.roles||[], all=!n.roles, e=$('edit'); e.classList.remove('hide');
-  e.innerHTML=`<h2 style="color:var(--navy);font-size:16px">${id?'Edit':'New'} post / ${id?'Editar':'Nueva'} noticia</h2>
+  e.innerHTML=`<h2 style="color:var(--navy);font-size:16px">${id?'Edit':'New'} post / ${id?'Editar':'Nueva'} publicación</h2>
+   <label>What is it? / ¿Qué es?</label>
+   <select id="f-k"><option value="noticia" ${n.tipo==='noticia'?'selected':''}>📰 News / Noticia</option><option value="anuncio" ${n.tipo==='anuncio'?'selected':''}>📣 Announcement / Anuncio</option><option value="tip" ${n.tipo==='tip'?'selected':''}>💡 Tip of the week / Tip de la semana</option></select>
    <label>Title / Título</label><input id="f-t" value="${esc(n.titulo)}">
    <label>Text / Texto</label><textarea id="f-b">${esc(n.cuerpo)}</textarea>
+   <label>Spanish title (optional) / Título en español (opcional)</label><input id="f-ts" value="${esc(n.titulo_es||'')}">
+   <label>Spanish text (optional; if empty everyone sees the text above) / Texto en español (opcional; si queda vacío todos ven el texto de arriba)</label><textarea id="f-bs">${esc(n.cuerpo_es||'')}</textarea>
    <label>Photo (optional) / Foto (opcional) ${n.imagen_archivo_id?'— current photo kept if empty / se conserva la actual si lo dejas vacío':''}</label><input id="f-f" type="file" accept="image/jpeg,image/png,image/webp">
    ${n.imagen_archivo_id?'<label style="font-weight:400"><input type="checkbox" id="f-rm"> Remove current photo / Quitar la foto actual</label>':''}
    <div class="row"><div><label>Publish on / Publicar el</label><input id="f-s" type="date" value="${esc(n.publicada_en||'')}"></div>
@@ -167,7 +180,7 @@ async function save(id){
     let img=cur?cur.imagen_archivo_id:null;
     if($('f-rm')&&$('f-rm').checked)img=null;
     if(file)img=await DH.files.upload('noticia',file);
-    const r=await DH.rpc('admin_noticia_guardar',{p_id:id||null,p_titulo:$('f-t').value,p_cuerpo:$('f-b').value,p_imagen:img,p_roles:roles,p_fijada:$('f-p').checked,p_publicada:$('f-s').value||null,p_expira:$('f-e').value||null,p_activo:$('f-a').checked});
+    const r=await DH.rpc('admin_noticia_guardar',{p_id:id||null,p_titulo:$('f-t').value,p_cuerpo:$('f-b').value,p_imagen:img,p_roles:roles,p_fijada:$('f-p').checked,p_publicada:$('f-s').value||null,p_expira:$('f-e').value||null,p_activo:$('f-a').checked,p_tipo:$('f-k').value,p_titulo_es:$('f-ts').value||null,p_cuerpo_es:$('f-bs').value||null});
     if(r.error){err(r.detalle||r.error);btn.disabled=false;btn.textContent='Save / Guardar';return;}
     $('edit').classList.add('hide'); ok('Saved. / Guardado.'); await load();
   }catch(e){err(e.message||'Could not save.');btn.disabled=false;btn.textContent='Save / Guardar';}
