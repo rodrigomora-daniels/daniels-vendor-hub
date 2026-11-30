@@ -206,6 +206,7 @@ function card(t){
    <div class="t2" data-no-i18n>${esc(t.ubicacion)} · ${esc(tr(PROB[t.problema]))}${t.reporta?' · '+esc(t.reporta):''}${t.detalle?' — '+esc(t.detalle):''}</div>
    <div class="t3"><span class="dur">⏱ ${esc(fmtDur(dur))} ${esc(tr(live?'down so far / caído hasta ahora':'of downtime / de caída'))}</span><span style="font-size:13px;color:var(--gray)">${esc(tr('Since / Desde'))} ${esc(fmtDT(t.inicio))}</span>${dueTx(t)}${t.fotos?`<span class="small" style="margin:0">📷 ${t.fotos}</span>`:''}${t.reabierto?`<span class="pill p-abierto">${esc(tr('Reopened / Reabierto'))} ×${t.reabierto}</span>`:''}</div>
    ${t.estado==='resuelto'&&t.mio?`<div class="acts" onclick="event.stopPropagation()"><button class="btn ok sm" onclick="act('${t.id}','confirmar')">✓ ${esc(tr("It's fixed / Ya funciona"))}</button><button class="btn warn sm" onclick="askNote('${t.id}','reabrir')">✗ ${esc(tr('Still not working / Sigue sin funcionar'))}</button></div>`:''}
+   ${D.admin&&t.estado==='resuelto'?`<div class="acts" onclick="event.stopPropagation()"><button class="btn ok sm" onclick="askNote('${t.id}','cerrar')">${esc(tr('Complete & close / Completar y cerrar'))}</button></div>`:''}
    ${D.admin&&(t.estado==='abierto'||t.estado==='en_proceso')?`<div class="acts" onclick="event.stopPropagation()"><button class="btn alt sm" onclick="planM('${t.id}')">${esc(tr('Priority & ETA / Prioridad y tiempo'))}</button>${t.estado==='abierto'?`<button class="btn alt sm" onclick="act('${t.id}','en_proceso')">${esc(tr('Working on it / En proceso'))}</button>`:''}<button class="btn ok sm" onclick="askNote('${t.id}','resuelto')">${esc(tr('Mark resolved / Marcar resuelto'))}</button></div>`:''}
   </div>`;
 }
@@ -229,8 +230,10 @@ async function act(id,a,nota){
   alert(tr('Could not update. / No se pudo actualizar.')); return false;
 }
 function askNote(id,a){
-  const ttl={resuelto:'What was done? (optional) / ¿Qué se hizo? (opcional)',reabrir:'What is still failing? / ¿Qué sigue fallando?',cerrar:'Why close it? / ¿Por qué cerrarlo?'}[a];
-  $('md').innerHTML=`<h3>${esc(tr(ttl))}</h3><textarea id="nt" maxlength="300"></textarea><div class="acts"><button class="btn" onclick="act('${id}','${a}',$('nt').value)">${esc(tr('Send / Enviar'))}</button><button class="btn alt" onclick="closeM()">${esc(tr('Cancel / Cancelar'))}</button></div>`;
+  const ttl={resuelto:'What was done? (optional) / ¿Qué se hizo? (opcional)',reabrir:'What is still failing? / ¿Qué sigue fallando?',cerrar:'What was done? Add the completion date if useful (optional) / ¿Qué se hizo? Agrega la fecha de cierre si ayuda (opcional)'}[a];
+  const b1=a==='resuelto'?'Fixed - ask requester to confirm / Resuelto - pedir confirmación':a==='cerrar'?'Complete & close / Completar y cerrar':'Send / Enviar';
+  const b2=(a==='resuelto'&&D.admin)?`<button class="btn ok" onclick="act('${id}','cerrar',$('nt').value)">${esc(tr('Complete & close now / Completar y cerrar ya'))}</button>`:'';
+  $('md').innerHTML=`<h3>${esc(tr(ttl))}</h3><textarea id="nt" maxlength="300"></textarea><div class="acts"><button class="btn" onclick="act('${id}','${a}',$('nt').value)">${esc(tr(b1))}</button>${b2}<button class="btn alt" onclick="closeM()">${esc(tr('Cancel / Cancelar'))}</button></div>`;
   $('ov').classList.remove('hide'); setTimeout(()=>$('nt').focus(),30);
 }
 async function openTk(id){
@@ -245,7 +248,7 @@ async function openTk(id){
    ${t.detalle?`<p style="margin-top:8px;font-size:14px" data-no-i18n>${esc(t.detalle)}</p>`:''}
    ${fids.length?`<div class="ph" id="tk-ph">${fids.map(f=>`<div class="th" data-f="${esc(f)}" onclick="showPh('${esc(f)}','${t.id}')"><span>…</span></div>`).join('')}</div>`:''}
    <div class="tl">${ev.map(e=>`<div><b>${esc(tr(L[e.tipo]||e.tipo))}</b> <span data-no-i18n>${esc(e.quien||'')}</span><small>${esc(fmtDT(e.t))}</small>${e.nota?`<span data-no-i18n>${esc(e.nota)}</span>`:''}</div>`).join('')}</div>
-   ${t.estado!=='cerrado'?`<label for="nt">${esc(tr('Add a note / Agregar una nota'))}</label><textarea id="nt" maxlength="300"></textarea><div class="acts"><button class="btn alt sm" onclick="addNote('${t.id}')">${esc(tr('Add note / Agregar nota'))}</button>${D.admin?`<button class="btn alt sm" onclick="addIT('${t.id}')">${esc(tr('Add IT note (internal) / Agregar nota de TI (interna)'))}</button><button class="btn alt sm" onclick="askNote('${t.id}','cerrar')">${esc(tr('Close without confirmation / Cerrar sin confirmación'))}</button>`:''}</div>`:''}
+   ${t.estado!=='cerrado'?`<label for="nt">${esc(tr('Add a note / Agregar una nota'))}</label><textarea id="nt" maxlength="300"></textarea><div class="acts"><button class="btn alt sm" onclick="addNote('${t.id}')">${esc(tr('Add note / Agregar nota'))}</button>${D.admin?`<button class="btn alt sm" onclick="addIT('${t.id}')">${esc(tr('Add IT note (internal) / Agregar nota de TI (interna)'))}</button><button class="btn alt sm" onclick="askNote('${t.id}','cerrar')">${esc(tr('Complete & close / Completar y cerrar'))}</button>`:''}</div>`:''}
    <div class="acts"><button class="btn alt" onclick="closeM()">${esc(tr('Close / Cerrar'))}</button></div>`;
   $('ov').classList.remove('hide');
   if(fids.length){try{const u=await DH.files.sign(fids);document.querySelectorAll('#tk-ph .th').forEach(el=>{const x=u[el.dataset.f];if(x&&x.url)el.innerHTML=`<img alt="${esc(tr('Photo / Foto'))}" src="${esc(x.url)}">`;});}catch(e){}}
