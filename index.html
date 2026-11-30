@@ -1066,7 +1066,12 @@ async function handleLogin() {
     await loadDashboard();
 
   } catch (err) {
-    errEl.textContent = 'Incorrect username or password. / Usuario o contraseña incorrectos.';
+    let msg = 'Incorrect username or password. / Usuario o contraseña incorrectos.';
+    try {
+      const b = await DH.rest('rpc/login_bloqueado', { method: 'POST', body: JSON.stringify({ p_username: username }) });
+      if (b === true || (b && b.login_bloqueado === true)) msg = 'Too many attempts. Wait 10 minutes and try again, or ask your manager to reset your password. / Demasiados intentos. Espera 10 minutos e intenta de nuevo, o pide a tu gerente que reinicie tu contraseña.';
+    } catch (e2) {}
+    errEl.textContent = msg;
     errEl.classList.add('show');
     console.error(err);
   } finally {

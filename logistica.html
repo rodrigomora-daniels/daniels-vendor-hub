@@ -122,7 +122,7 @@ const ST={
   ndd:{new:'New / Nuevo',in_progress:'In progress / En proceso',delivered:'Delivered / Entregado'}};
 const TY={cita:'Receiving Appointment / Cita de recepción',will_call:'Will Call'};
 let HOPEN=null, ACC=null, TAB='rec', VIEW='list', DATA={rec:[],ndd:[]}, CUR=null, ASK=false;
-let SELMODE=false, SEL=new Set(), FLT={st:'',when:'',q:''}, SRT={rec:{k:'',d:1},ndd:{k:'',d:1}};
+let SELMODE=false, SEL=new Set(), FLT={st:'',when:'now',q:''}, SRT={rec:{k:'',d:1},ndd:{k:'',d:1}};
 let CM=(function(){const p=new Intl.DateTimeFormat('en-CA',{timeZone:LA}).format(new Date()).split('-');return {y:+p[0],m:+p[1]-1};})();
 
 /* ---- time helpers (everything is shown in Los Angeles time) ---- */
@@ -160,7 +160,7 @@ function paintBar(){ if(typeof paintBar2==='function')paintBar2();
   $('tb-rec').classList.toggle('on',TAB==='rec');$('tb-ndd').classList.toggle('on',TAB==='ndd');
   $('vw-list').classList.toggle('on',VIEW==='list');$('vw-cal').classList.toggle('on',VIEW==='cal');$('vw-log').classList.toggle('on',VIEW==='log');
 }
-function setTab(t){TAB=t;FLT={st:'',when:'',q:''};endSel();paintBar();if(VIEW==='log')loadLog();else render();}
+function setTab(t){TAB=t;FLT={st:'',when:'now',q:''};endSel();paintBar();if(VIEW==='log')loadLog();else render();}
 function setView(v){VIEW=v;if(v!=='list')endSel();paintBar();if(v==='log'){loadLog();}else render();}
 window.addEventListener('dh-lang',()=>{if(!$('ov').classList.contains('hide'))return;render();});
 
@@ -273,6 +273,7 @@ function visible(all){
   return all.filter(r=>{
     if(FLT.st&&r.estado!==FLT.st)return false;
     const k=dateOf(r);
+    if(FLT.when==='now'&&!(k>=t||(r.estado===(TAB==='rec'?'pending':'new')&&k>=o)))return false;
     if(FLT.when==='past'&&!(k<t))return false; if(FLT.when==='old7'&&!(k<o))return false;
     if(FLT.when==='today'&&k!==t)return false; if(FLT.when==='future'&&!(k>t))return false;
     if(q&&!((TAB==='rec'?[r.vendor,r.po,r.driver_id,r.contenedor_num,r.notas]:[r.factura,r.cliente,r.direccion,r.notas]).join(' ').toLowerCase().includes(q)))return false;
@@ -297,7 +298,7 @@ function tdCk(r){return SELMODE?`<td class="ck" onclick="event.stopPropagation()
 function rowClick(id,ev){if(SELMODE){pick(id,!SEL.has(id));return;}openForm(id);}
 function fltHtml(all,rows){
   const stOpts='<option value="">'+esc(tr('All statuses / Todos los estados'))+'</option>'+Object.keys(ST[TAB]).map(k=>`<option value="${k}"${FLT.st===k?' selected':''}>${esc(tr(ST[TAB][k]))}</option>`).join('');
-  const W=[['','All dates / Todas las fechas'],['past','Before today / Antes de hoy'],['old7','Older than 7 days / Más de 7 días'],['today','Today / Hoy'],['future','Upcoming / Próximas']];
+  const W=[['now','Current & upcoming / Actuales y próximas'],['','All dates / Todas las fechas'],['past','Before today / Antes de hoy'],['old7','Older than 7 days / Más de 7 días'],['today','Today / Hoy'],['future','Upcoming / Próximas']];
   const wOpts=W.map(w=>`<option value="${w[0]}"${FLT.when===w[0]?' selected':''}>${esc(tr(w[1]))}</option>`).join('');
   const stale=all.filter(r=>r.estado===(TAB==='rec'?'pending':'new')&&dateOf(r)<whenKey()).length;
   return `<div class="flt"><select aria-label="Status" onchange="setF('st',this.value)">${stOpts}</select><select aria-label="Date" onchange="setF('when',this.value)">${wOpts}</select>`+
