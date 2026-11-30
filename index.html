@@ -1892,7 +1892,7 @@ var DMC={t:'',w:null,f:'',codes:[]};
 function _nthThu(y){var d=new Date(Date.UTC(y,10,1,12));d.setUTCDate(1+((4-d.getUTCDay()+7)%7)+21);return d}
 function _isoD(d){return d.toISOString().slice(0,10)}
 function _addD(iso,n){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return _isoD(d)}
-function dmcSet(k,v){DMC[k]=v;domeCmp(DMC.f,DMC.codes)}
+function dmcSet(k,v){DMC[k]=v; if(k==='t'){loadDomeCard()} else {domeCmp(DMC.f,DMC.codes)}}
 async function domeCmp(fecha,codes){
   var box=document.getElementById('dm-cmp'); if(!box||!fecha)return;
   DMC.f=fecha; DMC.codes=codes||[];
@@ -1942,7 +1942,7 @@ async function loadDomeCard(){
   try{
     var r=await DH.rpc('ventas_mi');
     if(!r||r.error||r.vacio||(!r.yo&&!(r.gerente&&r.tiendas&&r.tiendas.length))){el.classList.add('hide');return}
-    var _k=[r.corrida,r.fecha,r.ritmo,localStorage.getItem('dh_lang'),r.yo?r.yo.neto:'',(r.tiendas||[]).map(function(t){return t.v}).join(',')].join('|'); if(el.dataset.k===_k&&el.innerHTML&&!el.classList.contains('hide'))return;
+    var _k=[r.corrida,r.fecha,r.ritmo,localStorage.getItem('dh_lang'),r.yo?r.yo.neto:'',DMC.t||'',(r.tiendas||[]).map(function(t){return t.v}).join(',')].join('|'); if(el.dataset.k===_k&&el.innerHTML&&!el.classList.contains('hide'))return;
     var lyT={}; if(r.gerente){try{var _q=await DH.rpc('ventas_panel',{p_desde:r.fecha,p_hasta:r.fecha,p_grupo:'tienda'}); if(_q&&_q.rows)_q.rows.forEach(function(x){lyT[x.k]=+x.ly||0})}catch(e){}}
     var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
     var $=function(n){return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US')};
@@ -1967,11 +1967,12 @@ async function loadDomeCard(){
     }
     if(r.gerente&&r.tiendas&&r.tiendas.length){
       var ref=function(t){return t.meta!=null?+t.meta:(t.hist!=null?+t.hist:null)}, refLbl=function(t){return t.meta!=null&&!t.meta_ly?T('goal','meta'):T('same weekday 2025','mismo día 2025')};
-      var tv=0,th=0,allMeta=true; r.tiendas.forEach(function(t){var rf=ref(t);tv+=t.v;if(rf!=null)th+=rf;if(t.meta==null||t.meta_ly)allMeta=false});
+      var TS=DMC.t?r.tiendas.filter(function(t){return t.t===DMC.t}):r.tiendas; if(!TS.length)TS=r.tiendas;
+      var tv=0,th=0,allMeta=true; TS.forEach(function(t){var rf=ref(t);tv+=t.v;if(rf!=null)th+=rf;if(t.meta==null||t.meta_ly)allMeta=false});
       if(!r.yo&&th>0){var tp=tv/th*100, tl=allMeta?T('goal','meta'):T('same weekday 2025','mismo día 2025');
-        h+=domeSvg(tp,pace,'#1B3A6B',Math.round(tp)+'% '+T('of total','del total'))+'<div class="ds"><b>'+$(tv)+'</b> '+T('vs','vs')+' '+$(th)+' '+tl+'</div>'
+        h+=(TS.length===1&&TS!==r.tiendas?'<div class="dn" style="text-align:center;margin:0 0 2px"><b>'+meEsc(TS[0].nombre)+'</b></div>':'')+domeSvg(tp,pace,'#1B3A6B',Math.round(tp)+'% '+(TS.length===1&&TS!==r.tiendas?meEsc(TS[0].nombre):T('of total','del total')))+'<div class="ds"><b>'+$(tv)+'</b> '+T('vs','vs')+' '+$(th)+' '+tl+'</div>'
           +'<div class="dn" style="text-align:center;margin-top:2px">'+T('Expected by now','Esperado a esta hora')+' <b>'+$(th*pace/100)+'</b></div>'+st(tp)}
-      var _tl=0; r.tiendas.forEach(function(t){_tl+=lyT[t.t]||0});
+      var _tl=0; TS.forEach(function(t){_tl+=lyT[t.t]||0});
       if(!stale&&_tl>0&&pace>0){var _q2=(tv/(_tl*pace/100)-1)*100; h+='<div class="dn" style="text-align:center;margin-top:2px">'+T('vs same hour last year','vs misma hora del año pasado')+' <b style="color:'+(_q2>=0?'#2E7D32':'#C0392B')+'">'+(_q2>=0?'▲ +':'▼ ')+Math.round(_q2)+'%</b> <small style="color:#6B6B6B">('+T('LY day total ','total del día LY ')+$(_tl)+')</small></div>'}
       h+='<div id="dm-cmp" class="dmc"></div>';
       h+='<div class="dn" style="margin:6px 0 0">'+T('Tap a store to see its sellers.','Toca una tienda para ver sus vendedores.')+'</div>';
