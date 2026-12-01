@@ -158,6 +158,11 @@
   #dome-card .db i.g{background:#C8922A}
   #dome-card .db b{position:absolute;top:-1px;bottom:-1px;width:3px;background:#1E2735}
   #dome-card details{margin-top:10px} #dome-card summary{cursor:pointer;font:700 13px 'Segoe UI',Arial,sans-serif;color:#1B3A6B;min-height:40px;display:flex;align-items:center}
+  #dome-card .dnav{display:flex;gap:6px;margin:2px 0 8px}
+  #dome-card .dnav button{flex:1;min-height:44px;border:1px solid #cfd6e2;background:#fff;border-radius:8px;font:700 13px 'Segoe UI',Arial,sans-serif;color:#1B3A6B;cursor:pointer;padding:0 6px}
+  #dome-card .dnav button.tdy{background:#C8922A;border-color:#C8922A;color:#12284A;flex:0 0 auto;padding:0 14px}
+  #dome-card .dnav button[disabled]{opacity:.4;cursor:not-allowed}
+  #dome-card .dnav button:focus-visible{outline:3px solid #C8922A;outline-offset:2px}
   #dome-card .dn{font:13px/1.4 'Segoe UI',Arial,sans-serif;color:#6B6B6B;margin-top:8px}
   #me-card{background:#fff;border-radius:6px;border-left:6px solid #1B3A6B;padding:14px 18px;box-shadow:0 14px 34px -26px rgba(18,40,74,.7);min-width:0;display:flex;flex-direction:column}
   #me-card.hide{display:none}
@@ -1890,7 +1895,8 @@ async function loadCmpCard(){
     el.classList.remove('hide');
   }catch(e){el.classList.add('hide')}
 }
-var DMC={t:'',w:null,f:'',codes:[]};
+var DMC={t:'',w:null,f:'',codes:[],day:null};
+function dmcDay(iso){DMC.day=iso||null;loadDomeCard()}
 function _nthThu(y){var d=new Date(Date.UTC(y,10,1,12));d.setUTCDate(1+((4-d.getUTCDay()+7)%7)+21);return d}
 function _isoD(d){return d.toISOString().slice(0,10)}
 function _addD(iso,n){var d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return _isoD(d)}
@@ -1942,13 +1948,14 @@ function $$(n){return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('e
 async function loadDomeCard(){
   var el=document.getElementById('dome-card'); if(!el)return;
   try{
-    var r=await DH.rpc('ventas_mi');
+    var r=await DH.rpc('ventas_mi',DMC.day?{p_fecha:DMC.day}:{});
+    if(DMC.day&&r&&r.fecha===r.hoy)DMC.day=null;
     if(!r||r.error||r.vacio||(!r.yo&&!(r.gerente&&r.tiendas&&r.tiendas.length))){el.classList.add('hide');return}
-    var _k=[r.corrida,r.fecha,r.ritmo,localStorage.getItem('dh_lang'),r.yo?r.yo.neto:'',DMC.t||'',(r.tiendas||[]).map(function(t){return t.v}).join(',')].join('|'); if(el.dataset.k===_k&&el.innerHTML&&!el.classList.contains('hide'))return;
+    var _k=[r.corrida,r.fecha,r.ritmo,localStorage.getItem('dh_lang'),r.yo?r.yo.neto:'',DMC.t||'',DMC.day||'',(r.datos?1:0),(r.tiendas||[]).map(function(t){return t.v}).join(',')].join('|'); if(el.dataset.k===_k&&el.innerHTML&&!el.classList.contains('hide'))return;
     var lyT={}; if(r.gerente){try{var _q=await DH.rpc('ventas_panel',{p_desde:r.fecha,p_hasta:r.fecha,p_grupo:'tienda'}); if(_q&&_q.rows)_q.rows.forEach(function(x){lyT[x.k]=+x.ly||0})}catch(e){}}
     var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
     var $=function(n){return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US')};
-    var pace=(r.ritmo||0)*100, stale=r.fecha!==r.hoy;
+    var pace=(r.ritmo||0)*100, stale=r.fecha!==r.hoy, nav=!!DMC.day, fut=r.fecha>r.hoy;
     var d=new Date(r.fecha+'T12:00:00Z'), dn=(es?['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[d.getUTCDay()]+' '+(d.getUTCMonth()+1)+'/'+d.getUTCDate();
     var tm=''; try{if(r.corrida)tm=new Date(r.corrida).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})}catch(e){}
     var st=function(pct){var df=pct-pace;return stale?'':df>=5?'<div class="dst" style="color:#2E7D32">▲ '+T('Ahead of pace','Adelante del ritmo')+'</div>':df<=-5?'<div class="dst" style="color:#C0392B">▼ '+T('Behind pace','Detrás del ritmo')+'</div>':'<div class="dst" style="color:#6B6B6B">● '+T('On pace','En ritmo')+'</div>'};
@@ -1956,8 +1963,13 @@ async function loadDomeCard(){
     var bar=function(pct,mark,g){return '<div class="db"><i'+(g?' class="g"':'')+' style="width:'+Math.max(0,Math.min(100,pct)).toFixed(1)+'%"></i>'+(mark!=null?'<b style="left:'+Math.min(100,mark).toFixed(1)+'%"></b>':'')+'</div>'};
     var kpi=function(lbl,p,g){g=+g||0;var ok=g>0&&p>=g,w=g>0?Math.min(100,p/g*100):0,c=ok?'#2E7D32':'#C0392B';return '<div class="dl"><span>'+lbl+' <b style="color:'+c+'">'+(+p).toFixed(1)+'%</b></span><span>'+(ok?'✓':'')+'</span></div><div class="db"><i style="width:'+w.toFixed(1)+'%;background:'+c+'"></i></div>'};
     var kc=function(p,g){return '<span style="color:'+(p>=g?'#2E7D32':'#C0392B')+'">'+(+p).toFixed(1)+'%</span>'};
-    var h='<div class="dh"><h3>🎯 '+(r.yo?T('My day','Mi día'):T('Stores today','Tiendas hoy'))+' · '+dn+'</h3><small>'+(tm?T('Updated ','Actualizado ')+tm:T('No report yet today','Aún sin reporte de hoy'))+'</small></div>';
-    if(stale)h+='<div class="dn" style="margin:0 0 6px">'+T('Latest data is from ','Los últimos datos son del ')+dn+'.</div>';
+    var h='<div class="dh"><h3>🎯 '+(r.yo?T('My day','Mi día'):(r.fecha===r.hoy?T('Stores today','Tiendas hoy'):T('Stores','Tiendas')))+' · '+dn+'</h3><small>'+(nav&&r.fecha<r.hoy?T('Closed day','Día cerrado'):nav&&fut?T('Forecast','Pronóstico'):tm?T('Updated ','Actualizado ')+tm:T('No report yet today','Aún sin reporte de hoy'))+'</small></div>';
+    if(r.gerente){var _pv=_addD(r.fecha,-1),_nx=_addD(r.fecha,1),_dl=function(iso){var q=new Date(iso+'T12:00:00Z');return (es?['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[q.getUTCDay()]+' '+(q.getUTCMonth()+1)+'/'+q.getUTCDate()};
+      h+='<div class="dnav"><button type="button" onclick="dmcDay(\''+_pv+'\')" aria-label="'+T('Previous day','Día anterior')+'">‹ '+_dl(_pv)+'</button>'+(r.fecha!==r.hoy?'<button type="button" class="tdy" onclick="dmcDay(null)">'+T('Today','Hoy')+'</button>':'')+'<button type="button" onclick="dmcDay(\''+_nx+'\')" '+(_nx>_addD(r.hoy,45)?'disabled ':'')+'aria-label="'+T('Next day','Día siguiente')+'">'+_dl(_nx)+' ›</button></div>'}
+    if(stale&&!nav)h+='<div class="dn" style="margin:0 0 6px">'+T('Latest data is from ','Los últimos datos son del ')+dn+'.</div>';
+    if(nav&&!fut&&!r.datos&&r.gerente)h+='<div class="dn" style="margin:6px 0">'+T('No sales are loaded for this day yet. Older history can be loaded from the full report.','Todavía no hay ventas cargadas de este día. El historial anterior se puede cargar desde el reporte completo.')+' <a href="ventas_meta.html" style="color:#1B3A6B">'+T('Full report','Reporte completo')+' ›</a></div>';
+    if(fut&&r.gerente){var _fv=0,_rows=''; (r.tiendas||[]).forEach(function(t){var g=t.meta!=null?+t.meta:(t.hist!=null?+t.hist:0);_fv+=g;_rows+='<div class="dl"><span><b>'+meEsc(t.nombre)+'</b></span><span>'+$(g)+'</span></div>'});
+      h+='<div style="text-align:center;margin:8px 0 4px"><div class="dn" style="margin:0">'+T('Forecast (goal) for the day','Pronóstico (meta) del día')+'</div><div style="font:700 30px Georgia,serif;color:#12284A;margin:2px 0">'+$(_fv)+'</div></div>'+_rows+'<div class="dn">'+T('Forecast = the daily goal (same weekday of 2025, never below the store minimum). It is not a sales prediction.','El pronóstico es la meta del día (mismo día de la semana de 2025, nunca menor al mínimo de la tienda). No es una predicción de ventas.')+'</div>'}
     if(r.yo){
       var y=r.yo, pct=y.meta_dia>0?y.neto/y.meta_dia*100:0, mp=y.meta_mes>0?y.mes_acum/y.meta_mes*100:0;
       h+=domeSvg(pct,pace,'#1B3A6B',Math.round(pct)+'% '+T('of today\'s goal','de la meta de hoy'))
@@ -1967,7 +1979,7 @@ async function loadDomeCard(){
         +'<div class="dl"><span>'+T('Month','Mes')+' <b>'+$(y.mes_acum)+'</b></span><span>'+$(y.meta_mes)+'</span></div>'+bar(mp,null)
         +'<div class="dn">'+(y.base==='tienda'&&y.n?T('Daily goal = your store goal today ('+$(y.meta_tienda)+') ÷ '+y.n+(y.n===1?' seller.':' sellers.'),'Meta diaria = la meta de tu tienda hoy ('+$(y.meta_tienda)+') ÷ '+y.n+(y.n===1?' vendedor.':' vendedores.')):T('Daily goal = your share of the '+$(y.meta_mes)+' monthly minimum for today.','Meta diaria = tu parte del mínimo mensual de '+$(y.meta_mes)+' para hoy.'))+' '+T('Never below your monthly minimum. The dark mark is where you should be by now.','Nunca baja de tu mínimo mensual. La marca oscura es donde deberías ir a esta hora.')+'</div>';
     }
-    if(r.gerente&&r.tiendas&&r.tiendas.length){
+    if(r.gerente&&r.tiendas&&r.tiendas.length&&!fut&&(r.datos||!nav)){
       var ref=function(t){return t.meta!=null?+t.meta:(t.hist!=null?+t.hist:null)}, refLbl=function(t){return t.meta!=null&&!t.meta_ly?T('goal','meta'):T('same weekday 2025','mismo día 2025')};
       var TS=DMC.t?r.tiendas.filter(function(t){return t.t===DMC.t}):r.tiendas; if(!TS.length)TS=r.tiendas;
       var tv=0,th=0,allMeta=true; TS.forEach(function(t){var rf=ref(t);tv+=t.v;if(rf!=null)th+=rf;if(t.meta==null||t.meta_ly)allMeta=false});
