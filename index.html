@@ -1653,6 +1653,8 @@ function laMidnight(iso){var g=Date.parse(iso+'T00:00:00Z'),offs=[8,7],i,t,f;
   for(i=0;i<2;i++){t=g+offs[i]*36e5;f=new Date(t).toLocaleString('en-CA',{timeZone:'America/Los_Angeles',hour12:false}).slice(0,10);
     var hh=new Date(t).toLocaleString('en-GB',{timeZone:'America/Los_Angeles',hour:'2-digit',hour12:false});if(f===iso&&(hh==='00'||hh==='24'))return t}
   return g+8*36e5}
+/* Countdown strip above the meter (days/hours/min/sec to the next goal days). Retired 12/1/2026 after Black Friday; set true to bring it back (e.g. Christmas). */
+var COUNTDOWN_ON=false;
 var _goalClock=null;
 function startGoalClock(){
   if(_goalClock){clearInterval(_goalClock);_goalClock=null}
@@ -2051,6 +2053,7 @@ async function loadGoalCard(){
     var daysTo=Math.round((new Date(r.fecha+'T12:00:00Z')-new Date(laToday+'T12:00:00Z'))/864e5);
     var sp=function(n){return '<span class="gst"><em>'+n.tienda+'</em><span class="gb sm"><i style="width:'+Math.min(100,n.meta_v?n.v/n.meta_v*100:0).toFixed(1)+'%"></i>'+(hasData?'<b style="left:'+exp.toFixed(1)+'%"></b>':'')+'</span><small>'+$(n.v)+' / '+$(n.meta_v)+(n.meta_v>0?(function(p){return ' <span class="pc pc-'+(p>=120?'a':p>=100?'g':p>=80?'m':'l')+'">'+(p>=120?'★ ':p>=100?'✓ ':'')+p+'%</span>'})(Math.round(n.v/n.meta_v*100)):'')+'</small></span>'};
     if(r.proxima&&!hasData){
+      if(!COUNTDOWN_ON){el.classList.add('hide');var _c1=document.getElementById('cd-strip');if(_c1)_c1.classList.add('hide');return}
       if(daysTo>45){el.classList.add('hide');var _c0=document.getElementById('cd-strip');if(_c0)_c0.classList.add('hide');return}
       var cd=daysTo<=0?T('Today','Hoy'):daysTo===1?T('Tomorrow','Mañana'):T('In '+daysTo+' days','En '+daysTo+' días');
       var first=r.dias[0], last=r.dias[r.dias.length-1], fd=function(x){var q=new Date(x+'T12:00:00Z');return (q.getUTCMonth()+1)+'/'+q.getUTCDate()};
