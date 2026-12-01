@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Ops Watch</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+  header h1{font-size:18px} header a{color:var(--lt);font-size:13px;text-decoration:none}
+  main{max-width:1100px;margin:0 auto;padding:16px 14px 60px}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .tabs{display:flex;background:#fff;border-radius:10px;padding:3px;box-shadow:0 1px 0 #dfe5ee}
+  .tabs button{border:0;background:none;font:600 14px 'Segoe UI',Arial,sans-serif;color:var(--navy);padding:0 16px;min-height:40px;border-radius:8px;cursor:pointer}
+  .tabs button.on{background:var(--navy);color:#fff}
+  .sp{flex:1}
+  .btn{border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:0 18px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--navy);border:1px solid #cfd6e2}
+  .btn.ok{background:#1E8E5A}
+  .btn[disabled]{opacity:.5}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+  .card{background:#fff;border-radius:10px;box-shadow:0 1px 0 #dfe5ee,0 10px 26px -22px rgba(18,40,74,.5);overflow:hidden;margin-bottom:14px}
+  .card h2{font:700 15px 'Segoe UI',Arial,sans-serif;color:var(--navy);padding:11px 14px;border-bottom:1px solid #eef1f6}
+  .flt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;border-bottom:1px solid #eef1f6;background:#FAFBFD}
+  .flt select,.flt input[type=search]{height:40px;border:1px solid #c9d3e0;border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#fff;max-width:100%}
+  .flt .cnt{font-size:13px;color:#5B6B82}
+  .kp{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+  .kp div{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 0 #dfe5ee}
+  .kp b{display:block;font:700 26px Georgia,serif;color:var(--navy)} .kp span{font-size:13px;color:var(--gray)}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .br{display:grid;grid-template-columns:minmax(90px,150px) 1fr 54px;gap:8px;align-items:center;padding:5px 14px;font-size:14px}
+  .br i{display:block;height:14px;border-radius:7px;background:var(--navy)}
+  .br em{font-style:normal;text-align:right;font-weight:700}
+  .lst .it{display:grid;grid-template-columns:96px 1fr auto;gap:4px 12px;padding:11px 14px;border-bottom:1px solid #eef1f6;cursor:pointer;align-items:start}
+  .lst .it:hover{background:#f8fafd}
+  .it .d{font-size:13px;color:var(--gray)} .it .t{font-size:14px;line-height:1.4}
+  .it .t b{color:var(--navy)} .it .ds{color:#3b4658;margin-top:2px}
+  .pill{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+  .s-open{background:#dfe7ff;color:#2b3d99}.s-pending{background:#fff1d6;color:#8a5a00}.s-in_progress{background:#d9ecff;color:#0e4f94}.s-closed{background:#e3f4e5;color:var(--green)}
+  .ty{display:inline-block;background:#F0F3F8;color:var(--navy);border-radius:6px;padding:1px 7px;font-size:12.5px;margin:2px 4px 0 0}
+  .p1{color:var(--red);font-weight:700}
+  .empty{color:var(--gray);padding:22px 14px;font-size:14px}
+  .ov{position:fixed;inset:0;background:rgba(15,25,45,.5);display:flex;align-items:flex-start;justify-content:center;padding:20px 12px;overflow:auto;z-index:50}
+  .md{background:#fff;border-radius:12px;max-width:620px;width:100%;padding:16px 16px 18px}
+  .md h3{font-size:17px;color:var(--navy);margin-bottom:10px}
+  .f{display:grid;grid-template-columns:1fr 1fr;gap:10px} .f .w{grid-column:1/-1}
+  label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:3px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
+  textarea{min-height:76px;resize:vertical}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chips label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;font-size:13.5px;border:1px solid #cfd6e2;border-radius:18px;padding:0 12px;min-height:40px;cursor:pointer;background:#fff}
+  .chips input{width:18px;height:18px;min-height:0;padding:0}
+  .chips label.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
+  .small{font-size:13px;color:var(--gray);margin-top:8px}
+  .hide{display:none!important}
+  @media(max-width:700px){.kp{grid-template-columns:1fr 1fr}.g2,.f{grid-template-columns:1fr}.lst .it{grid-template-columns:1fr}}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+</head>
+<body>
+<header><h1>📡 Ops Watch / Monitoreo de Operaciones</h1><a href="index.html">← Home / Inicio</a></header>
+<main>
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button id="tb-dash" class="on" onclick="setTab('dash')">Dashboard / Resumen</button>
+      <button id="tb-rec" onclick="setTab('rec')">Records / Registros</button>
+    </div>
+    <span class="sp"></span>
+    <button class="btn" onclick="openForm(null)">+ New case / Nuevo caso</button>
+  </div>
+  <div id="box"><div class="empty">Loading… / Cargando…</div></div>
+</main>
+<div class="ov hide" id="ov"><div class="md" id="md" role="dialog" aria-modal="true"></div></div>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
+const LA='America/Los_Angeles';
+const ST={open:'Open / Abierto',pending:'Pending / Pendiente',in_progress:'In progress / En proceso',closed:'Closed / Cerrado'};
+const PR={1:'1 · High / Alta',2:'2 · Medium / Media',3:'3 · Normal'};
+const LOCS=['Euclid','Chino','Cerritos','Deliveries','Customer Service'];
+const EOC=['','50','100','150','200','250 +'];
+let DATA=[],PEOPLE=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0'};
+const dkey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:LA}).format(new Date(iso));
+const fD=iso=>{const [y,m,d]=dkey(iso).split('-');return m+'/'+d+'/'+y.slice(2)};
+const num=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:0};
+const nowMs=Date.now();
+
+async function init(){
+  if(!DH.token()){location.href='index.html';return}
+  try{const a=await DH.rpc('ops_mi_acceso');if(!a||!a.ok){$('box').innerHTML='<div class="empty">You do not have access to this section. / No tienes acceso a esta sección.</div>';return}}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
+  await load();
+}
+async function load(){
+  try{const [r,p]=await Promise.all([DH.rpc('ops_listar'),PEOPLE.length?PEOPLE:DH.rpc('ops_personas')]);DATA=r||[];PEOPLE=p||[]}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
+  render();
+}
+function setTab(t){TAB=t;$('tb-dash').classList.toggle('on',t==='dash');$('tb-rec').classList.toggle('on',t==='rec');render()}
+function render(){TAB==='dash'?renderDash():renderRec()}
+
+/* ---------- dashboard ---------- */
+function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="br"><span>'+esc(r[0])+'</span><div><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></div><em>'+(fmt?fmt(r[1]):r[1])+'</em></div>').join('')||'<div class="empty">No data / Sin datos</div>'}
+function renderDash(){
+  const d30=nowMs-30*864e5,d90=nowMs-90*864e5;
+  const open=DATA.filter(x=>x.estado!=='closed'), c30=DATA.filter(x=>+new Date(x.creado_at)>=d30);
+  const cl=DATA.filter(x=>x.estado==='closed'&&x.fecha_cierre);
+  const days=cl.map(x=>(new Date(x.fecha_cierre+'T12:00:00Z')-new Date(dkey(x.creado_at)+'T12:00:00Z'))/864e5).filter(v=>v>=0&&v<400);
+  const avg=days.length?days.reduce((a,b)=>a+b,0)/days.length:0;
+  const by=(rows,f)=>{const m={};rows.forEach(x=>{(f(x)||[]).forEach(k=>{if(k)m[k]=(m[k]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+  const r90=DATA.filter(x=>+new Date(x.creado_at)>=d90);
+  const cost={};r90.forEach(x=>{const v=num(x.eoc);if(v)(x.tipos||[]).forEach(t=>{cost[t]=(cost[t]||0)+v})});
+  const mo={};DATA.forEach(x=>{const k=dkey(x.creado_at).slice(0,7);mo[k]=(mo[k]||0)+1});
+  const ml=Object.keys(mo).sort().slice(-8).map(k=>[k.slice(5)+'/'+k.slice(2,4),mo[k]]);
+  $('box').innerHTML='<div class="kp"><div><b>'+open.length+'</b><span>Open now / Abiertos hoy</span></div><div><b>'+c30.length+'</b><span>New, last 30 days / Nuevos, 30 días</span></div><div><b>'+DATA.filter(x=>x.estado==='closed'&&x.fecha_cierre&&+new Date(x.fecha_cierre+'T12:00:00Z')>=d30).length+'</b><span>Closed, last 30 days / Cerrados, 30 días</span></div><div><b>'+(days.length?avg.toFixed(1):'—')+'</b><span>Avg days to close / Días promedio para cerrar</span></div></div>'
+   +'<div class="g2"><div class="card"><h2>By type, last 90 days / Por tipo, 90 días</h2>'+bars(by(r90,x=>x.tipos).slice(0,10))+'</div>'
+   +'<div class="card"><h2>By location, last 90 days / Por ubicación, 90 días</h2>'+bars(by(r90,x=>[x.ubicacion||'—']))+'</div></div>'
+   +'<div class="g2"><div class="card"><h2>Estimated cost (EOC) by type, last 90 days / Costo estimado (EOC) por tipo, 90 días</h2>'+bars(Object.entries(cost).sort((a,b)=>b[1]-a[1]).slice(0,10),v=>'$'+v.toLocaleString('en-US'))+'<div class="small" style="padding:0 14px 10px">EOC is a range captured per case ("250 +" counts as $250), so totals are a minimum. / El EOC es un rango por caso ("250 +" cuenta como $250), así que el total es un mínimo.</div></div>'
+   +'<div class="card"><h2>Cases per month / Casos por mes</h2>'+bars(ml)+'</div></div>';
+}
+
+/* ---------- records ---------- */
+function opt(arr,val,all){return '<option value="">'+all+'</option>'+arr.map(a=>'<option value="'+esc(a[0])+'"'+(a[0]===val?' selected':'')+'>'+esc(a[1])+'</option>').join('')}
+function renderRec(){
+  const types=[...new Set(DATA.flatMap(x=>x.tipos||[]))].sort();
+  const q=F.q.toLowerCase();
+  let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.pr||String(x.prioridad)===F.pr)
+    &&(F.days==='0'||+new Date(x.creado_at)>=nowMs-(+F.days)*864e5)
+    &&(!q||[x.cliente,x.factura,x.cuenta,x.descripcion,x.notas,x.siguiente_accion,(x.asignados||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const tot=rows.length; rows=rows.slice(0,150);
+  $('box').innerHTML='<div class="card"><div class="flt">'
+   +'<input type="search" id="fq" placeholder="Search customer, invoice… / Buscar cliente, factura…" value="'+esc(F.q)+'" aria-label="Search / Buscar" style="flex:1;min-width:180px">'
+   +'<select id="fs" aria-label="Status / Estado">'+opt([['active','Active (not closed) / Activos'],...Object.entries(ST)],F.st,'All statuses / Todos')+'</select>'
+   +'<select id="fl" aria-label="Location / Ubicación">'+opt(LOCS.map(l=>[l,l]),F.loc,'All locations / Todas')+'</select>'
+   +'<select id="ft" aria-label="Type / Tipo">'+opt(types.map(l=>[l,l]),F.ty,'All types / Todos los tipos')+'</select>'
+   +'<select id="fp" aria-label="Priority / Prioridad">'+opt(Object.entries(PR),F.pr,'Any priority / Cualquier prioridad')+'</select>'
+   +'<select id="fd" aria-label="Period / Periodo">'+opt([['30','Last 30 days / Últimos 30 días'],['90','Last 90 days / Últimos 90 días'],['365','Last year / Último año']],F.days==='0'?'':F.days,'All time / Todo')+'</select>'
+   +'<span class="cnt">'+tot+' / '+DATA.length+(tot>150?' · showing first 150 / mostrando 150':'')+'</span></div><div class="lst">'
+   +(rows.length?rows.map(x=>'<div class="it" tabindex="0" role="button" data-id="'+x.id+'"><div class="d">'+fD(x.creado_at)+'<br>'+esc(x.ubicacion||'')+'</div>'
+     +'<div class="t"><b>'+esc(x.cliente||'—')+'</b> · '+esc(x.factura||'')+' <span class="'+(x.prioridad===1?'p1':'')+'">'+(x.prioridad===1?'▲ High / Alta':'')+'</span><div>'+(x.tipos||[]).map(t=>'<span class="ty">'+esc(t)+'</span>').join('')+'</div><div class="ds">'+esc((x.descripcion||'').slice(0,160))+'</div>'
+     +(x.siguiente_accion?'<div class="d">→ '+esc(x.siguiente_accion.slice(0,120))+'</div>':'')+'</div><div><span class="pill s-'+x.estado+'">'+esc(tr(ST[x.estado]))+'</span></div></div>').join(''):'<div class="empty">No cases match. / Ningún caso coincide.</div>')
+   +'</div></div>';
+  const rb=(id,k)=>{$(id).onchange=e=>{F[k]=e.target.value||(k==='days'?'0':'');renderRec()}};
+  rb('fs','st');rb('fl','loc');rb('ft','ty');rb('fp','pr');rb('fd','days');
+  let t;$('fq').oninput=e=>{F.q=e.target.value;clearTimeout(t);t=setTimeout(()=>{renderRec();const q=$('fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)};
+  document.querySelectorAll('.it').forEach(el=>{const go=()=>openForm(DATA.find(x=>x.id===el.dataset.id));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+
+/* ---------- form ---------- */
+function openForm(x){
+  CUR=x; const n=!x; x=x||{ubicacion:'',tipos:[],asignados:[],asociados:[],estado:'open',prioridad:3};
+  const types=[...new Set([...DATA.flatMap(r=>r.tipos||[]),...(x.tipos||[])])].sort();
+  const chip=(name,val,on)=>'<label class="'+(on?'on':'')+'"><input type="checkbox" name="'+name+'" value="'+esc(val)+'"'+(on?' checked':'')+'> '+esc(val)+'</label>';
+  const asg=[...new Set([...(PEOPLE||[]),...(x.asignados||[])])];
+  $('md').innerHTML='<h3>'+(n?'New case / Nuevo caso':'Case / Caso')+(x.creado_at?' <span class="small">· '+fD(x.creado_at)+' · '+esc(x.creado_por||'')+'</span>':'')+'</h3><div class="f">'
+   +'<div><label for="f-loc">Location / Ubicación</label><select id="f-loc">'+LOCS.map(l=>'<option'+(l===x.ubicacion?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
+   +'<div><label for="f-st">Status / Estado</label><select id="f-st">'+Object.entries(ST).map(([k,v])=>'<option value="'+k+'"'+(k===x.estado?' selected':'')+'>'+esc(tr(v))+'</option>').join('')+'</select></div>'
+   +'<div><label for="f-inv">Invoice # / Factura #</label><input id="f-inv" value="'+esc(x.factura)+'" autocomplete="off"></div>'
+   +'<div><label for="f-acc">Account # / Cuenta #</label><input id="f-acc" value="'+esc(x.cuenta)+'" autocomplete="off" inputmode="numeric"></div>'
+   +'<div class="w"><label for="f-cus">Customer / Cliente</label><input id="f-cus" value="'+esc(x.cliente)+'" autocomplete="off"></div>'
+   +'<div class="w"><label>Type / Tipo</label><div class="chips" id="f-ty">'+types.map(t=>chip('ty',t,(x.tipos||[]).includes(t))).join('')+'</div><input id="f-ty2" placeholder="Other type… / Otro tipo…" style="margin-top:6px" autocomplete="off"></div>'
+   +'<div class="w"><label for="f-de">What happened / Qué pasó</label><textarea id="f-de">'+esc(x.descripcion)+'</textarea></div>'
+   +'<div><label for="f-pr">Priority / Prioridad</label><select id="f-pr">'+Object.entries(PR).map(([k,v])=>'<option value="'+k+'"'+(+k===x.prioridad?' selected':'')+'>'+esc(tr(v))+'</option>').join('')+'</select></div>'
+   +'<div><label for="f-eoc">Estimated cost (EOC) / Costo estimado</label><select id="f-eoc">'+EOC.map(v=>'<option value="'+v+'"'+(v===(x.eoc||'')?' selected':'')+'>'+(v?'$'+v:'—')+'</option>').join('')+'</select></div>'
+   +'<div class="w"><label>Assigned to (gets a push) / Asignado a (recibe aviso)</label><div class="chips">'+asg.map(p=>chip('as',p,(x.asignados||[]).some(a=>a.replace(/\s+/g,' ').toLowerCase()===p.replace(/\s+/g,' ').toLowerCase()))).join('')+'</div></div>'
+   +'<div class="w"><label for="f-na">Next action / Siguiente paso</label><input id="f-na" value="'+esc(x.siguiente_accion)+'" autocomplete="off"></div>'
+   +'<div class="w"><label for="f-no">Notes / Notas</label><textarea id="f-no">'+esc(x.notas)+'</textarea></div></div>'
+   +(x.asociados&&x.asociados.length?'<div class="small">Associate / Asociado: '+esc(x.asociados.join(', '))+'</div>':'')
+   +(x.modificado_por&&!n?'<div class="small">Last edit / Última edición: '+esc(x.modificado_por)+'</div>':'')
+   +'<div class="err hide" id="f-err"></div><div class="acts"><button class="btn" id="b-sv">Save / Guardar</button>'
+   +(!n&&x.estado!=='closed'?'<button class="btn ok" id="b-cl">Close case / Cerrar caso</button>':'')+(!n&&x.estado==='closed'?'<button class="btn alt" id="b-ro">Reopen / Reabrir</button>':'')
+   +'<button class="btn alt" id="b-cx">Cancel / Cancelar</button></div>';
+  $('ov').classList.remove('hide');
+  $('md').querySelectorAll('.chips input').forEach(i=>i.onchange=()=>i.parentElement.classList.toggle('on',i.checked));
+  $('b-cx').onclick=closeForm; $('b-sv').onclick=()=>save(n?'crear':'editar');
+  if($('b-cl'))$('b-cl').onclick=()=>act('cerrar'); if($('b-ro'))$('b-ro').onclick=()=>act('reabrir');
+  setTimeout(()=>$(n?'f-inv':'f-st').focus(),30);
+}
+function closeForm(){$('ov').classList.add('hide');CUR=null}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ov').classList.contains('hide'))closeForm()});
+function fail(m){const e=$('f-err');e.textContent=m;e.classList.remove('hide')}
+async function save(accion){
+  const ty=[...document.querySelectorAll('input[name=ty]:checked')].map(i=>i.value); const o=$('f-ty2').value.trim(); if(o&&!ty.includes(o))ty.push(o);
+  const d={ubicacion:$('f-loc').value,estado:$('f-st').value,factura:$('f-inv').value,cuenta:$('f-acc').value,cliente:$('f-cus').value,tipos:ty,descripcion:$('f-de').value,prioridad:$('f-pr').value,eoc:$('f-eoc').value,
+    asignados:[...document.querySelectorAll('input[name=as]:checked')].map(i=>i.value),asociados:(CUR&&CUR.asociados)||[],siguiente_accion:$('f-na').value,notas:$('f-no').value};
+  if(!d.cliente.trim()&&!d.factura.trim())return fail(tr('Add the customer or the invoice number. / Agrega el cliente o el número de factura.'));
+  if(!d.descripcion.trim())return fail(tr('Describe what happened. / Describe qué pasó.'));
+  $('b-sv').disabled=true;
+  try{await DH.rpc('ops_guardar',{p_accion:accion,p_id:CUR?CUR.id:null,p_datos:d});closeForm();await load()}catch(e){$('b-sv').disabled=false;fail(tr('Could not save. Try again. / No se pudo guardar. Intenta de nuevo.'))}
+}
+async function act(a){try{await DH.rpc('ops_guardar',{p_accion:a,p_id:CUR.id,p_datos:{}});closeForm();await load()}catch(e){fail(tr('Could not update. Try again. / No se pudo actualizar. Intenta de nuevo.'))}}
+init();
+</script>
+</body>
+</html>
