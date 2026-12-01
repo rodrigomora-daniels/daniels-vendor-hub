@@ -131,12 +131,12 @@
     // scope: 'promo' | 'recurso'. Returns the archivo_id to attach to a promotion/resource.
     upload: async function (scope, file) {
       var OFFICE = { xls: 'application/vnd.ms-excel', xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
-      if (scope === 'recurso' || scope === 'promo') {
+      if (scope === 'recurso' || scope === 'promo' || scope === 'expediente') {
         var ext = (file.name.split('.').pop() || '').toLowerCase();
         if (OFFICE[ext] && file.type !== OFFICE[ext]) file = new File([file], file.name, { type: OFFICE[ext] });
       }
-      var okType = /^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type) || (scope === 'promo' && file.type === 'video/mp4') || ((scope === 'recurso' || scope === 'promo') && Object.keys(OFFICE).some(function (k) { return OFFICE[k] === file.type; }));
-      if (!okType) throw new Error(scope === 'recurso' ? 'Only PDF, images, Word, Excel or PowerPoint. / Solo PDF, imágenes, Word, Excel o PowerPoint.' : 'Only PDF, images, Excel, Word, PowerPoint or MP4. / Solo PDF, imágenes, Excel, Word, PowerPoint o MP4.');
+      var okType = /^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type) || (scope === 'promo' && file.type === 'video/mp4') || ((scope === 'recurso' || scope === 'promo' || scope === 'expediente') && Object.keys(OFFICE).some(function (k) { return OFFICE[k] === file.type; }));
+      if (!okType) throw new Error((scope === 'recurso' || scope === 'expediente') ? 'Only PDF, images, Word, Excel or PowerPoint. / Solo PDF, imágenes, Word, Excel o PowerPoint.' : 'Only PDF, images, Excel, Word, PowerPoint or MP4. / Solo PDF, imágenes, Excel, Word, PowerPoint o MP4.');
       file = await DH.files.prepare(file);
       if (scope === 'ticket' && !/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('Only photos can be attached. / Solo se pueden adjuntar fotos.');
       if (scope === 'chat' && !/^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type)) throw new Error('Only photos and PDF files can be sent in chat. / En el chat solo se pueden enviar fotos y archivos PDF.');

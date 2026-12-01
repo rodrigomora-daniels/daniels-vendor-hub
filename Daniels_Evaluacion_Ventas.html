@@ -58,6 +58,7 @@
     <h1>📋 Mi Evaluación / My Evaluation</h1>
     <div class="sub" id="cycle-label">—</div>
   </div>
+  <a id="exp-link" href="expediente.html" style="display:none;color:#fff;text-decoration:none;font-weight:700;font-size:13px;margin-left:auto;margin-right:12px;padding:8px 12px;border:1px solid rgba(255,255,255,.5);border-radius:8px">🗂 Employee files / Expedientes</a>
   <button class="btn-back" onclick="window.location.href='index.html'">← Back / Regresar</button>
 </div>
 
@@ -293,6 +294,7 @@ async function init() {
 
   // /next/: identity comes from the server-issued session token, not from ?emp=
   if (!DH.token()) { window.location.href = 'index.html'; return; }
+  try { DH.rpc('exp_acceso').then(function(r){ if (r && (r.puede || r.compromisos_pendientes)) document.getElementById('exp-link').style.display = ''; }).catch(function(){}); } catch (e) {}
   try {
     const me = await DH.restore();
     if (!me) { window.location.href = 'index.html?expired=1'; return; }

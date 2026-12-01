@@ -713,6 +713,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <a class="nl" id="nl-web" href="https://danielshomecenter.com/" target="_blank" rel="noopener noreferrer"><span>🛋️</span>Daniels website (full catalog) / Sitio de Daniels (catálogo completo) ↗</a>
   <div class="grp" id="grp-mgr" style="display:none">Managers / Gerentes</div>
   <a class="nl" id="nl-teams" href="https://teams.microsoft.com" target="_blank" rel="noopener" style="display:none"><span>💬</span>Microsoft Teams ↗</a>
+  <a class="nl" id="nl-exp" href="expediente.html" style="display:none"><span>🗂</span><b style="font-weight:inherit">Employee files / Expedientes</b></a>
 </aside>
 <div class="mainc">
   <div class="dash-header">
@@ -1375,6 +1376,7 @@ async function loadDashboard() {
   try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credito'); if(!b||!s)return; window.CC_AUTH=!!(s.decisor||s.aprobador); var sp=b.querySelector('span'); if(sp)sp.textContent=window.CC_AUTH?'💳':'🔒'; b.title=window.CC_AUTH?'':'Credit approvers only / Solo aprobadores de crédito'; var n=document.getElementById('credcola-n'); if(!n){n=document.createElement('b');n.id='credcola-n';n.style.cssText='display:none;background:#C0392B;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:6px';b.appendChild(n);} if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
   try{ DH.rpc('inventario_puede').then(ok=>{ const n=document.getElementById('nl-inventario'); if(n&&ok===true) n.style.display=''; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('tickets_mi_rol').then(r=>{ if(!r||r.reporta!==false) return; const n=document.getElementById('nl-tickets'); if(n) n.style.display='none'; const c=document.getElementById('card-it'); if(c) c.style.display='none'; }).catch(()=>{}); }catch(e){}
+  try{ DH.rpc('exp_acceso').then(r=>{ const n=document.getElementById('nl-exp'); if(!n||!r) return; const pend=r.compromisos_pendientes||0; if(!(r.puede||pend)) return; n.style.display=''; const t=n.querySelector('b'); if(pend){ t.textContent=r.puede?'Employee files / Expedientes':'My commitments / Mis compromisos'; n.insertAdjacentHTML('beforeend',' <span style="background:#C8922A;color:#1B2A44;border-radius:10px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:6px">'+pend+'</span>'); } else if(!r.puede){ n.style.display='none'; } }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('logistica_mi_acceso').then(r=>{ const n=document.getElementById('nl-logistica'); if(n&&r&&(r.rec||r.ndd)) n.style.display=''; }).catch(()=>{}); }catch(e){}
   try{ DH.rpc('reportes_mis').then(r=>{ const n=document.getElementById('nl-reportes'); if(n&&r&&((r.items&&r.items.length)||r.admin)) n.style.display=''; }).catch(()=>{}); }catch(e){}
   const isMgr = emp.es_admin || ['manager','admin'].includes(emp.rol) || /^(ted|karen)\s+rosenberg/i.test(emp.nombre_completo || '');

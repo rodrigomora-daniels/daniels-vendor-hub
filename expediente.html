@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<title>My Workspace — Employee files / Expedientes</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f0f2f5;color:#33404f;font-size:15px}
+  header{background:var(--navy);border-bottom:4px solid var(--gold);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+  header h1{font-size:18px} header a{color:var(--lt);font-size:13px;text-decoration:none}
+  main{max-width:900px;margin:20px auto;padding:0 16px 80px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+  h2{font:700 20px Georgia,serif;color:var(--navy);margin-bottom:10px}
+  .btn{padding:10px 16px;min-height:42px;border-radius:8px;border:none;font-weight:700;font-size:14px;cursor:pointer;background:var(--navy);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .btn.ghost{background:#fff;border:1px solid #ccc;color:#333} .btn.gold{background:var(--gold);color:#1B2A44} .btn.sm{padding:6px 12px;min-height:36px;font-size:13px} .btn[disabled]{opacity:.5;cursor:wait}
+  label{font-size:13px;font-weight:700;color:var(--navy);display:block;margin:10px 0 4px}
+  input,select,textarea{font:inherit;font-size:15px;padding:10px;border:1px solid #ccc;border-radius:8px;width:100%;background:#fff}
+  textarea{min-height:130px;resize:vertical}
+  .row{display:flex;gap:10px;flex-wrap:wrap} .row>*{flex:1;min-width:150px}
+  .hide{display:none!important}
+  .msg{padding:10px;border-radius:8px;margin-bottom:10px;font-size:14px;background:#fdecea;color:var(--red)} .msg.ok{background:#e3f4e5;color:var(--green)}
+  .p{display:flex;align-items:center;gap:10px;padding:12px 4px;border-top:1px solid #eef1f6;cursor:pointer;min-height:56px}
+  .p:first-child{border-top:0} .p:hover{background:#f7f9fc}
+  .p b{display:block;color:var(--navy)} .p small{color:var(--gray);font-size:13px}
+  .p .grow{flex:1;min-width:0}
+  .tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:10px;font-weight:700;margin-left:4px;background:var(--lt);color:var(--navy)}
+  .tag.w{background:#fde8e8;color:#b03030} .tag.c{background:#fff3cd;color:#7a5b00} .tag.ok{background:#e3f4e5;color:var(--green)} .tag.n{background:#eef1f6;color:#55617a} .tag.b{background:#33404f;color:#fff}
+  .ev{border-left:5px solid var(--lt);padding:12px 14px;margin:0 0 12px;background:#fff;border-radius:0 10px 10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+  .ev.warning{border-left-color:#c0392b} .ev.compromiso{border-left-color:var(--gold)} .ev.nota{border-left-color:#7a8aa6} .ev.baja{border-left-color:#33404f}
+  .ev.void{opacity:.55} .ev.void h3,.ev.void .tx{text-decoration:line-through}
+  .ev h3{font-size:16px;color:var(--navy);margin:2px 0 4px}
+  .ev .m{font-size:13px;color:var(--gray);margin-bottom:6px}
+  .ev .tx{white-space:pre-wrap;word-wrap:break-word;line-height:1.55}
+  .files{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .files button{background:#f1f4f9;border:1px solid #d5dbe6;border-radius:8px;padding:8px 12px;min-height:40px;font-size:13px;cursor:pointer;color:var(--navy);font-weight:600}
+  .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .top .grow{flex:1}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .chip{padding:8px 14px;border-radius:20px;border:1px solid #ccc;background:#fff;font-weight:700;font-size:13px;cursor:pointer;color:#444;min-height:38px}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .empty{padding:22px;text-align:center;color:var(--gray)}
+  .priv{background:#fff8e6;border:1px solid #f0dca0;color:#6b5200;padding:10px 12px;border-radius:8px;font-size:13px;margin-bottom:12px}
+  .fl{margin-top:6px;font-size:13px;color:var(--gray)}
+  .fl span{display:inline-block;background:#eef1f6;border-radius:8px;padding:4px 8px;margin:3px 4px 0 0}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+<script src="dh-viewer.js" defer></script>
+</head>
+<body>
+<header><h1>🗂 Employee files / Expedientes</h1><a href="index.html">← Home / Inicio</a></header>
+<main>
+  <div id="msg" class="msg hide"></div>
+  <div id="mine" class="hide"></div>
+  <div id="team" class="hide"></div>
+  <div id="person" class="hide"></div>
+</main>
+<script src="dh-session.js?v=4"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>{if(!d)return '';const p=String(d).slice(0,10).split('-');return p[1]+'/'+p[2]+'/'+p[0];};
+const ES=()=>((window.DH&&DH.i18n&&DH.i18n.lang)==='es');
+const T=(en,es)=>ES()?es:en;
+let TEAM=[], CUR=null, TYPE=null, PENDING=[], FILES={}, Q='';
+const TL={compromiso:['📝 Commitment / Compromiso','c'],warning:['⚠️ Warning / Aviso disciplinario','w'],nota:['🗒 Note / Nota','n'],baja:['🚪 Separation / Baja','b']};
+const LV={verbal:'Verbal',escrito:'Written / Escrito',final:'Final'};
+function err(t){const m=$('msg');m.textContent=t;m.className='msg';window.scrollTo(0,0);}
+function ok(t){const m=$('msg');m.textContent=t;m.className='msg ok';setTimeout(()=>m.classList.add('hide'),4000);}
+function e2(e){const x=String((e&&e.message)||e||'');return /forbidden/i.test(x)?T('You do not have access to this. / No tienes acceso a esto.','No tienes acceso a esto.'):T('Something went wrong. Try again. / Algo salió mal. Intenta de nuevo.','Algo salió mal. Intenta de nuevo.');}
+
+async function init(){
+  if(!DH.token()){location.href='index.html';return;}
+  let acc={}; try{acc=await DH.rpc('exp_acceso');}catch(e){}
+  await loadMine();
+  if(acc&&acc.puede){ await loadTeam(); const h=(location.hash||'').replace('#','').replace(/^p-/,''); if(h&&TEAM.some(x=>x.roster_id===h)) openPerson(h); }
+  else if(!PENDING.length){ $('mine').classList.remove('hide'); $('mine').innerHTML='<div class="card empty">'+T('Nothing here for you right now. / No hay nada para ti por ahora.','No hay nada para ti por ahora.')+'</div>'; }
+}
+/* ---------- the employee's own commitments ---------- */
+async function loadMine(){
+  let r={items:[]}; try{r=await DH.rpc('exp_mis_compromisos');}catch(e){}
+  PENDING=(r.items||[]);
+  const box=$('mine'); if(!PENDING.length){box.classList.add('hide');box.innerHTML='';return;}
+  box.classList.remove('hide');
+  box.innerHTML='<div class="card"><h2>📝 My commitments / Mis compromisos</h2>'+PENDING.map(c=>`<div class="ev compromiso"><div class="m" data-no-i18n>${fmt(c.fecha)} · ${esc(c.autor||'')} · ${T('Due','Fecha límite')} ${fmt(c.fecha_limite)}</div><h3 data-no-i18n>${esc(c.titulo)}</h3><div class="tx" data-no-i18n>${esc(c.texto)}</div>`
+    +(c.enterado_at?`<div class="fl"><span>✅ ${T('You confirmed this on','Lo confirmaste el')} ${fmt(c.enterado_at)}</span></div>`:`<div style="margin-top:10px"><button class="btn gold" onclick="enterado('${c.id}',this)">✅ I commit / Me comprometo</button></div>`)+'</div>').join('')+'</div>';
+}
+async function enterado(id,b){
+  if(!confirm(T('Confirm that you read this commitment and agree to it? / ¿Confirmas que leíste este compromiso y estás de acuerdo?','¿Confirmas que leíste este compromiso y estás de acuerdo?')))return;
+  b.disabled=true; try{await DH.rpc('exp_enterado',{p_id:id}); ok(T('Confirmed. Thank you. / Confirmado. Gracias.','Confirmado. Gracias.')); await loadMine();}catch(e){err(e2(e));b.disabled=false;}
+}
+/* ---------- managers: people list ---------- */
+async function loadTeam(){
+  try{const r=await DH.rpc('exp_equipo'); TEAM=r.items||[];}catch(e){err(e2(e));return;}
+  renderTeam();
+}
+function renderTeam(){
+  const box=$('team'); box.classList.remove('hide'); $('person').classList.add('hide');
+  const q=Q.trim().toLowerCase(); const list=TEAM.filter(p=>!q||(p.nombre+' '+(p.puesto||'')+' '+(p.ubicacion||'')).toLowerCase().includes(q));
+  box.innerHTML='<div class="card"><h2>🗂 Employee files / Expedientes</h2><div class="priv">'+T('Private. Only the employee\'s chain of command, HR and the owners can open a file. Nothing here is ever deleted; an entry can only be voided with a reason.','Privado. Solo la cadena de mando del empleado, RH y los dueños pueden abrir un expediente. Nada se borra; una entrada solo se puede anular con un motivo.')+'</div><input id="q" placeholder="'+esc(T('Search a person… / Buscar una persona…','Buscar una persona…'))+'" value="'+esc(Q)+'" oninput="Q=this.value;renderTeam();setTimeout(()=>{const i=$(\'q\');i.focus();i.setSelectionRange(Q.length,Q.length)},0)">'
+   +'<div style="margin-top:8px">'+(list.length?list.map(p=>`<div class="p" role="button" tabindex="0" onclick="openPerson('${p.roster_id}')" onkeydown="if(event.key==='Enter')openPerson('${p.roster_id}')"><div class="grow"><b data-no-i18n>${esc(p.nombre)}</b><small data-no-i18n>${esc(p.puesto||'')}${p.ubicacion?' · '+esc(p.ubicacion):''}${p.ultimo?' · '+T('last entry','última entrada')+' '+fmt(p.ultimo):''}</small></div>${p.warnings?`<span class="tag w">⚠️ ${p.warnings}</span>`:''}${p.pendientes?`<span class="tag c">📝 ${p.pendientes}</span>`:''}</div>`).join(''):'<div class="empty">'+T('No one found. / No se encontró a nadie.','No se encontró a nadie.')+'</div>')+'</div></div>';
+}
+/* ---------- one person's file ---------- */
+async function openPerson(rid){
+  CUR=rid; TYPE=null; try{history.replaceState(null,'','#p-'+rid);}catch(e){}
+  await showPerson();
+}
+async function showPerson(){
+  let r; try{r=await DH.rpc('exp_listar',{p_roster:CUR});}catch(e){err(e2(e));return;}
+  if(r.error){err(e2('forbidden'));return;}
+  const per=r.persona||{}, items=r.items||[];
+  $('team').classList.add('hide'); const box=$('person'); box.classList.remove('hide');
+  box.innerHTML=`<div class="top"><button class="btn ghost sm" onclick="backTeam()">← ${T('All people','Todos')}</button><div class="grow"><h2 style="margin:0" data-no-i18n>${esc(per.nombre||'')}</h2><div class="fl" data-no-i18n>${esc(per.puesto||'')}${per.ubicacion?' · '+esc(per.ubicacion):''}</div></div></div>
+   <div class="priv">${T('Warnings, notes and separations are visible only to managers. The employee sees only their own commitments.','Los avisos, notas y bajas los ven solo los managers. El empleado ve únicamente sus propios compromisos.')}</div>
+   <div class="chips">${Object.keys(TL).map(k=>`<button class="chip" onclick="newEntry('${k}')">+ ${TL[k][0]}</button>`).join('')}</div>
+   <div id="form" class="card hide"></div>
+   <div id="items">${items.length?items.map(ev).join(''):'<div class="card empty">'+T('No entries yet. Use the buttons above to add one. / Todavía no hay entradas. Usa los botones de arriba para agregar una.','Todavía no hay entradas.')+'</div>'}</div>`;
+  const ids=[].concat.apply([],items.map(i=>i.archivos||[])); FILES={};
+  window.scrollTo(0,0);
+}
+function ev(i){
+  const t=TL[i.tipo]||['',''];
+  const st=i.tipo==='compromiso'?(i.enterado_at?`<span class="tag ok">✅ ${T('Employee confirmed','Empleado confirmó')} ${fmt(i.enterado_at)}</span>`:`<span class="tag c">${T('Waiting for employee','Esperando al empleado')}</span>`):'';
+  return `<div class="ev ${i.tipo} ${i.anulado?'void':''}"><div class="m" data-no-i18n><span class="tag ${t[1]}">${t[0]}</span>${i.nivel?`<span class="tag w">${LV[i.nivel]||i.nivel}</span>`:''}${st} · ${fmt(i.fecha)} · ${esc(i.autor||'')}${i.fecha_limite?' · '+T('Due','Límite')+' '+fmt(i.fecha_limite):''}</div>
+   <h3 data-no-i18n>${esc(i.titulo)}</h3>${i.texto?`<div class="tx" data-no-i18n>${esc(i.texto)}</div>`:''}
+   ${(i.archivos||[]).length?`<div class="files">${i.archivos.map((a,n)=>`<button onclick="openFile('${a}')">📎 ${T('Attachment','Adjunto')} ${n+1}</button>`).join('')}</div>`:''}
+   ${i.anulado?`<div class="fl">🚫 ${T('Voided','Anulada')}: <span data-no-i18n>${esc(i.anulado_motivo||'')}</span></div>`:(i.puede_anular?`<div style="margin-top:8px"><button class="btn ghost sm" onclick="anular('${i.id}')">${T('Void / Anular','Anular')}</button></div>`:'')}</div>`;
+}
+function openFile(id){ if(!window.DH||!DH.view){err(T('Could not open the file. / No se pudo abrir el archivo.','No se pudo abrir el archivo.'));return;} DH.view(id,{title:T('Attachment / Adjunto','Adjunto')}); }
+function backTeam(){CUR=null;try{history.replaceState(null,'',location.pathname);}catch(e){} renderTeam();window.scrollTo(0,0);}
+let PEND=[];
+function newEntry(tipo){
+  TYPE=tipo; PEND=[]; const f=$('form'); f.classList.remove('hide');
+  const t=TL[tipo];
+  f.innerHTML=`<h2>${t[0]}</h2>
+   ${tipo==='warning'?`<label>${T('Level','Nivel')}</label><select id="f-n"><option value="verbal">${T('Verbal warning','Aviso verbal')}</option><option value="escrito" selected>${T('Written warning','Aviso escrito')}</option><option value="final">${T('Final warning','Último aviso')}</option></select>`:''}
+   <label>${T('Title','Título')}</label><input id="f-t" maxlength="200" placeholder="${esc(tipo==='compromiso'?T('e.g. Arrive on time every day','Ej. Llegar a tiempo todos los días'):tipo==='baja'?T('e.g. Separation — attitude','Ej. Baja — actitud'):T('Short description','Descripción corta'))}">
+   <div class="row"><div><label>${T('Date of the event','Fecha del hecho')}</label><input id="f-d" type="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}"></div>
+   ${tipo==='compromiso'?`<div><label>${T('Due date (next period)','Fecha límite (siguiente periodo)')}</label><input id="f-l" type="date"></div>`:''}</div>
+   <label>${T('What happened / details','Qué pasó / detalles')}</label><textarea id="f-x" maxlength="8000"></textarea>
+   <label>${T('Attachments (emails as PDF, photos, documents)','Adjuntos (correos en PDF, fotos, documentos)')}</label>
+   <input id="f-f" type="file" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" onchange="pickFiles(this)">
+   <div id="f-fl" class="fl"></div>
+   ${tipo==='compromiso'?`<div class="fl">${T('The employee gets a notification and confirms it with a button.','El empleado recibe una notificación y lo confirma con un botón.')}</div>`:''}
+   <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="f-s" onclick="saveEntry()">${T('Save to file','Guardar en el expediente')}</button><button class="btn ghost" onclick="$('form').classList.add('hide')">${T('Cancel','Cancelar')}</button></div>`;
+  f.scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function pickFiles(inp){
+  const fl=$('f-fl'); const files=[].slice.call(inp.files||[]); if(!files.length)return;
+  if(PEND.length+files.length>10){err(T('Max 10 files per entry. / Máximo 10 archivos por entrada.','Máximo 10 archivos por entrada.'));inp.value='';return;}
+  $('f-s').disabled=true;
+  for(const file of files){
+    const row=document.createElement('span'); row.textContent='⏳ '+file.name; fl.appendChild(row);
+    try{ const id=await DH.files.upload('expediente',file); PEND.push(id); row.textContent='✅ '+file.name; }
+    catch(e){ row.textContent='❌ '+file.name; err(String((e&&e.message)||e)); }
+  }
+  inp.value=''; $('f-s').disabled=false;
+}
+async function saveEntry(){
+  const titulo=$('f-t').value.trim(); if(!titulo){err(T('Add a title. / Agrega un título.','Agrega un título.'));return;}
+  if(TYPE==='compromiso'&&!$('f-l').value){err(T('A commitment needs a due date. / Un compromiso necesita fecha límite.','Un compromiso necesita fecha límite.'));return;}
+  if(TYPE==='baja'&&!confirm(T('Record this separation in the file? / ¿Registrar esta baja en el expediente?','¿Registrar esta baja en el expediente?')))return;
+  const b=$('f-s'); b.disabled=true;
+  try{
+    const r=await DH.rpc('exp_guardar',{p_roster:CUR,p_tipo:TYPE,p_nivel:TYPE==='warning'?$('f-n').value:null,p_titulo:titulo,p_texto:$('f-x').value,p_fecha:$('f-d').value||null,p_limite:TYPE==='compromiso'?$('f-l').value:null,p_archivos:PEND});
+    if(r&&r.error){err(r.detalle||e2('x'));b.disabled=false;return;}
+    ok(T('Saved to the file. / Guardado en el expediente.','Guardado en el expediente.')); await showPerson();
+  }catch(e){err(e2(e));b.disabled=false;}
+}
+async function anular(id){
+  const m=prompt(T('Why are you voiding this entry? (it stays in the file, crossed out) / ¿Por qué anulas esta entrada? (se queda en el expediente, tachada)','¿Por qué anulas esta entrada? (se queda en el expediente, tachada)'));
+  if(!m||!m.trim())return;
+  try{const r=await DH.rpc('exp_anular',{p_id:id,p_motivo:m.trim()}); if(r&&r.error){err(r.detalle||e2('x'));return;} await showPerson();}catch(e){err(e2(e));}
+}
+init();
+</script>
+</body>
+</html>
