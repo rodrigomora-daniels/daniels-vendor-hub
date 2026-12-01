@@ -1815,7 +1815,7 @@ function domeSvg(pct,pace,col,label){
   return '<svg class="dm" viewBox="0 0 200 112" role="img" aria-label="'+label+'"><path d="M20 100 A80 80 0 0 1 180 100" pathLength="100" fill="none" stroke="#E7EBF2" stroke-width="16"/>'
    +'<path d="M20 100 A80 80 0 0 1 180 100" pathLength="100" fill="none" stroke="'+col+'" stroke-width="16" stroke-dasharray="'+p.toFixed(1)+' 100"/>'
    +'<line x1="'+a1[0]+'" y1="'+a1[1]+'" x2="'+a2[0]+'" y2="'+a2[1]+'" stroke="#1E2735" stroke-width="3"/>'
-   +'<text class="dt" x="100" y="96" text-anchor="middle">'+Math.round(pct)+'%</text></svg>';
+   +'<text class="dt" x="100" y="96" text-anchor="middle">'+Math.max(0,Math.round(pct))+'%</text></svg>';
 }
 /* Season ribbon on the sales meter. One entry per season; it shows itself only between start and end (LA dates) and disappears on its own.
    Black Friday 2026 ran Thu 11/26 - Mon 11/30 (retired 12/1). To reuse for Christmas, set `on:true` on the Christmas entry and adjust dates/labels. */
@@ -2012,6 +2012,7 @@ async function loadDomeCard(){
       if(!r.yo&&th>0){var tp=tv/th*100, tl=allMeta?T('goal','meta'):T('same weekday 2025','mismo día 2025');
         h+=(TS.length===1&&TS!==r.tiendas?'<div class="dn" style="text-align:center;margin:0 0 2px"><b>'+meEsc(TS[0].nombre)+'</b></div>':'')+domeSvg(tp,pace,'#1B3A6B',Math.round(tp)+'% '+(TS.length===1&&TS!==r.tiendas?meEsc(TS[0].nombre):T('of total','del total')))+'<div class="ds"><b>'+$(tv)+'</b> '+T('vs','vs')+' '+$(th)+' '+tl+'</div>'
           +'<div class="dn" style="text-align:center;margin-top:2px">'+T('Expected by now','Esperado a esta hora')+' <b>'+$(th*pace/100)+'</b></div>'+st(tp)}
+      if(tv<0&&!fut){h+='<div class="dn" style="text-align:center;margin:4px 0;color:#8A5A00">'+T('Returns and cancellations are higher than sales so far today, so the net total is below $0.','Las devoluciones y cancelaciones superan las ventas por ahora, por eso el total neto está debajo de $0.')+'</div>'}
       var _tl=0; TS.forEach(function(t){_tl+=lyT[t.t]||0});
       if(!stale&&_tl>0&&pace>0){var _q2=(tv/(_tl*pace/100)-1)*100; h+='<div class="dn" style="text-align:center;margin-top:2px">'+T('vs same hour last year','vs misma hora del año pasado')+' <b style="color:'+(_q2>=0?'#2E7D32':'#C0392B')+'">'+(_q2>=0?'▲ +':'▼ ')+Math.round(_q2)+'%</b> <small style="color:#6B6B6B">('+T('LY day total ','total del día LY ')+$(_tl)+')</small></div>'}
       h+='<div id="dm-cmp" class="dmc"></div>';
