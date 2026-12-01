@@ -1815,20 +1815,27 @@ function domeSvg(pct,pace,col,label){
    +'<line x1="'+a1[0]+'" y1="'+a1[1]+'" x2="'+a2[0]+'" y2="'+a2[1]+'" stroke="#1E2735" stroke-width="3"/>'
    +'<text class="dt" x="100" y="96" text-anchor="middle">'+Math.round(pct)+'%</text></svg>';
 }
-/* Black Friday season: Thanksgiving..Cyber Monday (LA dates). While it runs, only the season meter shows; "My day" returns on Tuesday. */
+/* Season ribbon on the sales meter. One entry per season; it shows itself only between start and end (LA dates) and disappears on its own.
+   Black Friday 2026 ran Thu 11/26 - Mon 11/30 (retired 12/1). To reuse for Christmas, set `on:true` on the Christmas entry and adjust dates/labels. */
+var SEASONS=[
+  {id:'bf',on:true,names:{en:['Thanksgiving','Black Friday','Holiday Saturday','Holiday Sunday','Cyber Monday'],es:['Acción de Gracias','Black Friday','Sábado de temporada','Domingo de temporada','Cyber Monday']},
+   title:{en:'Black Friday season',es:'Temporada Black Friday'},icon:'🛍️',
+   start:function(y){var d1=new Date(Date.UTC(y,10,1)),off=(4-d1.getUTCDay()+7)%7;return Date.UTC(y,10,1+off+21)},days:5},
+  {id:'xmas',on:false,names:{en:['Christmas week'],es:['Semana de Navidad']},title:{en:'Holiday season',es:'Temporada navideña'},icon:'🎄',
+   start:function(y){return Date.UTC(y,11,20)},days:6}
+];
 function holSkin(){
-  var on=seasonLiveNow(), es=(localStorage.getItem('dh_lang')==='es');
-  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}), y=+t.slice(0,4);
-  var d1=new Date(Date.UTC(y,10,1)), off=(4-d1.getUTCDay()+7)%7, tg=Date.UTC(y,10,1+off+21), i=Math.round((Date.parse(t+'T00:00:00Z')-tg)/864e5);
-  var nm=es?['Acción de Gracias','Black Friday','Sábado de temporada','Domingo de temporada','Cyber Monday']:['Thanksgiving','Black Friday','Holiday Saturday','Holiday Sunday','Cyber Monday'];
+  var es=(localStorage.getItem('dh_lang')==='es'), L=es?'es':'en';
+  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}), y=+t.slice(0,4), now=Date.parse(t+'T00:00:00Z'), txt=null;
+  SEASONS.forEach(function(S){ if(!S.on||txt)return; var i=Math.round((now-S.start(y))/864e5);
+    if(i>=0&&i<S.days){var nm=S.names[L]; txt=S.icon+' '+S.title[L]+' · '+(nm[i]||nm[nm.length-1])+' · '+(es?'día ':'day ')+(i+1)+(es?' de ':' of ')+S.days} });
   ['goal-card','dome-card'].forEach(function(id){var e=document.getElementById(id); if(!e)return;
-    if(on&&i>=0&&i<=4){e.classList.add('hol');e.setAttribute('data-hol','🛍️ '+(es?'Temporada Black Friday':'Black Friday season')+' · '+nm[i]+' · '+(es?'día ':'day ')+(i+1)+(es?' de 5':' of 5'))}
+    if(txt){e.classList.add('hol');e.setAttribute('data-hol',txt)}
     else{e.classList.remove('hol');e.removeAttribute('data-hol')}});
 }
 function seasonLiveNow(){
-  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}), y=+t.slice(0,4);
-  var d1=new Date(Date.UTC(y,10,1)), off=(4-d1.getUTCDay()+7)%7, tg=Date.UTC(y,10,1+off+21), now=Date.parse(t+'T00:00:00Z');
-  return now>=tg && now<=tg+4*864e5;
+  var t=new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}), y=+t.slice(0,4), now=Date.parse(t+'T00:00:00Z'), r=false;
+  SEASONS.forEach(function(S){ if(!S.on)return; var i=Math.round((now-S.start(y))/864e5); if(i>=0&&i<S.days)r=true }); return r;
 }
 
 async function ventasDetalle(b){
