@@ -2145,6 +2145,7 @@ async function loadNewsHero(){
   try{
     var r=await DH.rpc('noticias_listar');
     NEWS_ITEMS=(r.items||[]).filter(function(i){return i.estado==='vigente';});
+    NEWS_CAN=!!r.puede_publicar;
     var ib=document.getElementById('imp-board'), itt=document.getElementById('it-top'), tc=document.getElementById('tip-card');
     var imp=NEWS_ITEMS.filter(function(i){return i.fijada;}), rest=NEWS_ITEMS.filter(function(i){return !i.fijada;});
     var itp=[]; try{var ia=await DH.rpc('ti_info_listar'); itp=((ia&&ia.items)||[]).filter(function(x){return x.publicada;});}catch(e){}
@@ -2327,11 +2328,22 @@ async function loadPromoStrip(){
     box.style.display='block';
   }catch(e){}
 }
+var NEWS_CAN=false;
+function nhAdm(id,act){
+  var n=NEWS_ITEMS.filter(function(x){return x.id===id})[0]; if(!n)return;
+  var es=(window.DH&&DH.i18n&&DH.i18n.lang)==='es';
+  if(act==='edit'){location.href='noticias.html#e-'+id;return}
+  var msg=act==='hide'?(es?'¿Ocultar esta publicación para todos? Se puede volver a mostrar desde Noticias, pestaña Ocultas.':'Hide this post for everyone? You can show it again from News, Hidden tab.'):(es?'¿Quitar el pin? Seguirá en Noticias pero ya no arriba en Home.':'Unpin it? It stays in News but leaves the top of Home.');
+  if(!confirm(msg))return;
+  DH.rpc('admin_noticia_guardar',{p_id:n.id,p_titulo:n.titulo,p_cuerpo:n.cuerpo,p_imagen:n.imagen_archivo_id||null,p_roles:n.roles||null,p_fijada:act==='unpin'?false:!!n.fijada,p_publicada:n.publicada_en||null,p_expira:n.expira_en||null,p_activo:act==='hide'?false:n.activo!==false,p_tipo:n.tipo||'noticia',p_titulo_es:n.titulo_es||null,p_cuerpo_es:n.cuerpo_es||null})
+   .then(function(r){ if(r&&r.error){alert(r.detalle||r.error);return} closeNews(); loadNewsHero(); })
+   .catch(function(e){alert((e&&e.message)||'Error')});
+}
 function openNews(src){
   var f=document.getElementById('news-full'), h=(src&&src.getBoundingClientRect)?src:document.getElementById('tip-card'), panel=f.querySelector('.nf-panel');
   document.getElementById('nf-list').innerHTML=NEWS_ITEMS.map(function(n){
     var u=n.imagen_archivo_id&&NEWS_URLS[n.imagen_archivo_id];
-    return '<div class="nf-post">'+(u?'<img loading="lazy" alt="" src="'+nhEsc(u.url)+'">':'')+(n.fijada?'<small style="display:inline-block;background:#0A2A5E;color:#fff;border-radius:8px;padding:1px 8px;font:700 12.5px Segoe UI,Arial,sans-serif;margin-bottom:4px">📌 Important / Importante</small>':'')+'<h3 data-no-i18n>'+nhEsc(nhT(n))+'</h3><div class="by">'+nhFmt(n.publicada_en)+(n.autor?' · '+nhEsc(n.autor):'')+'</div><div class="b" data-no-i18n>'+nhEsc(nhB(n))+'</div></div>';
+    return '<div class="nf-post">'+(u?'<img loading="lazy" alt="" src="'+nhEsc(u.url)+'">':'')+(n.fijada?'<small style="display:inline-block;background:#0A2A5E;color:#fff;border-radius:8px;padding:1px 8px;font:700 12.5px Segoe UI,Arial,sans-serif;margin-bottom:4px">📌 Important / Importante</small>':'')+'<h3 data-no-i18n>'+nhEsc(nhT(n))+'</h3><div class="by">'+nhFmt(n.publicada_en)+(n.autor?' · '+nhEsc(n.autor):'')+'</div><div class="b" data-no-i18n>'+nhEsc(nhB(n))+'</div>'+(NEWS_CAN?'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px"><button type="button" onclick="nhAdm(\''+n.id+'\',\'edit\')" style="min-height:44px;padding:0 14px;border:1px solid #cfd6e2;background:#fff;color:#1B3A6B;border-radius:10px;font:700 14px Segoe UI,Arial,sans-serif;cursor:pointer">✏️ Edit / Editar</button>'+(n.fijada?'<button type="button" onclick="nhAdm(\''+n.id+'\',\'unpin\')" style="min-height:44px;padding:0 14px;border:1px solid #cfd6e2;background:#fff;color:#1B3A6B;border-radius:10px;font:700 14px Segoe UI,Arial,sans-serif;cursor:pointer">📌 Unpin / Quitar pin</button>':'')+'<button type="button" onclick="nhAdm(\''+n.id+'\',\'hide\')" style="min-height:44px;padding:0 14px;border:1px solid #cfd6e2;background:#fff;color:#1B3A6B;border-radius:10px;font:700 14px Segoe UI,Arial,sans-serif;cursor:pointer;border-color:#C0392B;color:#C0392B">🙈 Hide / Ocultar</button></div>':'')+'</div>';
   }).join('');
   var rc=h.getBoundingClientRect();
   f.classList.add('show'); document.body.style.overflow='hidden';

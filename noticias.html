@@ -105,6 +105,7 @@ async function load(){
   try{URLS=await DH.files.sign((D.items||[]).map(i=>i.imagen_archivo_id));}catch(e){URLS={};}
   $('pubbar').classList.toggle('hide',!D.puede_publicar);
   render();
+  try{var _m=(location.hash||'').match(/^#e-(.+)$/); if(_m&&D.puede_publicar&&(D.items||[]).some(function(x){return x.id===_m[1]})){history.replaceState(null,'',location.pathname); edit(_m[1]);}}catch(e){}
 }
 function blocks(t){ // light formatting: "UPPERCASE HEADING" + lines => little boxed sections
   const parts=String(t||'').split(/\n{2,}/).map(x=>x.trim()).filter(Boolean);
