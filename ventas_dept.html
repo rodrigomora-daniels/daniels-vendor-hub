@@ -142,11 +142,15 @@ const MEAS={
 const DIMS={dept:['Department','Departamento'],grupo:['Group','Grupo'],vendor:['Vendor','Proveedor'],comp:['Buyer','Comprador'],tienda:['Store','Tienda']};
 const FK={dept:'Department',grupo:'Group',vendor:'Vendor',comp:'Buyer',tienda:'Store'};
 const FKES={dept:'Departamento',grupo:'Grupo',vendor:'Proveedor',comp:'Comprador',tienda:'Tienda'};
-const ST={preset:'ytd',ref:1,xk:[],cdim:'dept',ckeys:[],cly:false,ccum:false,off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
+const ST={preset:'ytd',day:null,dm:'wd',ref:1,xk:[],cdim:'dept',ckeys:[],cly:false,ccum:false,off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
 let OPT=null, D=null, W=null, seq=0, ADM=false;
 
+const WD=[['Sun','Dom'],['Mon','Lun'],['Tue','Mar'],['Wed','Mié'],['Thu','Jue'],['Fri','Vie'],['Sat','Sáb']];
+const wd=d=>T(WD[pd(d).getUTCDay()][0],WD[pd(d).getUTCDay()][1]);
+const mdyw=d=>wd(d)+' '+mdy(d);
+function holiday(y,k){const dow=new Date(Date.UTC(y,10,1)).getUTCDay(); const th=1+((4-dow+7)%7)+21; const dd=k==='tg'?th:k==='bf'?th+1:th+4; return y+'-11-'+String(dd).padStart(2,'0')}
 function shiftK(s,e,k){
-  if(ST.preset==='week'||ST.preset==='custom')return [add(s,-364*k),add(e,-364*k)];
+  if(ST.preset==='week'||((ST.preset==='day'||ST.preset==='custom')&&ST.dm==='wd'))return [add(s,-364*k),add(e,-364*k)];
   const sh=d=>{const y=+d.slice(0,4)-k, md=d.slice(5); return md==='02-29'&&new Date(Date.UTC(y,1,29)).getUTCMonth()!==1?y+'-02-28':y+'-'+md};
   return [sh(s), e===eom(e)?eom(sh(e).slice(0,8)+'01'):sh(e)];
 }
@@ -158,6 +162,7 @@ function windows(){
   else if(pr==='month'||pr==='mtd'){s=pr==='mtd'?U.slice(0,8)+'01':ST.ym+'-01'; full=eom(s); e=minD(full,U); const n=days(s,e); const ps=addM(s,-1); p=[ps,minD(add(ps,n-1),eom(ps))]; const ls=addM(s,-12); l=[ls,minD(add(ls,n-1),eom(ls))];}
   else if(pr==='quarter'){const m=+U.slice(5,7)-1; const qs=U.slice(0,5)+String(Math.floor(m/3)*3+1).padStart(2,'0')+'-01'; s=addM(qs,ST.off*3); full=eom(addM(s,2)); e=minD(full,U); const n=days(s,e); const ps=addM(s,-3); p=[ps,minD(add(ps,n-1),eom(addM(ps,2)))]; const ls=addM(s,-12); l=[ls,minD(add(ls,n-1),eom(addM(ls,2)))];}
   else if(pr==='year'||pr==='ytd'){const y=pr==='ytd'?+U.slice(0,4):ST.yr; s=y+'-01-01'; full=y+'-12-31'; e=minD(full,U); l=[(y-1)+'-01-01',sameLY(e)];}
+  else if(pr==='day'){s=e=ST.day; full=e; p=[add(s,-7),add(s,-7)];}
   else {s=ST.from; e=ST.to; full=e; const n=days(s,e); p=[add(s,-n),add(s,-1)]; l=[add(s,-364),add(e,-364)];}
   l=shiftK(s,e,ST.ref);
   const prim=OPT.primera;
@@ -165,10 +170,12 @@ function windows(){
   const x=[],xk=[]; ST.xk.filter(k=>k!==ST.ref).forEach(k=>{const r=shiftK(s,e,k); if(r[1]>=prim){x.push(r);xk.push(k)}});
   return {s,e,full,a:[s,e],p,l,x,xk,partial:e<full,n:days(s,e)};
 }
-function pname(){return {week:'WoW',mtd:'MoM',month:'MoM',quarter:'QoQ',ytd:null,year:null,custom:T('Prior period','Periodo anterior')}[ST.preset]}
+function pname(){return {day:'WoW',week:'WoW',mtd:'MoM',month:'MoM',quarter:'QoQ',ytd:null,year:null,custom:T('Prior period','Periodo anterior')}[ST.preset]}
+const rngL=r=>ST.preset==='day'?mdyw(r[0]):mdy(r[0])+' – '+mdy(r[1]);
 function plabel(w){
   const s=w.s,e=w.e,pr=ST.preset; let t;
   if(pr==='week')t=T('Week of ','Semana del ')+md(s)+(w.n>1?' – '+md(e):'')+', '+e.slice(0,4);
+  else if(pr==='day')t=wd(s)+', '+mdy(s);
   else if(pr==='month')t=mn(+s.slice(5,7)-1)+' '+s.slice(0,4);
   else if(pr==='mtd')t=T('Month to date · ','Mes a la fecha · ')+mn(+s.slice(5,7)-1)+' '+s.slice(0,4);
   else if(pr==='ytd')t=T('Year to date · ','Año a la fecha · ')+s.slice(0,4);
@@ -187,16 +194,20 @@ const dk=()=>MEAS[ST.measure].pct?'pct':'pts';
 
 // ---------- controls
 function ctlHtml(){
-  const P=[['week',T('Week','Semana')],['mtd','MTD'],['month',T('Month','Mes')],['quarter',T('Quarter','Trimestre')],['ytd','YTD'],['year',T('Year','Año')],['custom',T('Custom','Rango')]];
+  const P=[['day',T('Day','Día')],['week',T('Week','Semana')],['mtd','MTD'],['month',T('Month','Mes')],['quarter',T('Quarter','Trimestre')],['ytd','YTD'],['year',T('Year','Año')],['custom',T('Custom','Rango')]];
   const w=W;
   let h='<div class="row"><div><span class="lab">'+T('Period','Periodo')+'</span><div class="chips">'+P.map(x=>'<button class="chip'+(ST.preset===x[0]?' on':'')+'" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
-  if(ST.preset==='mtd'||ST.preset==='ytd')h+='<div><span class="lab">&nbsp;</span><div class="nav"><div class="pl">'+esc(plabel(w))+'</div></div></div>';
+  if(ST.preset==='day'){const hs=[['tg',T('Thanksgiving','Thanksgiving')],['bf','Black Friday'],['cm','Cyber Monday']];
+    h+='<div><span class="lab">'+T('Day','Día')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.day<=OPT.primera?'disabled':'')+'>‹</button><input type="date" id="dd" value="'+ST.day+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"><button id="nx" aria-label="Next" '+(ST.day>=OPT.ultima?'disabled':'')+'>›</button></div></div>'
+      +'<div><span class="lab">'+T('Jump to','Ir a')+'</span><div class="chips">'+hs.map(x=>'<button class="chip sm'+(ST.day===holiday(+ST.day.slice(0,4),x[0])?' on':'')+'" data-h="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';}
+  else if(ST.preset==='mtd'||ST.preset==='ytd')h+='<div><span class="lab">&nbsp;</span><div class="nav"><div class="pl">'+esc(plabel(w))+'</div></div></div>';
   else if(ST.preset==='month'){const m0=OPT.primera.slice(0,7),m1=OPT.ultima.slice(0,7);let o='';for(let m=m1;m>=m0;m=addM(m+'-01',-1).slice(0,7))o+='<option value="'+m+'"'+(m===ST.ym?' selected':'')+'>'+mn(+m.slice(5,7)-1)+' '+m.slice(0,4)+(m===m1&&OPT.ultima<eom(OPT.ultima)?T(' (to date)',' (a la fecha)'):'')+'</option>';
     h+='<div><span class="lab">'+T('Month','Mes')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.ym<=m0?'disabled':'')+'>‹</button><select id="msel">'+o+'</select><button id="nx" aria-label="Next" '+(ST.ym>=m1?'disabled':'')+'>›</button></div></div>';}
   else if(ST.preset==='year'){const y0=+OPT.primera.slice(0,4),y1=+OPT.ultima.slice(0,4);let o='';for(let y=y1;y>=y0;y--)o+='<option value="'+y+'"'+(y===ST.yr?' selected':'')+'>'+y+(y===y1&&OPT.ultima<y1+'-12-31'?T(' (to date)',' (a la fecha)'):'')+'</option>';
     h+='<div><span class="lab">'+T('Year','Año')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.yr<=y0?'disabled':'')+'>‹</button><select id="ysel">'+o+'</select><button id="nx" aria-label="Next" '+(ST.yr>=y1?'disabled':'')+'>›</button></div></div>';}
   else if(ST.preset!=='custom')h+='<div><span class="lab">&nbsp;</span><div class="nav"><button id="pv" aria-label="Previous" '+(w.s<=OPT.primera?'disabled':'')+'>‹</button><div class="pl">'+esc(plabel(w))+'</div><button id="nx" aria-label="Next" '+(ST.off>=0?'disabled':'')+'>›</button></div></div>';
   else h+='<div><span class="lab">'+T('From','Desde')+' / '+T('To','Hasta')+'</span><div class="chips"><input type="date" id="df" value="'+ST.from+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"><input type="date" id="dt" value="'+ST.to+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"></div></div>';
+  if(ST.preset==='day'||ST.preset==='custom')h+='<div><span class="lab">'+T('Match the comparable day by','Igualar el día comparable por')+'</span><div class="chips"><button class="chip sm'+(ST.dm==='wd'?' on':'')+'" data-dm="wd">'+T('Same weekday','Mismo día de la semana')+'</button><button class="chip sm'+(ST.dm==='cal'?' on':'')+'" data-dm="cal">'+T('Same calendar date','Misma fecha')+'</button></div></div>';
   h+='</div>';
   h+='<div class="row"><div><span class="lab">'+T('Measure','Medida')+'</span><div class="chips">'+Object.keys(MEAS).map(k=>'<button class="chip sm'+(ST.measure===k?' on':'')+'" data-m="'+k+'">'+T(MEAS[k].en,MEAS[k].es)+'</button>').join('')+'</div></div>';
   h+='<div><span class="lab">'+T('Break down by','Desglosar por')+'</span><div class="chips">'+Object.keys(DIMS).map(k=>'<button class="chip sm'+(ST.dim===k?' on':'')+'" data-d="'+k+'">'+T(DIMS[k][0],DIMS[k][1])+'</button>').join('')+'</div></div>';
@@ -214,7 +225,7 @@ function fname(k,v){
 }
 function bindCtl(){
   const c=$('ctl');
-  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p; if(p==='custom'){const w=windows(); ST.from=w.s; ST.to=w.e}; ST.preset=p; ST.off=0; ST.grain=null; const U=OPT.ultima;
+  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p; if(p==='custom'){const w=windows(); ST.from=w.s; ST.to=w.e}; if(p==='day'){ST.day=windows().e}; ST.preset=p; ST.off=0; ST.grain=null; const U=OPT.ultima;
     if(p==='month'){ST.ym=U.slice(0,7); if(+U.slice(8)<7)ST.ym=addM(U.slice(0,8)+'01',-1).slice(0,7)}
     if(p==='year')ST.yr=+U.slice(0,4); if(!windows().p&&ST.cmp==='p')ST.cmp='l'; smartStart(); refresh()});
   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ST.measure=b.dataset.m; render()});
@@ -224,9 +235,12 @@ function bindCtl(){
   c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openPop(b.dataset.f));
   c.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const q=b.dataset.x.split('|');const k=q.shift();const v=q.join('|');ST.F[k]=ST.F[k].filter(x=>String(x)!==v); refresh()});
   if($('rst'))$('rst').onclick=()=>{Object.keys(ST.F).forEach(k=>ST.F[k]=[]); refresh()};
-  const step=d=>{if(ST.preset==='month')ST.ym=addM(ST.ym+'-01',d).slice(0,7); else if(ST.preset==='year')ST.yr+=d; else ST.off+=d; refresh()};
+  const step=d=>{if(ST.preset==='day'){const n=add(ST.day,d); ST.day=n<OPT.primera?OPT.primera:n>OPT.ultima?OPT.ultima:n} else if(ST.preset==='month')ST.ym=addM(ST.ym+'-01',d).slice(0,7); else if(ST.preset==='year')ST.yr+=d; else ST.off+=d; refresh()};
   if($('pv'))$('pv').onclick=()=>step(-1);
   if($('nx'))$('nx').onclick=()=>step(1);
+  if($('dd'))$('dd').onchange=e=>{const v=e.target.value; if(v){ST.day=v<OPT.primera?OPT.primera:v>OPT.ultima?OPT.ultima:v; refresh()}};
+  c.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{let y=+ST.day.slice(0,4), d=holiday(y,b.dataset.h); if(d>OPT.ultima)d=holiday(y-1,b.dataset.h); ST.day=d; refresh()});
+  c.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{ST.dm=b.dataset.dm; refresh()});
   if($('msel'))$('msel').onchange=e=>{ST.ym=e.target.value; refresh()};
   if($('ysel'))$('ysel').onchange=e=>{ST.yr=+e.target.value; refresh()};
   if($('df'))$('df').onchange=$('dt').onchange=()=>{let a=$('df').value,b=$('dt').value; if(!a||!b)return; if(a>b){const t=a;a=b;b=t} ST.from=a; ST.to=b; ST.grain=null; refresh()};
@@ -285,7 +299,7 @@ function render(){
   $('kpis').innerHTML=defs.map((d,i)=>{
     const cur=d[2](k.a,dayN), pv=k.p?d[2](k.p,dp):null, ly=k.l?d[2](k.l,dl):null;
     return '<div class="kpi'+(i===0?' main':'')+'"><div class="v">'+d[3](cur)+'</div><div class="l">'+d[1]+'</div><div class="d">'+(w.p?esc(pn)+' '+dlt(cur,pv,d[4])+'<br>':'')+(w.l?refLbl()+' '+dlt(cur,ly,d[4]):'')+'</div></div>';}).join('');
-  $('cmpnote').innerHTML=T('This period: ','Este periodo: ')+'<b>'+mdy(w.s)+' – '+mdy(w.e)+'</b> ('+w.n+' '+T('days','días')+(w.partial?T(', period still open',', periodo en curso'):'')+')'+(w.p?' · '+esc(pn)+': '+mdy(w.p[0])+' – '+mdy(w.p[1]):'')+(w.l?' · '+refLbl()+': '+mdy(w.l[0])+' – '+mdy(w.l[1]):'')+'. '+T('Comparisons use the same number of days.','Las comparaciones usan el mismo número de días.');
+  $('cmpnote').innerHTML=T('This period: ','Este periodo: ')+'<b>'+(ST.preset==='day'?mdyw(w.s):mdy(w.s)+' – '+mdy(w.e))+'</b> ('+w.n+' '+(w.n===1?T('day','día'):T('days','días'))+(w.partial?T(', period still open',', periodo en curso'):'')+')'+(w.p?' · '+esc(pn)+': '+rngL(w.p):'')+(w.l?' · '+refLbl()+': '+rngL(w.l):'')+'. '+T('Comparisons use the same number of days.','Las comparaciones usan el mismo número de días.');
   $('hs').textContent=T('Delivered sales · data through ','Venta entregada · datos hasta ')+mdy(OPT.ultima);
   trend(); cmpRender(); breakdown(); movers(); table(); admin();
   $('foot').textContent=T('Delivered sales (by delivery date), net of returns and including services. It will not match the Home meter, which counts sales written today.','Venta entregada (por fecha de entrega), neta de devoluciones e incluye servicios. No coincide con el medidor de Inicio, que cuenta lo vendido hoy.');
