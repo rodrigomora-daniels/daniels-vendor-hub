@@ -1879,8 +1879,10 @@ async function ventasDetalle(b){
   }catch(e){box.innerHTML=head+'<div style="margin-top:10px">'+T('Could not load. Try again.','No se pudo cargar. Intenta de nuevo.')+'</div>'}
 }
 
+var CMPCARD_ON=false; // board 'vs last year' card under the meter; hidden at Rodrigo's request 12/2/2026 (was silently failing with 405 until then)
 async function loadCmpCard(){
   var el=document.getElementById('cmp-card'); if(!el)return;
+  if(!CMPCARD_ON){el.classList.add('hide');return}
   try{
     var r=await DH.rpc('ventas_comparar');
     if(!r||r.error||r.vacio||!r.tiendas){el.classList.add('hide');return}
