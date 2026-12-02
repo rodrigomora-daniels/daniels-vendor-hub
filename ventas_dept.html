@@ -142,14 +142,29 @@ const MEAS={
 const DIMS={dept:['Department','Departamento'],grupo:['Group','Grupo'],vendor:['Vendor','Proveedor'],comp:['Buyer','Comprador'],tienda:['Store','Tienda']};
 const FK={dept:'Department',grupo:'Group',vendor:'Vendor',comp:'Buyer',tienda:'Store'};
 const FKES={dept:'Departamento',grupo:'Grupo',vendor:'Proveedor',comp:'Comprador',tienda:'Tienda'};
-const ST={preset:'ytd',day:null,dm:'wd',ref:1,xk:[],cdim:'dept',ckeys:[],cly:false,ccum:false,off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
+const ST={preset:'ytd',day:null,dm:'wd',hol:null,ref:1,xk:[],cdim:'dept',ckeys:[],cly:false,ccum:false,off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
 let OPT=null, D=null, W=null, seq=0, ADM=false;
 
 const WD=[['Sun','Dom'],['Mon','Lun'],['Tue','Mar'],['Wed','Mié'],['Thu','Jue'],['Fri','Vie'],['Sat','Sáb']];
 const wd=d=>T(WD[pd(d).getUTCDay()][0],WD[pd(d).getUTCDay()][1]);
 const mdyw=d=>wd(d)+' '+mdy(d);
-function holiday(y,k){const dow=new Date(Date.UTC(y,10,1)).getUTCDay(); const th=1+((4-dow+7)%7)+21; const dd=k==='tg'?th:k==='bf'?th+1:th+4; return y+'-11-'+String(dd).padStart(2,'0')}
+const HOL=[['ny',"New Year's Day",'Año Nuevo'],['mlk','MLK Day','Día de MLK'],['val',"Valentine's Day",'San Valentín'],['pres',"Presidents' Day",'Día de los Presidentes'],['easter','Easter','Pascua'],['mom',"Mother's Day",'Día de las Madres'],['mem','Memorial Day','Memorial Day'],['dad',"Father's Day",'Día del Padre'],['jul4','July 4th','4 de julio'],['lab','Labor Day','Labor Day'],['hal','Halloween','Halloween'],['vet','Veterans Day','Veterans Day'],['tg','Thanksgiving','Thanksgiving'],['bf','Black Friday','Black Friday'],['cm','Cyber Monday','Cyber Monday'],['cxe','Christmas Eve','Nochebuena'],['cx','Christmas Day','Navidad'],['nye',"New Year's Eve",'Fin de año']];
+const holName=k=>{const h=HOL.find(x=>x[0]===k);return h?T(h[1],h[2]):k};
+function holiday(y,k){
+  const P=n=>String(n).padStart(2,'0'), dow1=m=>new Date(Date.UTC(y,m,1)).getUTCDay();
+  const nth=(m,d,n)=>1+((d-dow1(m)+7)%7)+(n-1)*7;
+  const lastD=(m,d)=>{const L=new Date(Date.UTC(y,m+1,0)).getUTCDate(), ld=new Date(Date.UTC(y,m,L)).getUTCDay(); return L-((ld-d+7)%7)};
+  const tg=nth(10,4,4);
+  switch(k){
+    case 'ny':return y+'-01-01'; case 'val':return y+'-02-14'; case 'jul4':return y+'-07-04'; case 'hal':return y+'-10-31'; case 'vet':return y+'-11-11'; case 'cxe':return y+'-12-24'; case 'cx':return y+'-12-25'; case 'nye':return y+'-12-31';
+    case 'mlk':return y+'-01-'+P(nth(0,1,3)); case 'pres':return y+'-02-'+P(nth(1,1,3)); case 'mom':return y+'-05-'+P(nth(4,0,2)); case 'mem':return y+'-05-'+P(lastD(4,1)); case 'dad':return y+'-06-'+P(nth(5,0,3)); case 'lab':return y+'-09-'+P(nth(8,1,1));
+    case 'tg':case 'bf':case 'cm':return new Date(Date.UTC(y,10,tg+(k==='bf'?1:k==='cm'?4:0))).toISOString().slice(0,10);
+    case 'easter':{const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),kk=c%4,l=(32+2*e+2*i-h-kk)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1; return y+'-'+P(mo)+'-'+P(da)}
+  } return y+'-01-01';
+}
+function pickHoliday(k){let y=+ST.day.slice(0,4), d=holiday(y,k); if(d>OPT.ultima)d=holiday(y-1,k); ST.day=d<OPT.primera?OPT.primera:d; ST.hol=k; ST.dm='hol'; refresh()}
 function shiftK(s,e,k){
+  if(ST.preset==='day'&&ST.dm==='hol'&&ST.hol){const Y=+s.slice(0,4); const h=holiday(Y-k,ST.hol); return [h,h]}
   if(ST.preset==='week'||((ST.preset==='day'||ST.preset==='custom')&&ST.dm==='wd'))return [add(s,-364*k),add(e,-364*k)];
   const sh=d=>{const y=+d.slice(0,4)-k, md=d.slice(5); return md==='02-29'&&new Date(Date.UTC(y,1,29)).getUTCMonth()!==1?y+'-02-28':y+'-'+md};
   return [sh(s), e===eom(e)?eom(sh(e).slice(0,8)+'01'):sh(e)];
@@ -175,7 +190,7 @@ const rngL=r=>ST.preset==='day'?mdyw(r[0]):mdy(r[0])+' – '+mdy(r[1]);
 function plabel(w){
   const s=w.s,e=w.e,pr=ST.preset; let t;
   if(pr==='week')t=T('Week of ','Semana del ')+md(s)+(w.n>1?' – '+md(e):'')+', '+e.slice(0,4);
-  else if(pr==='day')t=wd(s)+', '+mdy(s);
+  else if(pr==='day')t=(ST.hol?holName(ST.hol)+' · ':'')+wd(s)+', '+mdy(s);
   else if(pr==='month')t=mn(+s.slice(5,7)-1)+' '+s.slice(0,4);
   else if(pr==='mtd')t=T('Month to date · ','Mes a la fecha · ')+mn(+s.slice(5,7)-1)+' '+s.slice(0,4);
   else if(pr==='ytd')t=T('Year to date · ','Año a la fecha · ')+s.slice(0,4);
@@ -197,9 +212,10 @@ function ctlHtml(){
   const P=[['day',T('Day','Día')],['week',T('Week','Semana')],['mtd','MTD'],['month',T('Month','Mes')],['quarter',T('Quarter','Trimestre')],['ytd','YTD'],['year',T('Year','Año')],['custom',T('Custom','Rango')]];
   const w=W;
   let h='<div class="row"><div><span class="lab">'+T('Period','Periodo')+'</span><div class="chips">'+P.map(x=>'<button class="chip'+(ST.preset===x[0]?' on':'')+'" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
-  if(ST.preset==='day'){const hs=[['tg',T('Thanksgiving','Thanksgiving')],['bf','Black Friday'],['cm','Cyber Monday']];
+  if(ST.preset==='day'){const hs=['tg','bf','cm']; const Yh=+ST.day.slice(0,4);
     h+='<div><span class="lab">'+T('Day','Día')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.day<=OPT.primera?'disabled':'')+'>‹</button><input type="date" id="dd" value="'+ST.day+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"><button id="nx" aria-label="Next" '+(ST.day>=OPT.ultima?'disabled':'')+'>›</button></div></div>'
-      +'<div><span class="lab">'+T('Jump to','Ir a')+'</span><div class="chips">'+hs.map(x=>'<button class="chip sm'+(ST.day===holiday(+ST.day.slice(0,4),x[0])?' on':'')+'" data-h="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';}
+      +'<div><span class="lab">'+T('Holidays & seasonal days','Festivos y fechas de temporada')+'</span><div class="chips">'+hs.map(k=>'<button class="chip sm'+(ST.hol===k?' on':'')+'" data-h="'+k+'">'+holName(k)+'</button>').join('')
+      +'<select id="hsel" aria-label="holidays"><option value="">'+T('More…','Más…')+'</option>'+HOL.map(x=>{let d=holiday(Yh,x[0]); if(d>OPT.ultima)d=holiday(Yh-1,x[0]); return '<option value="'+x[0]+'"'+(ST.hol===x[0]?' selected':'')+'>'+T(x[1],x[2])+' · '+md(d)+' '+d.slice(0,4)+'</option>'}).join('')+'</select></div></div>';}
   else if(ST.preset==='mtd'||ST.preset==='ytd')h+='<div><span class="lab">&nbsp;</span><div class="nav"><div class="pl">'+esc(plabel(w))+'</div></div></div>';
   else if(ST.preset==='month'){const m0=OPT.primera.slice(0,7),m1=OPT.ultima.slice(0,7);let o='';for(let m=m1;m>=m0;m=addM(m+'-01',-1).slice(0,7))o+='<option value="'+m+'"'+(m===ST.ym?' selected':'')+'>'+mn(+m.slice(5,7)-1)+' '+m.slice(0,4)+(m===m1&&OPT.ultima<eom(OPT.ultima)?T(' (to date)',' (a la fecha)'):'')+'</option>';
     h+='<div><span class="lab">'+T('Month','Mes')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.ym<=m0?'disabled':'')+'>‹</button><select id="msel">'+o+'</select><button id="nx" aria-label="Next" '+(ST.ym>=m1?'disabled':'')+'>›</button></div></div>';}
@@ -207,7 +223,7 @@ function ctlHtml(){
     h+='<div><span class="lab">'+T('Year','Año')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.yr<=y0?'disabled':'')+'>‹</button><select id="ysel">'+o+'</select><button id="nx" aria-label="Next" '+(ST.yr>=y1?'disabled':'')+'>›</button></div></div>';}
   else if(ST.preset!=='custom')h+='<div><span class="lab">&nbsp;</span><div class="nav"><button id="pv" aria-label="Previous" '+(w.s<=OPT.primera?'disabled':'')+'>‹</button><div class="pl">'+esc(plabel(w))+'</div><button id="nx" aria-label="Next" '+(ST.off>=0?'disabled':'')+'>›</button></div></div>';
   else h+='<div><span class="lab">'+T('From','Desde')+' / '+T('To','Hasta')+'</span><div class="chips"><input type="date" id="df" value="'+ST.from+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"><input type="date" id="dt" value="'+ST.to+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"></div></div>';
-  if(ST.preset==='day'||ST.preset==='custom')h+='<div><span class="lab">'+T('Match the comparable day by','Igualar el día comparable por')+'</span><div class="chips"><button class="chip sm'+(ST.dm==='wd'?' on':'')+'" data-dm="wd">'+T('Same weekday','Mismo día de la semana')+'</button><button class="chip sm'+(ST.dm==='cal'?' on':'')+'" data-dm="cal">'+T('Same calendar date','Misma fecha')+'</button></div></div>';
+  if(ST.preset==='day'||ST.preset==='custom')h+='<div><span class="lab">'+T('Match the comparable day by','Igualar el día comparable por')+'</span><div class="chips">'+(ST.preset==='day'&&ST.hol?'<button class="chip sm'+(ST.dm==='hol'?' on':'')+'" data-dm="hol">'+T('Same holiday','Mismo festivo')+'</button>':'')+'<button class="chip sm'+(ST.dm==='wd'?' on':'')+'" data-dm="wd">'+T('Same weekday','Mismo día de la semana')+'</button><button class="chip sm'+(ST.dm==='cal'?' on':'')+'" data-dm="cal">'+T('Same calendar date','Misma fecha')+'</button></div></div>';
   h+='</div>';
   h+='<div class="row"><div><span class="lab">'+T('Measure','Medida')+'</span><div class="chips">'+Object.keys(MEAS).map(k=>'<button class="chip sm'+(ST.measure===k?' on':'')+'" data-m="'+k+'">'+T(MEAS[k].en,MEAS[k].es)+'</button>').join('')+'</div></div>';
   h+='<div><span class="lab">'+T('Break down by','Desglosar por')+'</span><div class="chips">'+Object.keys(DIMS).map(k=>'<button class="chip sm'+(ST.dim===k?' on':'')+'" data-d="'+k+'">'+T(DIMS[k][0],DIMS[k][1])+'</button>').join('')+'</div></div>';
@@ -225,7 +241,7 @@ function fname(k,v){
 }
 function bindCtl(){
   const c=$('ctl');
-  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p; if(p==='custom'){const w=windows(); ST.from=w.s; ST.to=w.e}; if(p==='day'){ST.day=windows().e}; ST.preset=p; ST.off=0; ST.grain=null; const U=OPT.ultima;
+  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p; if(p==='custom'){const w=windows(); ST.from=w.s; ST.to=w.e}; if(p==='day'){ST.day=windows().e; ST.hol=null}; if(ST.dm==='hol')ST.dm='wd'; ST.preset=p; ST.off=0; ST.grain=null; const U=OPT.ultima;
     if(p==='month'){ST.ym=U.slice(0,7); if(+U.slice(8)<7)ST.ym=addM(U.slice(0,8)+'01',-1).slice(0,7)}
     if(p==='year')ST.yr=+U.slice(0,4); if(!windows().p&&ST.cmp==='p')ST.cmp='l'; smartStart(); refresh()});
   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ST.measure=b.dataset.m; render()});
@@ -235,11 +251,12 @@ function bindCtl(){
   c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openPop(b.dataset.f));
   c.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const q=b.dataset.x.split('|');const k=q.shift();const v=q.join('|');ST.F[k]=ST.F[k].filter(x=>String(x)!==v); refresh()});
   if($('rst'))$('rst').onclick=()=>{Object.keys(ST.F).forEach(k=>ST.F[k]=[]); refresh()};
-  const step=d=>{if(ST.preset==='day'){const n=add(ST.day,d); ST.day=n<OPT.primera?OPT.primera:n>OPT.ultima?OPT.ultima:n} else if(ST.preset==='month')ST.ym=addM(ST.ym+'-01',d).slice(0,7); else if(ST.preset==='year')ST.yr+=d; else ST.off+=d; refresh()};
+  const step=d=>{if(ST.preset==='day'){ST.hol=null; if(ST.dm==='hol')ST.dm='wd'; const n=add(ST.day,d); ST.day=n<OPT.primera?OPT.primera:n>OPT.ultima?OPT.ultima:n} else if(ST.preset==='month')ST.ym=addM(ST.ym+'-01',d).slice(0,7); else if(ST.preset==='year')ST.yr+=d; else ST.off+=d; refresh()};
   if($('pv'))$('pv').onclick=()=>step(-1);
   if($('nx'))$('nx').onclick=()=>step(1);
-  if($('dd'))$('dd').onchange=e=>{const v=e.target.value; if(v){ST.day=v<OPT.primera?OPT.primera:v>OPT.ultima?OPT.ultima:v; refresh()}};
-  c.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{let y=+ST.day.slice(0,4), d=holiday(y,b.dataset.h); if(d>OPT.ultima)d=holiday(y-1,b.dataset.h); ST.day=d; refresh()});
+  if($('dd'))$('dd').onchange=e=>{const v=e.target.value; if(v){ST.day=v<OPT.primera?OPT.primera:v>OPT.ultima?OPT.ultima:v; ST.hol=null; if(ST.dm==='hol')ST.dm='wd'; refresh()}};
+  c.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>pickHoliday(b.dataset.h));
+  if($('hsel'))$('hsel').onchange=e=>{if(e.target.value)pickHoliday(e.target.value)};
   c.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>{ST.dm=b.dataset.dm; refresh()});
   if($('msel'))$('msel').onchange=e=>{ST.ym=e.target.value; refresh()};
   if($('ysel'))$('ysel').onchange=e=>{ST.yr=+e.target.value; refresh()};
