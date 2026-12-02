@@ -142,7 +142,7 @@ const MEAS={
 const DIMS={dept:['Department','Departamento'],grupo:['Group','Grupo'],vendor:['Vendor','Proveedor'],comp:['Buyer','Comprador'],tienda:['Store','Tienda']};
 const FK={dept:'Department',grupo:'Group',vendor:'Vendor',comp:'Buyer',tienda:'Store'};
 const FKES={dept:'Departamento',grupo:'Grupo',vendor:'Proveedor',comp:'Comprador',tienda:'Tienda'};
-const ST={preset:'ytd',ref:1,xk:[],off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
+const ST={preset:'ytd',ref:1,xk:[],cdim:'dept',ckeys:[],cly:false,ccum:false,off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
 let OPT=null, D=null, W=null, seq=0, ADM=false;
 
 function shiftK(s,e,k){
@@ -245,16 +245,19 @@ function popItems(k){
   return OPT.tiendas.map(t=>({k:t,l:t}));
 }
 function openPop(k){
-  const items=popItems(k), sel=new Set(ST.F[k].map(String)); const pop=$('pop');
-  pop.innerHTML='<div class="box"><h3>'+T(FK[k],FKES[k])+'</h3><input type="search" id="pq" placeholder="'+T('Search…','Buscar…')+'"><div class="ls" id="pl"></div><div class="bt"><button class="chip sm" id="pc">'+T('Clear','Quitar')+'</button><button class="chip sm on" id="pd">'+T('Apply','Aplicar')+'</button></div></div>';
+  openPopGen(T(FK[k],FKES[k]),popItems(k),ST.F[k],arr=>{ST.F[k]=arr; if(k==='dept'&&ST.F.grupo.length){const ok=new Set(OPT.grupos.filter(g=>!arr.length||arr.includes(String(g.d))).map(g=>String(g.n))); ST.F.grupo=ST.F.grupo.filter(x=>ok.has(String(x)))} refresh()},0);
+}
+function openPopGen(title,items,selArr,apply,max){
+  const sel=new Set(selArr.map(String)); const pop=$('pop');
+  pop.innerHTML='<div class="box"><h3>'+esc(title)+(max?' <span class="note">('+T('up to ','hasta ')+max+')</span>':'')+'</h3><input type="search" id="pq" placeholder="'+T('Search…','Buscar…')+'"><div class="ls" id="pl"></div><div class="bt"><button class="chip sm" id="pc">'+T('Clear','Quitar')+'</button><button class="chip sm on" id="pd">'+T('Apply','Aplicar')+'</button></div></div>';
   pop.classList.remove('hide');
   const draw=()=>{const q=$('pq').value.toLowerCase(); const li=items.filter(i=>!q||i.l.toLowerCase().includes(q)).slice(0,400);
     $('pl').innerHTML=li.map(i=>'<label><input type="checkbox" value="'+esc(i.k)+'"'+(sel.has(i.k)?' checked':'')+'>'+esc(i.l)+'</label>').join('')||'<div class="note" style="padding:12px">'+T('No matches','Sin resultados')+'</div>';
-    $('pl').querySelectorAll('input').forEach(c=>c.onchange=()=>{c.checked?sel.add(c.value):sel.delete(c.value)});};
+    $('pl').querySelectorAll('input').forEach(c=>c.onchange=()=>{if(c.checked){if(max&&sel.size>=max){c.checked=false;return} sel.add(c.value)} else sel.delete(c.value)});};
   draw(); $('pq').oninput=draw;
   const close=()=>pop.classList.add('hide');
   $('pc').onclick=()=>{sel.clear();draw()};
-  $('pd').onclick=()=>{ST.F[k]=[...sel]; if(k==='dept'&&ST.F.grupo.length){const ok=new Set(OPT.grupos.filter(g=>!sel.size||sel.has(String(g.d))).map(g=>String(g.n))); ST.F.grupo=ST.F.grupo.filter(x=>ok.has(String(x)))} close(); refresh()};
+  $('pd').onclick=()=>{close(); apply([...sel])};
   pop.onclick=e=>{if(e.target===pop)close()};
   setTimeout(()=>{try{$('pq').focus()}catch(e){}},50);
 }
@@ -267,7 +270,7 @@ async function refresh(){
   let r; try{r=await DH.rpc('vdept_cubo',{p:p})}catch(e){if(my===seq){$('body').classList.remove('busy');fail(T('Could not load the data. Try again.','No se pudo cargar. Intenta de nuevo.'))}return}
   if(my!==seq)return; $('body').classList.remove('busy');
   if(!r||r.error){fail(r&&r.error==='forbidden'?T('You do not have access to this report.','No tienes acceso a este reporte.'):T('Could not load the data.','No se pudo cargar.'));return}
-  D=r; D.grain=gd; $('err').classList.add('hide'); $('app').classList.remove('hide'); render();
+  D=r; D.grain=gd; $('err').classList.add('hide'); $('app').classList.remove('hide'); render(); loadCmp();
 }
 function fail(m){$('err').textContent=m;$('err').classList.remove('hide')}
 // ---------- render
@@ -284,7 +287,7 @@ function render(){
     return '<div class="kpi'+(i===0?' main':'')+'"><div class="v">'+d[3](cur)+'</div><div class="l">'+d[1]+'</div><div class="d">'+(w.p?esc(pn)+' '+dlt(cur,pv,d[4])+'<br>':'')+(w.l?refLbl()+' '+dlt(cur,ly,d[4]):'')+'</div></div>';}).join('');
   $('cmpnote').innerHTML=T('This period: ','Este periodo: ')+'<b>'+mdy(w.s)+' – '+mdy(w.e)+'</b> ('+w.n+' '+T('days','días')+(w.partial?T(', period still open',', periodo en curso'):'')+')'+(w.p?' · '+esc(pn)+': '+mdy(w.p[0])+' – '+mdy(w.p[1]):'')+(w.l?' · '+refLbl()+': '+mdy(w.l[0])+' – '+mdy(w.l[1]):'')+'. '+T('Comparisons use the same number of days.','Las comparaciones usan el mismo número de días.');
   $('hs').textContent=T('Delivered sales · data through ','Venta entregada · datos hasta ')+mdy(OPT.ultima);
-  trend(); monthly(); breakdown(); movers(); table(); admin();
+  trend(); cmpRender(); breakdown(); movers(); table(); admin();
   $('foot').textContent=T('Delivered sales (by delivery date), net of returns and including services. It will not match the Home meter, which counts sales written today.','Venta entregada (por fecha de entrega), neta de devoluciones e incluye servicios. No coincide con el medidor de Inicio, que cuenta lo vendido hoy.');
 }
 function trend(){
@@ -315,34 +318,46 @@ function trend(){
   $('ch-tr').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="trend">'+g+bars+(W.p?line(pv,'#7C8DA6',true):'')+lines.map(L=>line(L.v,L.col,false)).join('')+xl+hit+'</svg>';
   $('lg-tr').innerHTML='<span><i style="background:#1B3A6B"></i>'+Y0+' · '+M.fmt(M.f(D.kpi.a))+'</span>'+lines.map(L=>'<span><i style="background:'+L.col+'"></i>'+L.n+(L.t?' · '+M.fmt(M.f(L.t)):'')+'</span>').join('')+(W.p?'<span><i style="background:#7C8DA6"></i>'+esc(pname())+'</span>':'');
 }
-function monthly(){
-  const M=MEAS[ST.measure]; const by={}; D.mensual.forEach(o=>{(by[o.y]=by[o.y]||{})[o.m]=o});
-  const allY=Object.keys(by).map(Number).sort((a,b)=>b-a); const U=OPT.ultima, uy=+U.slice(0,4), um=+U.slice(5,7), open=U<eom(U), cum=ST.cmode==='c';
-  ST.years=ST.years.filter(y=>allY.includes(y)); if(!ST.years.length)ST.years=[uy,uy-1].filter(y=>allY.includes(y)); if(!ST.years.length)ST.years=[allY[0]];
-  const lastClosed=open?um-1:um; const pal=['#1B3A6B','#C8922A','#4A8FB8','#6F9560','#8C6BB1','#9AA3B2']; const col={}; allY.forEach((y,i)=>col[y]=pal[Math.min(i,5)]);
-  $('h-mo').textContent=T(M.en,M.es)+' — '+(cum?T('cumulative, year over year','acumulado, año contra año'):T('month by month, year over year','mes a mes, año contra año'));
-  $('s-mo').textContent=T('Pick which years to draw. The shaded band is your selected period; a hollow dot is a month still open (left out of the line). The axis starts near the lowest value so differences are visible.','Elige qué años dibujar. La banda sombreada es tu periodo; un punto hueco es un mes en curso (no se une a la línea). El eje empieza cerca del valor mínimo para que se vean las diferencias.');
-  if(cum)$('s-mo').textContent+=T(' Cumulative compares the same months for every year (through the last closed month).',' El acumulado compara los mismos meses en todos los años (hasta el último mes cerrado).');
-  $('yctl').innerHTML='<div><span class="lab">'+T('Years','Años')+'</span><div class="chips">'+allY.map(y=>'<button class="chip sm'+(ST.years.includes(y)?' on':'')+'" data-y="'+y+'" style="'+(ST.years.includes(y)?'background:'+col[y]+';border-color:'+col[y]:'border-color:'+col[y]+';color:'+col[y])+'">'+y+'</button>').join('')+'</div></div>'
-    +'<div><span class="lab">'+T('Chart','Gráfica')+'</span><div class="chips"><button class="chip sm'+(!cum?' on':'')+'" data-cm="m">'+T('Month by month','Mes a mes')+'</button><button class="chip sm'+(cum?' on':'')+'" data-cm="c">'+T('Cumulative (YTD)','Acumulado (YTD)')+'</button></div></div>';
-  $('yctl').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=+b.dataset.y; if(ST.years.includes(y)){if(ST.years.length>1)ST.years=ST.years.filter(v=>v!==y)} else ST.years.push(y); monthly()});
-  $('yctl').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ST.cmode=b.dataset.cm; monthly()});
-  const ys=ST.years.slice().sort((a,b)=>a-b), vals={}, isOpen=(y,m)=>y===uy&&m===um&&open;
-  ys.forEach(y=>{vals[y]=[]; const acc={n:0,gp:0,ngp:0,q:0}; for(let m=1;m<=12;m++){const o=by[y]&&by[y][m]; if(!o||(cum&&m>lastClosed)){vals[y].push(null);continue} if(cum){acc.n+=o.n;acc.gp+=o.gp;acc.ngp+=o.ngp;acc.q+=o.q;vals[y].push(M.f(acc))} else vals[y].push(M.f(o))}});
-  const all=[];ys.forEach(y=>vals[y].forEach((v,i)=>{if(v!=null&&!isOpen(y,i+1))all.push(v)}));
-  if(!all.length){$('ch-mo').innerHTML='<div class="note">'+T('No data for these filters.','Sin datos con estos filtros.')+'</div>';$('lg-mo').innerHTML='';return}
-  const lo=Math.min.apply(null,all), hi=Math.max.apply(null,all), pad=(hi-lo)*.12||Math.abs(hi)*.1||1;
+let CMP=null,cseq=0;
+async function loadCmp(){
+  const my=++cseq; CMP=null; cmpRender();
+  const p={a:W.a,l:W.l,dim:ST.cdim,keys:ST.ckeys,grain:D.grain,dept:ST.F.dept,grupo:ST.F.grupo,vendor:ST.F.vendor,tienda:ST.F.tienda,comp:ST.F.comp};
+  try{const r=await DH.rpc('vdept_comparar',{p:p}); if(my!==cseq)return; if(r&&r.ok){CMP=r; cmpRender()} else $('ch-mo').innerHTML='<div class="note">'+T('Could not load this chart.','No se pudo cargar esta gráfica.')+'</div>'}
+  catch(e){if(my===cseq)$('ch-mo').innerHTML='<div class="note">'+T('Could not load this chart.','No se pudo cargar esta gráfica.')+'</div>'}
+}
+function cmpName(it){return it.nm||(ST.cdim==='dept'?T('Services & other','Servicios y otros'):ST.cdim==='comp'?T('(no buyer)','(sin comprador)'):T('(none)','(sin dato)'))}
+function cmpRender(){
+  if(!D)return; const M=MEAS[ST.measure], dn=T(DIMS[ST.cdim][0],DIMS[ST.cdim][1]).toLowerCase();
+  $('h-mo').textContent=T(M.en,M.es)+' — '+T('compare ','comparar ')+dn+T(' side by side',' lado a lado');
+  $('s-mo').textContent=T('Pick which ones to draw (up to 8); by default the top 6 of this period. Your filters above still apply. Dashed lines are the same dates in '+refY()+'.','Elige cuáles dibujar (hasta 8); por defecto los 6 principales del periodo. Tus filtros de arriba siguen aplicando. Las punteadas son las mismas fechas de '+refY()+'.');
+  const auto=!ST.ckeys.length, nSel=CMP?CMP.keys.length:0;
+  $('yctl').innerHTML='<div><span class="lab">'+T('Compare','Comparar')+'</span><div class="chips">'+Object.keys(DIMS).map(k=>'<button class="chip sm'+(ST.cdim===k?' on':'')+'" data-cd="'+k+'">'+T(DIMS[k][0],DIMS[k][1])+'</button>').join('')+'</div></div>'
+    +'<div><span class="lab">'+T('Which ones','Cuáles')+'</span><div class="chips"><button class="fbtn act" id="cpick">'+(auto?T('Top 6 (auto)','Top 6 (auto)'):nSel+' '+T('selected','elegidos'))+' ▾</button>'+(auto?'':'<button class="chip sm" id="cauto">'+T('Back to top 6','Volver al top 6')+'</button>')+'</div></div>'
+    +'<div><span class="lab">'+T('View','Vista')+'</span><div class="chips"><button class="chip sm'+(!ST.ccum?' on':'')+'" data-cc="0">'+T('Over time','En el tiempo')+'</button><button class="chip sm'+(ST.ccum?' on':'')+'" data-cc="1">'+T('Cumulative','Acumulado')+'</button><button class="chip sm'+(ST.cly&&W.l?' on':'')+'" id="cly"'+(W.l?'':' disabled')+'>'+T('vs ','vs ')+refY()+' ┄</button></div></div>';
+  $('yctl').querySelectorAll('[data-cd]').forEach(b=>b.onclick=()=>{ST.cdim=b.dataset.cd; ST.ckeys=[]; loadCmp()});
+  $('yctl').querySelectorAll('[data-cc]').forEach(b=>b.onclick=()=>{ST.ccum=b.dataset.cc==='1'; cmpRender()});
+  $('cly').onclick=()=>{ST.cly=!ST.cly; cmpRender()};
+  if($('cauto'))$('cauto').onclick=()=>{ST.ckeys=[]; loadCmp()};
+  $('cpick').onclick=()=>openPopGen(T(DIMS[ST.cdim][0],DIMS[ST.cdim][1]),popItems(ST.cdim),CMP?CMP.keys:[],arr=>{ST.ckeys=arr; loadCmp()},8);
+  if(!CMP){$('ch-mo').innerHTML='<div class="note">'+T('Loading…','Cargando…')+'</div>';$('lg-mo').innerHTML='';return}
+  const items=CMP.items, gd=D.grain, cum=ST.ccum, showL=ST.cly&&W.l;
+  const uniq=f=>[...new Set([].concat.apply([],items.map(it=>it[f].map(o=>o.b))))].sort();
+  const aB=uniq('a'), lB=showL?uniq('l'):[]; if(!aB.length){$('ch-mo').innerHTML='<div class="note">'+T('No data for these filters.','Sin datos con estos filtros.')+'</div>';$('lg-mo').innerHTML='';return}
+  const series=(arr,B)=>{const m={};arr.forEach(o=>m[o.b]=o); const acc={n:0,gp:0,ngp:0,q:0}; return B.map(b=>{const o=m[b]; if(cum){if(o){acc.n+=o.n;acc.gp+=o.gp;acc.ngp+=o.ngp;acc.q+=o.q} return M.f(acc)} return o?M.f(o):null})};
+  const pal=['#1B3A6B','#C8922A','#4A8FB8','#6F9560','#8C6BB1','#B03030','#2E9C9C','#9AA3B2'];
+  const S=items.map((it,i)=>({it:it,col:pal[i%pal.length],a:series(it.a,aB),l:showL?series(it.l,lB):[]}));
+  const all=[]; S.forEach(x=>x.a.concat(x.l).forEach(v=>{if(v!=null)all.push(v)}));
+  const lo=Math.min.apply(null,all), hi=Math.max.apply(null,all), pad=(hi-lo)*.1||Math.abs(hi)*.1||1;
   let mi=cum?0:Math.max(0,lo-pad), mx=hi+pad; if(ST.measure==='gm'){mi=Math.max(0,Math.floor((lo-1)/2)*2); mx=Math.ceil((hi+1)/2)*2}
-  const Wd=760,H=300,l=58,r=14,t=16,b=30,iw=Wd-l-r,ih=H-t-b,X=i=>l+iw*i/11,Y=v=>t+ih-(v-mi)/(mx-mi)*ih;
+  const n=aB.length, Wd=760,H=300,l=58,r=14,t=16,b=30,iw=Wd-l-r,ih=H-t-b,X=i=>n===1?l+iw/2:l+iw*i/(n-1),Y=v=>t+ih-(v-mi)/(mx-mi)*ih;
   let g='';for(let i=0;i<=4;i++){const v=mi+(mx-mi)*i/4,y=Y(v);g+='<line x1="'+l+'" x2="'+(Wd-r)+'" y1="'+y+'" y2="'+y+'" stroke="#e6ebf3"/><text x="'+(l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#5f6b7a">'+M.axis(v)+'</text>'}
-  for(let i=0;i<12;i++)g+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5f6b7a">'+mn(i)+'</text>';
-  let band=''; if(W.s.slice(0,4)===W.e.slice(0,4)){const m1=+W.s.slice(5,7)-1,m2=+W.e.slice(5,7)-1,hw=iw/22; band='<rect x="'+(X(m1)-hw)+'" y="'+t+'" width="'+(X(m2)-X(m1)+2*hw)+'" height="'+ih+'" fill="#C8922A" opacity=".12" rx="4"/>'}
-  let ln='',hit='';
-  ys.forEach(y=>{const pts=[];let dots='';vals[y].forEach((v,i)=>{if(v==null)return; const tip=mn(i)+' '+y+': '+M.fmt(v); if(isOpen(y,i+1)){dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="5.5" fill="#fff" stroke="'+col[y]+'" stroke-width="2.4"><title>'+esc(tip+' ('+T('open month','mes en curso')+')')+'</title></circle>';return} pts.push(X(i)+','+Y(v)); dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+col[y]+'"><title>'+esc(tip)+'</title></circle>'});
-    ln+=(pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col[y]+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>':'')+dots});
-  for(let i=0;i<12;i++){const tip=mn(i)+': '+ys.slice().reverse().map(y=>vals[y][i]==null?null:y+' '+M.fmt(vals[y][i])).filter(Boolean).join(' | '); hit+='<rect x="'+(X(i)-iw/22)+'" y="'+t+'" width="'+(iw/11)+'" height="'+ih+'" fill="transparent"><title>'+esc(tip)+'</title></rect>'}
-  $('ch-mo').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="years">'+g+band+ln+hit+'</svg>';
-  $('lg-mo').innerHTML=ys.slice().reverse().map(y=>'<span><i style="background:'+col[y]+'"></i>'+y+'</span>').join('')+'<span><i style="background:#C8922A;opacity:.3"></i>'+T('Selected period','Periodo elegido')+'</span>';
+  const lab=x=>gd==='mes'?mn(+x.slice(5,7)-1)+' '+x.slice(2,4):md(x), step=Math.ceil(n/8);
+  aB.forEach((bk,i)=>{if(i%step===0)g+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5f6b7a">'+esc(lab(bk))+'</text>'});
+  const line=(arr,col,dash)=>{const pts=arr.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean); if(!pts.length)return ''; return (pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="'+(dash?2:3)+'" '+(dash?'stroke-dasharray="6 4" opacity=".65" ':'')+'stroke-linejoin="round" stroke-linecap="round"/>':'')+(n<=24&&!dash?arr.map((v,i)=>v==null?'':'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.5" fill="'+col+'"/>').join(''):'')};
+  let hit=''; aB.forEach((bk,i)=>{const tip=lab(bk)+': '+S.map(x=>cmpName(x.it)+' '+M.fmt(x.a[i])+(showL&&x.l[i]!=null?' (vs '+M.fmt(x.l[i])+')':'')).join(' | '); const w=iw/Math.max(1,n-1); hit+='<rect x="'+(X(i)-w/2)+'" y="'+t+'" width="'+w+'" height="'+ih+'" fill="transparent"><title>'+esc(tip)+'</title></rect>'});
+  $('ch-mo').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="compare">'+g+S.map(x=>(showL?line(x.l,x.col,true):'')+line(x.a,x.col,false)).join('')+hit+'</svg>';
+  const sum=arr=>arr.reduce((o,k)=>({n:o.n+k.n,gp:o.gp+k.gp,ngp:o.ngp+k.ngp,q:o.q+k.q}),{n:0,gp:0,ngp:0,q:0});
+  $('lg-mo').innerHTML=S.map(x=>{const ta=M.f(sum(x.it.a)); const tl=x.it.l.length?M.f(sum(x.it.l)):null; return '<span><i style="background:'+x.col+'"></i>'+esc(cmpName(x.it))+' · '+M.fmt(ta)+(showL&&tl!=null?' '+dlt(ta,tl,dk()):'')+'</span>'}).join('');
 }
 function rname(r){return r.nm||(ST.dim==='dept'?T('Services & other','Servicios y otros'):ST.dim==='comp'?T('(no buyer)','(sin comprador)'):T('(none)','(sin dato)'))}
 function rv(r,w){ // measure object for a row window
