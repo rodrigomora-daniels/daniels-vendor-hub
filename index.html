@@ -1918,18 +1918,8 @@ async function domeCmp(fecha,codes){
   DMC.f=fecha; DMC.codes=codes||[];
   var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
   if(DMC.hoy&&DMC.hoy>='2026-12-01'){
-    /* Thanksgiving 5-day chart retired on 12/1: show a short closing summary for one week, then nothing */
-    var _dk='dh_tg26_x'; try{if(DMC.hoy>'2026-12-08'||localStorage.getItem(_dk)){box.innerHTML='';return}}catch(e){}
-    var _s=null; try{_s=await DH.rpc('ventas_panel',{p_desde:'2026-11-26',p_hasta:'2026-11-30',p_tiendas:null,p_grupo:'dia'})}catch(e){}
-    if(!_s||_s.error||!_s.rows||!_s.total||!(+_s.total.meta>0)){box.innerHTML='';return}
-    var _$=function(n){return '$'+Math.round(n).toLocaleString('en-US')}, _n=+_s.total.neto||0, _m=+_s.total.meta||0, _ly=0; _s.rows.forEach(function(r){_ly+=+r.ly||0});
-    var _pc=_n/_m*100, _dl=_ly>0?(_n/_ly-1)*100:null, _ok=_pc>=100;
-    box.innerHTML='<div role="status" style="margin:8px 0;padding:12px 14px;border-radius:10px;background:'+(_ok?'#F6F1DF':'#F2F4F8')+';border:1px solid '+(_ok?'#E3C45E':'#D5DCE8')+';position:relative">'
-      +'<button type="button" aria-label="'+T('Dismiss','Cerrar')+'" onclick="try{localStorage.setItem(\''+_dk+'\',1)}catch(e){}document.getElementById(\'dm-cmp\').innerHTML=\'\'" style="position:absolute;top:2px;right:2px;min-width:44px;min-height:44px;border:0;background:none;font-size:18px;color:#6B6B6B;cursor:pointer">✕</button>'
-      +'<div style="font:700 15px Georgia,serif;color:#12284A;padding-right:40px">'+T('Thanksgiving 5 days (Thu 11/26 – Mon 11/30): final','5 días de Thanksgiving (jue 11/26 – lun 11/30): resultado final')+'</div>'
-      +'<div style="font:700 28px Georgia,serif;color:#12284A;margin:4px 0">'+_$(_n)+' <span style="font-size:16px;color:'+(_ok?'#2E7D32':'#C0392B')+'">'+(_ok?'★ ':'')+_pc.toFixed(0)+'% '+T('of goal','de la meta')+'</span></div>'
-      +'<div class="dn" style="margin:0">'+T('Goal','Meta')+' <b>'+_$(_m)+'</b> · '+(_dl==null?'':T('vs last year ','vs año pasado ')+'<b style="color:'+(_dl>=0?'#2E7D32':'#C0392B')+'">'+(_dl>=0?'▲ +':'▼ ')+_dl.toFixed(0)+'%</b> · ')+'<a href="ventas_meta.html" style="color:#1B3A6B">'+T('Full report','Reporte completo')+' ›</a></div></div>';
-    return
+    /* Thanksgiving 5-day chart and its closing summary are retired: nothing is shown under the meter any more */
+    box.innerHTML=''; return
   }
   var th=_isoD(_nthThu(+fecha.slice(0,4))), near=fecha>=_addD(th,-7)&&fecha<=_addD(th,11);
   if(!DMC.w||(DMC.w==='season'&&!near))DMC.w=near?'season':'7';
