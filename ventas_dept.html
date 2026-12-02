@@ -99,6 +99,7 @@
       <div class="card"><div class="kpis" id="kpis"></div><div class="note" id="cmpnote"></div></div>
       <div class="card"><h2 id="h-tr"></h2><div class="sub" id="s-tr"></div><div class="row" id="xctl"></div><div class="cw" id="ch-tr"></div><div class="lg" id="lg-tr"></div></div>
       <div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="row" id="yctl"></div><div class="cw" id="ch-mo"></div><div class="lg" id="lg-mo"></div></div>
+      <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="h-yy"></h2><div class="sub" id="s-yy" style="margin:0"></div></div><button class="chip sm" id="csv-yy"></button></div><div class="tw"><table id="yy"></table></div></div>
       <div class="card"><h2 id="h-bd"></h2><div class="sub" id="s-bd"></div><div class="bars" id="bars"></div></div>
       <div class="card two mv" id="mv"></div>
       <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="h-tb"></h2><div class="sub" id="s-tb" style="margin:0"></div></div><button class="chip sm" id="csv"></button></div><div class="tw"><table id="tbl"></table></div></div>
@@ -301,7 +302,7 @@ async function refresh(){
   let r; try{r=await DH.rpc('vdept_cubo',{p:p})}catch(e){if(my===seq){$('body').classList.remove('busy');fail(T('Could not load the data. Try again.','No se pudo cargar. Intenta de nuevo.'))}return}
   if(my!==seq)return; $('body').classList.remove('busy');
   if(!r||r.error){fail(r&&r.error==='forbidden'?T('You do not have access to this report.','No tienes acceso a este reporte.'):T('Could not load the data.','No se pudo cargar.'));return}
-  D=r; D.grain=gd; $('err').classList.add('hide'); $('app').classList.remove('hide'); render(); loadCmp();
+  D=r; D.grain=gd; $('err').classList.add('hide'); $('app').classList.remove('hide'); render(); loadCmp(); loadYY();
 }
 function fail(m){$('err').textContent=m;$('err').classList.remove('hide')}
 // ---------- render
@@ -389,6 +390,32 @@ function cmpRender(){
   $('ch-mo').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="compare">'+g+S.map(x=>(showL?line(x.l,x.col,true):'')+line(x.a,x.col,false)).join('')+hit+'</svg>';
   const sum=arr=>arr.reduce((o,k)=>({n:o.n+k.n,gp:o.gp+k.gp,ngp:o.ngp+k.ngp,q:o.q+k.q}),{n:0,gp:0,ngp:0,q:0});
   $('lg-mo').innerHTML=S.map(x=>{const ta=M.f(sum(x.it.a)); const tl=x.it.l.length?M.f(sum(x.it.l)):null; return '<span><i style="background:'+x.col+'"></i>'+esc(cmpName(x.it))+' · '+M.fmt(ta)+(showL&&tl!=null?' '+dlt(ta,tl,dk()):'')+'</span>'}).join('');
+}
+
+// ---------- year-by-year pivot (same period in every year)
+let YY=null,yseq=0;
+async function loadYY(){
+  const my=++yseq; YY=null; const t=$('yy'); const y0=+W.e.slice(0,4), y1=+OPT.primera.slice(0,4); const ys=[]; for(let y=y1;y<=y0;y++)ys.push(y);
+  const w=ys.map(y=>y===y0?[W.s,W.e]:shiftK(W.s,W.e,y0-y));
+  $('h-yy').textContent=T('Year by year by ','Año por año por ')+T(DIMS[ST.dim][0],DIMS[ST.dim][1]).toLowerCase();
+  $('s-yy').textContent=T('Net sales, same period in each year ('+rngL([W.s,W.e])+'). Follows the filters above.','Venta neta, mismo periodo en cada año ('+rngL([W.s,W.e])+'). Sigue los filtros de arriba.');
+  t.innerHTML='<tbody><tr><td class="note">'+T('Loading…','Cargando…')+'</td></tr></tbody>';
+  try{const r=await DH.rpc('vdept_anios',{p:{w:w,dim:ST.dim,dept:ST.F.dept,grupo:ST.F.grupo,vendor:ST.F.vendor,tienda:ST.F.tienda,comp:ST.F.comp}}); if(my!==yseq)return;
+    if(!(r&&r.ok))throw 0; YY={r:r,ys:ys,w:w}; yyRender()}
+  catch(e){if(my===yseq)t.innerHTML='<tbody><tr><td class="note">'+T('Could not load this table.','No se pudo cargar esta tabla.')+'</td></tr></tbody>'}
+}
+function yyRender(){
+  if(!YY)return; const {r,ys}=YY, n=ys.length, ri=n-1-ST.ref, pc=(c,x)=>x?(c-x)/Math.abs(x)*100:null;
+  const f=v=>v==null?'<span class="eq">—</span>':'<span class="'+(Math.abs(v)<0.05?'eq':v>0?'up':'dn')+'">'+(v>0?'+':'')+v.toFixed(0)+'%</span>';
+  const rows=r.rows.filter(x=>x.v.some(v=>+v)).map(x=>({k:x.k,nm:rname(x),v:x.v.map(Number)}));
+  const cur=i=>i===n-1?' style="background:#EEF4FC;font-weight:700"':'';
+  const head='<thead><tr><th style="text-align:left">'+esc(T(DIMS[ST.dim][0],DIMS[ST.dim][1]))+'</th>'+ys.map(y=>'<th>'+y+'</th>').join('')+'<th>'+(ri>=0?ys[n-1]+' vs '+ys[ri]:'—')+'</th></tr></thead>';
+  const line=(nm,v,tot,k)=>'<tr'+(k!=null?' data-k="'+esc(k)+'"':'')+(tot?' style="font-weight:700;border-top:2px solid #D6E4F7"':'')+'><td style="text-align:left">'+esc(nm)+'</td>'+v.map((x,i)=>'<td'+cur(i)+'>'+money(x)+'</td>').join('')+'<td>'+f(ri>=0?pc(v[n-1],v[ri]):null)+'</td></tr>';
+  $('yy').innerHTML=head+'<tbody>'+rows.map(x=>line(x.nm,x.v,false,x.k)).join('')+line(T('Total','Total'),(r.tot||[]).map(Number),true,null)+'</tbody>';
+  $('yy').querySelectorAll('tbody tr[data-k]').forEach(e=>e.onclick=()=>drill(e.dataset.k));
+  $('csv-yy').textContent=T('Download CSV','Descargar CSV');
+  $('csv-yy').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"'; const L=[[T(DIMS[ST.dim][0],DIMS[ST.dim][1])].concat(ys,[ys[n-1]+' vs '+(ri>=0?ys[ri]:'')]).map(q).join(',')].concat(rows.concat([{nm:'Total',v:(r.tot||[]).map(Number)}]).map(x=>[x.nm].concat(x.v.map(v=>v.toFixed(2)),[ri>=0&&x.v[ri]?((x.v[n-1]-x.v[ri])/Math.abs(x.v[ri])*100).toFixed(1):'']).map(q).join(',')));
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([L.join('\n')],{type:'text/csv'})); a.download='sales_year_by_year_'+ST.dim+'_'+W.s.slice(5)+'_'+W.e.slice(5)+'.csv'; a.click()};
 }
 function rname(r){return r.nm||(ST.dim==='dept'?T('Services & other','Servicios y otros'):ST.dim==='comp'?T('(no buyer)','(sin comprador)'):T('(none)','(sin dato)'))}
 function rv(r,w){ // measure object for a row window
