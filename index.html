@@ -2008,7 +2008,7 @@ async function loadDomeCard(){
       h+='<div id="dm-cmp" class="dmc"></div>';
       h+='<div class="dn" style="margin:6px 0 0">'+T('Tap a store to see its sellers.','Toca una tienda para ver sus vendedores.')+'</div>';
       r.tiendas.forEach(function(t){var rf=ref(t), p2=rf>0?t.v/rf*100:0;
-        var sub=t.sin_filas?T('no sales in the report','sin ventas en el reporte'):(rf>0?$(rf)+' '+refLbl(t):(rf===0?T('no goal today','sin meta hoy'):T('no 2025 data','sin datos 2025')));
+        var sub=(rf>0?$(rf)+' '+refLbl(t):(rf===0?T('no goal today','sin meta hoy'):T('no 2025 data','sin datos 2025')))+(t.sin_filas?' · '+T('no sales yet','sin ventas aún'):'');
         var lyc='', lyv=lyT[t.t]; if(!stale&&lyv>0&&pace>0){var q3=(t.v/(lyv*pace/100)-1)*100; lyc=' <b style="color:'+(q3>=0?'#2E7D32':'#C0392B')+'">'+(q3>=0?'▲ +':'▼ ')+Math.round(q3)+'% vs LY</b>'}
         h+='<details style="margin-top:6px"><summary style="display:block;min-height:44px"><span class="dl" style="margin-top:0"><span><b>'+meEsc(t.nombre)+'</b> '+$(t.v)+pcD(t.v,rf)+lyc+'</span><span>'+sub+'</span></span>'+bar(p2,pace)+'</summary>';
         if(t.sin_filas){h+='<div class="dn">'+T('The hourly Sales by Salesperson report has no rows for this store yet today.','El reporte por hora de ventas por vendedor no trae filas de esta tienda hoy.')+'</div>'}
