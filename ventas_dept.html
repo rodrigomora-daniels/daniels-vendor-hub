@@ -97,8 +97,8 @@
     <div class="card" id="ctl"></div>
     <div id="body">
       <div class="card"><div class="kpis" id="kpis"></div><div class="note" id="cmpnote"></div></div>
+      <div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="row" id="yctl"></div><div class="cw" id="ch-mo"></div><div class="lg" id="lg-mo"></div></div>
       <div class="card"><h2 id="h-tr"></h2><div class="sub" id="s-tr"></div><div class="cw" id="ch-tr"></div><div class="lg" id="lg-tr"></div></div>
-      <div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="cw" id="ch-mo"></div><div class="lg" id="lg-mo"></div></div>
       <div class="card"><h2 id="h-bd"></h2><div class="sub" id="s-bd"></div><div class="bars" id="bars"></div></div>
       <div class="card two mv" id="mv"></div>
       <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="h-tb"></h2><div class="sub" id="s-tb" style="margin:0"></div></div><button class="chip sm" id="csv"></button></div><div class="tw"><table id="tbl"></table></div></div>
@@ -142,25 +142,27 @@ const MEAS={
 const DIMS={dept:['Department','Departamento'],grupo:['Group','Grupo'],vendor:['Vendor','Proveedor'],comp:['Buyer','Comprador'],tienda:['Store','Tienda']};
 const FK={dept:'Department',grupo:'Group',vendor:'Vendor',comp:'Buyer',tienda:'Store'};
 const FKES={dept:'Departamento',grupo:'Grupo',vendor:'Proveedor',comp:'Comprador',tienda:'Tienda'};
-const ST={preset:'month',off:0,cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
+const ST={preset:'ytd',off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
 let OPT=null, D=null, W=null, seq=0, ADM=false;
 
 function windows(){
   const U=OPT.ultima, pr=ST.preset; let s,e,full,p=null,l=null;
   if(pr==='week'){const dow=(pd(U).getUTCDay()+6)%7; s=add(U,-dow+ST.off*7); full=add(s,6); e=minD(full,U); const n=days(s,e); p=[add(s,-7),add(s,-7+n-1)]; l=[add(s,-364),add(s,-364+n-1)];}
-  else if(pr==='month'){s=addM(U.slice(0,8)+'01',ST.off); full=eom(s); e=minD(full,U); const n=days(s,e); const ps=addM(s,-1); p=[ps,minD(add(ps,n-1),eom(ps))]; const ls=addM(s,-12); l=[ls,minD(add(ls,n-1),eom(ls))];}
+  else if(pr==='month'||pr==='mtd'){s=pr==='mtd'?U.slice(0,8)+'01':ST.ym+'-01'; full=eom(s); e=minD(full,U); const n=days(s,e); const ps=addM(s,-1); p=[ps,minD(add(ps,n-1),eom(ps))]; const ls=addM(s,-12); l=[ls,minD(add(ls,n-1),eom(ls))];}
   else if(pr==='quarter'){const m=+U.slice(5,7)-1; const qs=U.slice(0,5)+String(Math.floor(m/3)*3+1).padStart(2,'0')+'-01'; s=addM(qs,ST.off*3); full=eom(addM(s,2)); e=minD(full,U); const n=days(s,e); const ps=addM(s,-3); p=[ps,minD(add(ps,n-1),eom(addM(ps,2)))]; const ls=addM(s,-12); l=[ls,minD(add(ls,n-1),eom(addM(ls,2)))];}
-  else if(pr==='year'){s=(+U.slice(0,4)+ST.off)+'-01-01'; full=s.slice(0,4)+'-12-31'; e=minD(full,U); l=[(+s.slice(0,4)-1)+'-01-01',sameLY(e)];}
+  else if(pr==='year'||pr==='ytd'){const y=pr==='ytd'?+U.slice(0,4):ST.yr; s=y+'-01-01'; full=y+'-12-31'; e=minD(full,U); l=[(y-1)+'-01-01',sameLY(e)];}
   else {s=ST.from; e=ST.to; full=e; const n=days(s,e); p=[add(s,-n),add(s,-1)]; l=[add(s,-364),add(e,-364)];}
   const prim=OPT.primera;
   if(l&&l[1]<prim) l=null; if(p&&p[1]<prim) p=null;
   return {s,e,full,a:[s,e],p,l,partial:e<full,n:days(s,e)};
 }
-function pname(){return {week:'WoW',month:'MoM',quarter:'QoQ',year:null,custom:T('Prior period','Periodo anterior')}[ST.preset]}
+function pname(){return {week:'WoW',mtd:'MoM',month:'MoM',quarter:'QoQ',ytd:null,year:null,custom:T('Prior period','Periodo anterior')}[ST.preset]}
 function plabel(w){
   const s=w.s,e=w.e,pr=ST.preset; let t;
   if(pr==='week')t=T('Week of ','Semana del ')+md(s)+(w.n>1?' – '+md(e):'')+', '+e.slice(0,4);
   else if(pr==='month')t=mn(+s.slice(5,7)-1)+' '+s.slice(0,4);
+  else if(pr==='mtd')t=T('Month to date · ','Mes a la fecha · ')+mn(+s.slice(5,7)-1)+' '+s.slice(0,4);
+  else if(pr==='ytd')t=T('Year to date · ','Año a la fecha · ')+s.slice(0,4);
   else if(pr==='quarter')t='Q'+(Math.floor((+s.slice(5,7)-1)/3)+1)+' '+s.slice(0,4);
   else if(pr==='year')t=s.slice(0,4);
   else t=mdy(s)+' – '+mdy(e);
@@ -176,10 +178,15 @@ const dk=()=>MEAS[ST.measure].pct?'pct':'pts';
 
 // ---------- controls
 function ctlHtml(){
-  const P=[['week',T('Week','Semana')],['month',T('Month','Mes')],['quarter',T('Quarter','Trimestre')],['year',T('Year','Año')],['custom',T('Custom','Rango')]];
+  const P=[['week',T('Week','Semana')],['mtd','MTD'],['month',T('Month','Mes')],['quarter',T('Quarter','Trimestre')],['ytd','YTD'],['year',T('Year','Año')],['custom',T('Custom','Rango')]];
   const w=W;
   let h='<div class="row"><div><span class="lab">'+T('Period','Periodo')+'</span><div class="chips">'+P.map(x=>'<button class="chip'+(ST.preset===x[0]?' on':'')+'" data-p="'+x[0]+'">'+x[1]+'</button>').join('')+'</div></div>';
-  if(ST.preset!=='custom')h+='<div><span class="lab">&nbsp;</span><div class="nav"><button id="pv" aria-label="Previous" '+(w.s<=OPT.primera?'disabled':'')+'>‹</button><div class="pl">'+esc(plabel(w))+'</div><button id="nx" aria-label="Next" '+(ST.off>=0?'disabled':'')+'>›</button></div></div>';
+  if(ST.preset==='mtd'||ST.preset==='ytd')h+='<div><span class="lab">&nbsp;</span><div class="nav"><div class="pl">'+esc(plabel(w))+'</div></div></div>';
+  else if(ST.preset==='month'){const m0=OPT.primera.slice(0,7),m1=OPT.ultima.slice(0,7);let o='';for(let m=m1;m>=m0;m=addM(m+'-01',-1).slice(0,7))o+='<option value="'+m+'"'+(m===ST.ym?' selected':'')+'>'+mn(+m.slice(5,7)-1)+' '+m.slice(0,4)+(m===m1&&OPT.ultima<eom(OPT.ultima)?T(' (to date)',' (a la fecha)'):'')+'</option>';
+    h+='<div><span class="lab">'+T('Month','Mes')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.ym<=m0?'disabled':'')+'>‹</button><select id="msel">'+o+'</select><button id="nx" aria-label="Next" '+(ST.ym>=m1?'disabled':'')+'>›</button></div></div>';}
+  else if(ST.preset==='year'){const y0=+OPT.primera.slice(0,4),y1=+OPT.ultima.slice(0,4);let o='';for(let y=y1;y>=y0;y--)o+='<option value="'+y+'"'+(y===ST.yr?' selected':'')+'>'+y+(y===y1&&OPT.ultima<y1+'-12-31'?T(' (to date)',' (a la fecha)'):'')+'</option>';
+    h+='<div><span class="lab">'+T('Year','Año')+'</span><div class="nav"><button id="pv" aria-label="Previous" '+(ST.yr<=y0?'disabled':'')+'>‹</button><select id="ysel">'+o+'</select><button id="nx" aria-label="Next" '+(ST.yr>=y1?'disabled':'')+'>›</button></div></div>';}
+  else if(ST.preset!=='custom')h+='<div><span class="lab">&nbsp;</span><div class="nav"><button id="pv" aria-label="Previous" '+(w.s<=OPT.primera?'disabled':'')+'>‹</button><div class="pl">'+esc(plabel(w))+'</div><button id="nx" aria-label="Next" '+(ST.off>=0?'disabled':'')+'>›</button></div></div>';
   else h+='<div><span class="lab">'+T('From','Desde')+' / '+T('To','Hasta')+'</span><div class="chips"><input type="date" id="df" value="'+ST.from+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"><input type="date" id="dt" value="'+ST.to+'" min="'+OPT.primera+'" max="'+OPT.ultima+'"></div></div>';
   h+='</div>';
   h+='<div class="row"><div><span class="lab">'+T('Measure','Medida')+'</span><div class="chips">'+Object.keys(MEAS).map(k=>'<button class="chip sm'+(ST.measure===k?' on':'')+'" data-m="'+k+'">'+T(MEAS[k].en,MEAS[k].es)+'</button>').join('')+'</div></div>';
@@ -197,20 +204,25 @@ function fname(k,v){
 }
 function bindCtl(){
   const c=$('ctl');
-  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p; if(p==='custom'){const w=windows(); ST.from=w.s; ST.to=w.e}; ST.preset=p; ST.off=0; ST.grain=null; if(p==='year'&&ST.cmp==='p')ST.cmp='l'; smartStart(); refresh()});
+  c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const p=b.dataset.p; if(p==='custom'){const w=windows(); ST.from=w.s; ST.to=w.e}; ST.preset=p; ST.off=0; ST.grain=null; const U=OPT.ultima;
+    if(p==='month'){ST.ym=U.slice(0,7); if(+U.slice(8)<7)ST.ym=addM(U.slice(0,8)+'01',-1).slice(0,7)}
+    if(p==='year')ST.yr=+U.slice(0,4); if(!windows().p&&ST.cmp==='p')ST.cmp='l'; smartStart(); refresh()});
   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ST.measure=b.dataset.m; render()});
   c.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ST.dim=b.dataset.d; refresh()});
   c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ST.cmp=b.dataset.c; render()});
   c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openPop(b.dataset.f));
   c.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const q=b.dataset.x.split('|');const k=q.shift();const v=q.join('|');ST.F[k]=ST.F[k].filter(x=>String(x)!==v); refresh()});
   if($('rst'))$('rst').onclick=()=>{Object.keys(ST.F).forEach(k=>ST.F[k]=[]); refresh()};
-  if($('pv'))$('pv').onclick=()=>{ST.off--; refresh()};
-  if($('nx'))$('nx').onclick=()=>{ST.off++; refresh()};
+  const step=d=>{if(ST.preset==='month')ST.ym=addM(ST.ym+'-01',d).slice(0,7); else if(ST.preset==='year')ST.yr+=d; else ST.off+=d; refresh()};
+  if($('pv'))$('pv').onclick=()=>step(-1);
+  if($('nx'))$('nx').onclick=()=>step(1);
+  if($('msel'))$('msel').onchange=e=>{ST.ym=e.target.value; refresh()};
+  if($('ysel'))$('ysel').onchange=e=>{ST.yr=+e.target.value; refresh()};
   if($('df'))$('df').onchange=$('dt').onchange=()=>{let a=$('df').value,b=$('dt').value; if(!a||!b)return; if(a>b){const t=a;a=b;b=t} ST.from=a; ST.to=b; ST.grain=null; refresh()};
 }
 function smartStart(){ // start on the last period that has enough days to compare
-  if(ST.off!==0||ST.preset==='custom'||ST.preset==='year')return;
-  const w=windows(); const need=ST.preset==='week'?3:ST.preset==='month'?7:14;
+  if(ST.off!==0||ST.preset!=='week'&&ST.preset!=='quarter')return;
+  const w=windows(); const need=ST.preset==='week'?3:14;
   if(w.n<need)ST.off=-1;
 }
 // ---------- multi-select popup
@@ -266,7 +278,7 @@ function render(){
 }
 function trend(){
   const M=MEAS[ST.measure], s=D.serie, gd=D.grain;
-  $('h-tr').textContent=T(M.en,M.es)+' — '+T('trend','tendencia');
+  $('h-tr').textContent=T(M.en,M.es)+' — '+T('inside the selected period','dentro del periodo elegido');
   $('s-tr').innerHTML=T('Bars are this period. ','Las barras son este periodo. ')+(W.l?T('Gold line = same dates last year. ','Línea dorada = mismas fechas del año pasado. '):'')+(W.p?T('Dashed = ','Punteada = ')+esc(pname())+'.':'')+' <span id="gr"></span>';
   $('gr').innerHTML=['dia','semana','mes'].map(g=>'<button class="chip sm'+(gd===g?' on':'')+'" data-g="'+g+'">'+({dia:T('Day','Día'),semana:T('Week','Semana'),mes:T('Month','Mes')})[g]+'</button>').join(' ');
   $('gr').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ST.grain=b.dataset.g; refresh()});
@@ -286,21 +298,32 @@ function trend(){
   $('lg-tr').innerHTML='<span><i style="background:#1B3A6B"></i>'+T('This period','Este periodo')+'</span>'+(W.l?'<span><i style="background:#C8922A"></i>YoY</span>':'')+(W.p?'<span><i style="background:#7C8DA6"></i>'+esc(pname())+'</span>':'');
 }
 function monthly(){
-  const M=MEAS[ST.measure]; $('h-mo').textContent=T(M.en,M.es)+' — '+T('month by month, every year','mes a mes, todos los años');
-  $('s-mo').textContent=T('Same filters, full history. The open month is shown as a hollow dot and left out of the line.','Mismos filtros, historial completo. El mes en curso aparece como punto hueco y no se une a la línea.');
-  const by={}; D.mensual.forEach(o=>{(by[o.y]=by[o.y]||{})[o.m]=o}); const ys=Object.keys(by).map(Number).sort(); const U=OPT.ultima, uy=+U.slice(0,4), um=+U.slice(5,7), open=U<eom(U);
-  const cols={};ys.forEach((y,i)=>cols[y]=y===uy?'#1B3A6B':y===uy-1?'#C8922A':['#B8C4D6','#9FB3CF','#86A0C4'][i%3]);
-  const vals={};ys.forEach(y=>{vals[y]=[];for(let m=1;m<=12;m++){const o=by[y][m];vals[y].push(o?M.f(o):null)}});
-  const all=[];ys.forEach(y=>vals[y].forEach((v,i)=>{if(v!=null&&!(y===uy&&i+1===um&&open))all.push(v)}));
-  if(!all.length){$('ch-mo').innerHTML='';return}
-  let mx=Math.max.apply(null,all)*1.08, mi=Math.min.apply(null,all.concat([0])); if(ST.measure==='gm')mi=Math.max(0,Math.floor(Math.min.apply(null,all)/5)*5-5);
-  const Wd=760,H=270,l=56,r=10,t=14,b=30,iw=Wd-l-r,ih=H-t-b,X=i=>l+iw*i/11,Y=v=>t+ih-(v-mi)/(mx-mi)*ih;
+  const M=MEAS[ST.measure]; const by={}; D.mensual.forEach(o=>{(by[o.y]=by[o.y]||{})[o.m]=o});
+  const allY=Object.keys(by).map(Number).sort((a,b)=>b-a); const U=OPT.ultima, uy=+U.slice(0,4), um=+U.slice(5,7), open=U<eom(U), cum=ST.cmode==='c';
+  ST.years=ST.years.filter(y=>allY.includes(y)); if(!ST.years.length)ST.years=[uy,uy-1].filter(y=>allY.includes(y)); if(!ST.years.length)ST.years=[allY[0]];
+  const pal=['#1B3A6B','#C8922A','#4A8FB8','#6F9560','#8C6BB1','#9AA3B2']; const col={}; allY.forEach((y,i)=>col[y]=pal[Math.min(i,5)]);
+  $('h-mo').textContent=T(M.en,M.es)+' — '+(cum?T('cumulative, year over year','acumulado, año contra año'):T('month by month, year over year','mes a mes, año contra año'));
+  $('s-mo').textContent=T('Pick which years to draw. The shaded band is your selected period; a hollow dot is a month still open (left out of the line). The axis starts near the lowest value so differences are visible.','Elige qué años dibujar. La banda sombreada es tu periodo; un punto hueco es un mes en curso (no se une a la línea). El eje empieza cerca del valor mínimo para que se vean las diferencias.');
+  $('yctl').innerHTML='<div><span class="lab">'+T('Years','Años')+'</span><div class="chips">'+allY.map(y=>'<button class="chip sm'+(ST.years.includes(y)?' on':'')+'" data-y="'+y+'" style="'+(ST.years.includes(y)?'background:'+col[y]+';border-color:'+col[y]:'border-color:'+col[y]+';color:'+col[y])+'">'+y+'</button>').join('')+'</div></div>'
+    +'<div><span class="lab">'+T('Chart','Gráfica')+'</span><div class="chips"><button class="chip sm'+(!cum?' on':'')+'" data-cm="m">'+T('Month by month','Mes a mes')+'</button><button class="chip sm'+(cum?' on':'')+'" data-cm="c">'+T('Cumulative (YTD)','Acumulado (YTD)')+'</button></div></div>';
+  $('yctl').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=+b.dataset.y; if(ST.years.includes(y)){if(ST.years.length>1)ST.years=ST.years.filter(v=>v!==y)} else ST.years.push(y); monthly()});
+  $('yctl').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ST.cmode=b.dataset.cm; monthly()});
+  const ys=ST.years.slice().sort((a,b)=>a-b), vals={}, isOpen=(y,m)=>y===uy&&m===um&&open;
+  ys.forEach(y=>{vals[y]=[]; const acc={n:0,gp:0,ngp:0,q:0}; for(let m=1;m<=12;m++){const o=by[y]&&by[y][m]; if(!o){vals[y].push(null);continue} if(cum){acc.n+=o.n;acc.gp+=o.gp;acc.ngp+=o.ngp;acc.q+=o.q;vals[y].push(M.f(acc))} else vals[y].push(M.f(o))}});
+  const all=[];ys.forEach(y=>vals[y].forEach((v,i)=>{if(v!=null&&!isOpen(y,i+1))all.push(v)}));
+  if(!all.length){$('ch-mo').innerHTML='<div class="note">'+T('No data for these filters.','Sin datos con estos filtros.')+'</div>';$('lg-mo').innerHTML='';return}
+  const lo=Math.min.apply(null,all), hi=Math.max.apply(null,all), pad=(hi-lo)*.12||Math.abs(hi)*.1||1;
+  let mi=cum?0:Math.max(0,lo-pad), mx=hi+pad; if(ST.measure==='gm'){mi=Math.max(0,Math.floor((lo-1)/2)*2); mx=Math.ceil((hi+1)/2)*2}
+  const Wd=760,H=300,l=58,r=14,t=16,b=30,iw=Wd-l-r,ih=H-t-b,X=i=>l+iw*i/11,Y=v=>t+ih-(v-mi)/(mx-mi)*ih;
   let g='';for(let i=0;i<=4;i++){const v=mi+(mx-mi)*i/4,y=Y(v);g+='<line x1="'+l+'" x2="'+(Wd-r)+'" y1="'+y+'" y2="'+y+'" stroke="#e6ebf3"/><text x="'+(l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#5f6b7a">'+M.axis(v)+'</text>'}
   for(let i=0;i<12;i++)g+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle" font-size="11" fill="#5f6b7a">'+mn(i)+'</text>';
-  let ln='';ys.forEach(y=>{let pts=[],dots='';vals[y].forEach((v,i)=>{if(v==null)return; const isOpen=y===uy&&i+1===um&&open; const tip=mn(i)+' '+y+': '+M.fmt(v); if(isOpen){dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="5" fill="#fff" stroke="'+cols[y]+'" stroke-width="2"><title>'+esc(tip+' ('+T('open month','mes en curso')+')')+'</title></circle>';return} pts.push(X(i)+','+Y(v)); dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="'+(y>=uy-1?3.5:2.5)+'" fill="'+cols[y]+'"><title>'+esc(tip)+'</title></circle>'});
-    ln+=(pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+cols[y]+'" stroke-width="'+(y>=uy-1?2.8:1.8)+'" stroke-linejoin="round"/>':'')+dots});
-  $('ch-mo').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="monthly">'+g+ln+'</svg>';
-  $('lg-mo').innerHTML=ys.slice().reverse().map(y=>'<span><i style="background:'+cols[y]+'"></i>'+y+'</span>').join('');
+  let band=''; if(W.s.slice(0,4)===W.e.slice(0,4)){const m1=+W.s.slice(5,7)-1,m2=+W.e.slice(5,7)-1,hw=iw/22; band='<rect x="'+(X(m1)-hw)+'" y="'+t+'" width="'+(X(m2)-X(m1)+2*hw)+'" height="'+ih+'" fill="#C8922A" opacity=".12" rx="4"/>'}
+  let ln='',hit='';
+  ys.forEach(y=>{const pts=[];let dots='';vals[y].forEach((v,i)=>{if(v==null)return; const tip=mn(i)+' '+y+': '+M.fmt(v); if(isOpen(y,i+1)){dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="5.5" fill="#fff" stroke="'+col[y]+'" stroke-width="2.4"><title>'+esc(tip+' ('+T('open month','mes en curso')+')')+'</title></circle>';return} pts.push(X(i)+','+Y(v)); dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="4" fill="'+col[y]+'"><title>'+esc(tip)+'</title></circle>'});
+    ln+=(pts.length>1?'<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col[y]+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>':'')+dots});
+  for(let i=0;i<12;i++){const tip=mn(i)+': '+ys.slice().reverse().map(y=>vals[y][i]==null?null:y+' '+M.fmt(vals[y][i])).filter(Boolean).join(' | '); hit+='<rect x="'+(X(i)-iw/22)+'" y="'+t+'" width="'+(iw/11)+'" height="'+ih+'" fill="transparent"><title>'+esc(tip)+'</title></rect>'}
+  $('ch-mo').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="years">'+g+band+ln+hit+'</svg>';
+  $('lg-mo').innerHTML=ys.slice().reverse().map(y=>'<span><i style="background:'+col[y]+'"></i>'+y+'</span>').join('')+'<span><i style="background:#C8922A;opacity:.3"></i>'+T('Selected period','Periodo elegido')+'</span>';
 }
 function rname(r){return r.nm||(ST.dim==='dept'?T('Services & other','Servicios y otros'):ST.dim==='comp'?T('(no buyer)','(sin comprador)'):T('(none)','(sin dato)'))}
 function rv(r,w){ // measure object for a row window
