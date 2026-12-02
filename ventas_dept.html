@@ -97,8 +97,8 @@
     <div class="card" id="ctl"></div>
     <div id="body">
       <div class="card"><div class="kpis" id="kpis"></div><div class="note" id="cmpnote"></div></div>
+      <div class="card"><h2 id="h-tr"></h2><div class="sub" id="s-tr"></div><div class="row" id="xctl"></div><div class="cw" id="ch-tr"></div><div class="lg" id="lg-tr"></div></div>
       <div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="row" id="yctl"></div><div class="cw" id="ch-mo"></div><div class="lg" id="lg-mo"></div></div>
-      <div class="card"><h2 id="h-tr"></h2><div class="sub" id="s-tr"></div><div class="cw" id="ch-tr"></div><div class="lg" id="lg-tr"></div></div>
       <div class="card"><h2 id="h-bd"></h2><div class="sub" id="s-bd"></div><div class="bars" id="bars"></div></div>
       <div class="card two mv" id="mv"></div>
       <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 id="h-tb"></h2><div class="sub" id="s-tb" style="margin:0"></div></div><button class="chip sm" id="csv"></button></div><div class="tw"><table id="tbl"></table></div></div>
@@ -142,9 +142,16 @@ const MEAS={
 const DIMS={dept:['Department','Departamento'],grupo:['Group','Grupo'],vendor:['Vendor','Proveedor'],comp:['Buyer','Comprador'],tienda:['Store','Tienda']};
 const FK={dept:'Department',grupo:'Group',vendor:'Vendor',comp:'Buyer',tienda:'Store'};
 const FKES={dept:'Departamento',grupo:'Grupo',vendor:'Proveedor',comp:'Comprador',tienda:'Tienda'};
-const ST={preset:'ytd',off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
+const ST={preset:'ytd',ref:1,xk:[],off:0,ym:null,yr:null,years:[],cmode:'m',cmp:'l',measure:'n',dim:'dept',grain:null,from:null,to:null,F:{dept:[],grupo:[],vendor:[],tienda:[],comp:[]},sort:{k:'an',d:-1}};
 let OPT=null, D=null, W=null, seq=0, ADM=false;
 
+function shiftK(s,e,k){
+  if(ST.preset==='week'||ST.preset==='custom')return [add(s,-364*k),add(e,-364*k)];
+  const sh=d=>{const y=+d.slice(0,4)-k, md=d.slice(5); return md==='02-29'&&new Date(Date.UTC(y,1,29)).getUTCMonth()!==1?y+'-02-28':y+'-'+md};
+  return [sh(s), e===eom(e)?eom(sh(e).slice(0,8)+'01'):sh(e)];
+}
+const refY=()=>+W.e.slice(0,4)-ST.ref;
+const refLbl=()=>'vs '+refY();
 function windows(){
   const U=OPT.ultima, pr=ST.preset; let s,e,full,p=null,l=null;
   if(pr==='week'){const dow=(pd(U).getUTCDay()+6)%7; s=add(U,-dow+ST.off*7); full=add(s,6); e=minD(full,U); const n=days(s,e); p=[add(s,-7),add(s,-7+n-1)]; l=[add(s,-364),add(s,-364+n-1)];}
@@ -152,9 +159,11 @@ function windows(){
   else if(pr==='quarter'){const m=+U.slice(5,7)-1; const qs=U.slice(0,5)+String(Math.floor(m/3)*3+1).padStart(2,'0')+'-01'; s=addM(qs,ST.off*3); full=eom(addM(s,2)); e=minD(full,U); const n=days(s,e); const ps=addM(s,-3); p=[ps,minD(add(ps,n-1),eom(addM(ps,2)))]; const ls=addM(s,-12); l=[ls,minD(add(ls,n-1),eom(addM(ls,2)))];}
   else if(pr==='year'||pr==='ytd'){const y=pr==='ytd'?+U.slice(0,4):ST.yr; s=y+'-01-01'; full=y+'-12-31'; e=minD(full,U); l=[(y-1)+'-01-01',sameLY(e)];}
   else {s=ST.from; e=ST.to; full=e; const n=days(s,e); p=[add(s,-n),add(s,-1)]; l=[add(s,-364),add(e,-364)];}
+  l=shiftK(s,e,ST.ref);
   const prim=OPT.primera;
   if(l&&l[1]<prim) l=null; if(p&&p[1]<prim) p=null;
-  return {s,e,full,a:[s,e],p,l,partial:e<full,n:days(s,e)};
+  const x=[],xk=[]; ST.xk.filter(k=>k!==ST.ref).forEach(k=>{const r=shiftK(s,e,k); if(r[1]>=prim){x.push(r);xk.push(k)}});
+  return {s,e,full,a:[s,e],p,l,x,xk,partial:e<full,n:days(s,e)};
 }
 function pname(){return {week:'WoW',mtd:'MoM',month:'MoM',quarter:'QoQ',ytd:null,year:null,custom:T('Prior period','Periodo anterior')}[ST.preset]}
 function plabel(w){
@@ -191,7 +200,8 @@ function ctlHtml(){
   h+='</div>';
   h+='<div class="row"><div><span class="lab">'+T('Measure','Medida')+'</span><div class="chips">'+Object.keys(MEAS).map(k=>'<button class="chip sm'+(ST.measure===k?' on':'')+'" data-m="'+k+'">'+T(MEAS[k].en,MEAS[k].es)+'</button>').join('')+'</div></div>';
   h+='<div><span class="lab">'+T('Break down by','Desglosar por')+'</span><div class="chips">'+Object.keys(DIMS).map(k=>'<button class="chip sm'+(ST.dim===k?' on':'')+'" data-d="'+k+'">'+T(DIMS[k][0],DIMS[k][1])+'</button>').join('')+'</div></div>';
-  h+='<div><span class="lab">'+T('Highlight comparison','Comparación destacada')+'</span><div class="chips">'+(w.p?'<button class="chip sm'+(ST.cmp==='p'?' on':'')+'" data-c="p">'+esc(pname())+'</button>':'')+(w.l?'<button class="chip sm'+(ST.cmp==='l'?' on':'')+'" data-c="l">YoY</button>':'')+'</div></div></div>';
+  {const Y0=+w.e.slice(0,4), y1=+OPT.primera.slice(0,4); let yc=''; for(let y=Y0-1;y>=y1;y--){const k=Y0-y; yc+='<button class="chip sm'+(ST.cmp==='l'&&ST.ref===k?' on':'')+'" data-r="'+k+'">'+y+'</button>'}
+  h+='<div><span class="lab">'+T('Compare against (same dates)','Comparar contra (mismas fechas)')+'</span><div class="chips">'+(w.p?'<button class="chip sm'+(ST.cmp==='p'?' on':'')+'" data-c="p">'+esc(pname())+'</button>':'')+yc+'</div></div></div>';}
   h+='<div class="row"><div><span class="lab">'+T('Filters','Filtros')+'</span><div class="chips">'+Object.keys(FK).map(k=>{const n=ST.F[k].length;return '<button class="fbtn'+(n?' act':'')+'" data-f="'+k+'">'+T(FK[k],FKES[k])+' · <b>'+(n?n+' '+T('selected','elegidos'):T('All','Todos'))+'</b> ▾</button>'}).join('')+'</div></div></div>';
   const pills=[];Object.keys(FK).forEach(k=>ST.F[k].forEach(v=>pills.push('<span class="pill">'+T(FK[k],FKES[k])+': '+esc(fname(k,v))+'<button data-x="'+k+'|'+esc(v)+'" aria-label="Remove">×</button></span>')));
   if(pills.length)h+='<div class="pills">'+pills.join('')+'<button class="chip sm" id="rst">'+T('Clear all','Quitar todos')+'</button></div>';
@@ -210,6 +220,7 @@ function bindCtl(){
   c.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{ST.measure=b.dataset.m; render()});
   c.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ST.dim=b.dataset.d; refresh()});
   c.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ST.cmp=b.dataset.c; render()});
+  c.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{ST.cmp='l'; ST.ref=+b.dataset.r; ST.xk=ST.xk.filter(k=>k!==ST.ref); refresh()});
   c.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>openPop(b.dataset.f));
   c.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const q=b.dataset.x.split('|');const k=q.shift();const v=q.join('|');ST.F[k]=ST.F[k].filter(x=>String(x)!==v); refresh()});
   if($('rst'))$('rst').onclick=()=>{Object.keys(ST.F).forEach(k=>ST.F[k]=[]); refresh()};
@@ -252,7 +263,7 @@ async function refresh(){
   W=windows(); $('ctl').innerHTML=ctlHtml(); bindCtl();
   const my=++seq; $('body').classList.add('busy');
   const gd=ST.grain||(W.n<=31?'dia':W.n<=130?'semana':'mes');
-  const p={a:W.a,p:W.p,l:W.l,dim:ST.dim,grain:gd,dept:ST.F.dept,grupo:ST.F.grupo,vendor:ST.F.vendor,tienda:ST.F.tienda,comp:ST.F.comp};
+  const p={a:W.a,p:W.p,l:W.l,x:W.x,dim:ST.dim,grain:gd,dept:ST.F.dept,grupo:ST.F.grupo,vendor:ST.F.vendor,tienda:ST.F.tienda,comp:ST.F.comp};
   let r; try{r=await DH.rpc('vdept_cubo',{p:p})}catch(e){if(my===seq){$('body').classList.remove('busy');fail(T('Could not load the data. Try again.','No se pudo cargar. Intenta de nuevo.'))}return}
   if(my!==seq)return; $('body').classList.remove('busy');
   if(!r||r.error){fail(r&&r.error==='forbidden'?T('You do not have access to this report.','No tienes acceso a este reporte.'):T('Could not load the data.','No se pudo cargar.'));return}
@@ -270,46 +281,54 @@ function render(){
   const dayN=w.n, dp=w.p?days(w.p[0],w.p[1]):0, dl=w.l?days(w.l[0],w.l[1]):0;
   $('kpis').innerHTML=defs.map((d,i)=>{
     const cur=d[2](k.a,dayN), pv=k.p?d[2](k.p,dp):null, ly=k.l?d[2](k.l,dl):null;
-    return '<div class="kpi'+(i===0?' main':'')+'"><div class="v">'+d[3](cur)+'</div><div class="l">'+d[1]+'</div><div class="d">'+(w.p?esc(pn)+' '+dlt(cur,pv,d[4])+'<br>':'')+(w.l?'YoY '+dlt(cur,ly,d[4]):'')+'</div></div>';}).join('');
-  $('cmpnote').innerHTML=T('This period: ','Este periodo: ')+'<b>'+mdy(w.s)+' – '+mdy(w.e)+'</b> ('+w.n+' '+T('days','días')+(w.partial?T(', period still open',', periodo en curso'):'')+')'+(w.p?' · '+esc(pn)+': '+mdy(w.p[0])+' – '+mdy(w.p[1]):'')+(w.l?' · YoY: '+mdy(w.l[0])+' – '+mdy(w.l[1]):'')+'. '+T('Comparisons use the same number of days.','Las comparaciones usan el mismo número de días.');
+    return '<div class="kpi'+(i===0?' main':'')+'"><div class="v">'+d[3](cur)+'</div><div class="l">'+d[1]+'</div><div class="d">'+(w.p?esc(pn)+' '+dlt(cur,pv,d[4])+'<br>':'')+(w.l?refLbl()+' '+dlt(cur,ly,d[4]):'')+'</div></div>';}).join('');
+  $('cmpnote').innerHTML=T('This period: ','Este periodo: ')+'<b>'+mdy(w.s)+' – '+mdy(w.e)+'</b> ('+w.n+' '+T('days','días')+(w.partial?T(', period still open',', periodo en curso'):'')+')'+(w.p?' · '+esc(pn)+': '+mdy(w.p[0])+' – '+mdy(w.p[1]):'')+(w.l?' · '+refLbl()+': '+mdy(w.l[0])+' – '+mdy(w.l[1]):'')+'. '+T('Comparisons use the same number of days.','Las comparaciones usan el mismo número de días.');
   $('hs').textContent=T('Delivered sales · data through ','Venta entregada · datos hasta ')+mdy(OPT.ultima);
   trend(); monthly(); breakdown(); movers(); table(); admin();
   $('foot').textContent=T('Delivered sales (by delivery date), net of returns and including services. It will not match the Home meter, which counts sales written today.','Venta entregada (por fecha de entrega), neta de devoluciones e incluye servicios. No coincide con el medidor de Inicio, que cuenta lo vendido hoy.');
 }
 function trend(){
-  const M=MEAS[ST.measure], s=D.serie, gd=D.grain;
-  $('h-tr').textContent=T(M.en,M.es)+' — '+T('inside the selected period','dentro del periodo elegido');
-  $('s-tr').innerHTML=T('Bars are this period. ','Las barras son este periodo. ')+(W.l?T('Gold line = same dates last year. ','Línea dorada = mismas fechas del año pasado. '):'')+(W.p?T('Dashed = ','Punteada = ')+esc(pname())+'.':'')+' <span id="gr"></span>';
+  const M=MEAS[ST.measure], s=D.serie, gd=D.grain, Y0=+W.e.slice(0,4), ry=refY();
+  $('h-tr').textContent=T(M.en,M.es)+' — '+T('this period vs other years','este periodo vs otros años');
+  $('s-tr').innerHTML=T('Bars are this period; each line is the same dates in another year. ','Las barras son este periodo; cada línea son las mismas fechas de otro año. ')+(W.p?T('Dashed = ','Punteada = ')+esc(pname())+'. ':'')+'<span id="gr"></span>';
   $('gr').innerHTML=['dia','semana','mes'].map(g=>'<button class="chip sm'+(gd===g?' on':'')+'" data-g="'+g+'">'+({dia:T('Day','Día'),semana:T('Week','Semana'),mes:T('Month','Mes')})[g]+'</button>').join(' ');
   $('gr').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{ST.grain=b.dataset.g; refresh()});
-  const A=s.a, n=A.length; if(!n){$('ch-tr').innerHTML='<div class="note">'+T('No data in this period.','Sin datos en este periodo.')+'</div>';return}
-  const val=o=>o?M.f(o):null, cur=A.map(val), lyv=A.map((_,i)=>val(s.l[i])), pv=A.map((_,i)=>val(s.p[i]));
-  const all=cur.concat(lyv,pv).filter(v=>v!=null); let mx=Math.max.apply(null,all.concat([0])), mi=Math.min.apply(null,all.concat([0])); if(ST.measure==='gm'){mi=Math.max(0,Math.floor(mi/5)*5-5)} mx=mx*1.1||1;
+  const XC=['#4A8FB8','#6F9560','#8C6BB1','#9AA3B2','#B8864B']; const y1=+OPT.primera.slice(0,4); let xc='';
+  for(let y=Y0-1;y>=y1;y--){const k=Y0-y; if(k===ST.ref)continue; const on=ST.xk.includes(k); xc+='<button class="chip sm'+(on?' on':'')+'" data-x="'+k+'">'+y+'</button>'}
+  $('xctl').innerHTML='<div><span class="lab">'+T('Also draw these years as lines','Dibujar también estos años como líneas')+'</span><div class="chips">'+(xc||'<span class="note">—</span>')+'</div></div>';
+  $('xctl').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const k=+b.dataset.x; ST.xk=ST.xk.includes(k)?ST.xk.filter(v=>v!==k):ST.xk.concat([k]).slice(-4); refresh()});
+  const A=s.a, n=A.length; if(!n){$('ch-tr').innerHTML='<div class="note">'+T('No data in this period.','Sin datos en este periodo.')+'</div>';$('lg-tr').innerHTML='';return}
+  const val=o=>o?M.f(o):null, cur=A.map(val), pv=A.map((_,i)=>val(s.p[i]));
+  const lines=[]; if(W.l)lines.push({n:String(ry),col:'#C8922A',v:A.map((_,i)=>val(s.l[i])),t:D.kpi.l});
+  (W.xk||[]).forEach((k,j)=>{const ser=(D.x||[])[j]||[]; lines.push({n:String(Y0-k),col:XC[j%XC.length],v:A.map((_,i)=>val(ser[i])),t:(D.xt||[])[j]})});
+  const all=cur.concat(pv); lines.forEach(L=>L.v.forEach(v=>all.push(v))); const all2=all.filter(v=>v!=null);
+  let mx=Math.max.apply(null,all2.concat([0])), mi=Math.min.apply(null,all2.concat([0])); if(ST.measure==='gm'){mi=Math.max(0,Math.floor(mi/5)*5-5)} mx=mx*1.1||1;
   const Wd=760,H=270,l=56,r=10,t=14,b=34, iw=Wd-l-r, ih=H-t-b, bw=iw/n, Y=v=>t+ih-(v-mi)/(mx-mi)*ih, X=i=>l+bw*i+bw/2;
   let g='';for(let i=0;i<=4;i++){const v=mi+(mx-mi)*i/4,y=Y(v);g+='<line x1="'+l+'" x2="'+(Wd-r)+'" y1="'+y+'" y2="'+y+'" stroke="#e6ebf3"/><text x="'+(l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#5f6b7a">'+M.axis(v)+'</text>'}
   const lab=x=>gd==='mes'?mn(+x.slice(5,7)-1)+' '+x.slice(2,4):md(x); const step=Math.ceil(n/8);
   let bars='',xl='',hit='';
   A.forEach((o,i)=>{const v=cur[i]; if(v!=null){const y=Y(Math.max(v,mi)),y0=Y(Math.max(mi,0)); bars+='<rect x="'+(l+bw*i+bw*.16)+'" width="'+(bw*.68)+'" y="'+Math.min(y,y0)+'" height="'+Math.max(1,Math.abs(y0-y))+'" rx="3" fill="#1B3A6B"/>'}
     if(i%step===0)xl+='<text x="'+X(i)+'" y="'+(H-12)+'" text-anchor="middle" font-size="11" fill="#5f6b7a">'+esc(lab(o.b))+'</text>';
-    const tip=lab(o.b)+': '+M.fmt(v)+(lyv[i]!=null?' | LY '+M.fmt(lyv[i]):'')+(pv[i]!=null?' | '+pname()+' '+M.fmt(pv[i]):'');
+    const tip=lab(o.b)+' · '+Y0+': '+M.fmt(v)+lines.map(L=>L.v[i]!=null?' | '+L.n+' '+M.fmt(L.v[i]):'').join('')+(pv[i]!=null?' | '+pname()+' '+M.fmt(pv[i]):'');
     hit+='<rect x="'+(l+bw*i)+'" y="'+t+'" width="'+bw+'" height="'+ih+'" fill="transparent"><title>'+esc(tip)+'</title></rect>'});
-  const line=(arr,col,dash)=>{const pts=arr.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean); if(pts.length<1)return ''; return '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.4" '+(dash?'stroke-dasharray="6 4" ':'')+'stroke-linejoin="round"/>'+(n<=45?arr.map((v,i)=>v==null?'':'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3" fill="'+col+'"/>').join(''):'')};
-  $('ch-tr').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="trend">'+g+bars+(W.p?line(pv,'#7C8DA6',true):'')+(W.l?line(lyv,'#C8922A',false):'')+xl+hit+'</svg>';
-  $('lg-tr').innerHTML='<span><i style="background:#1B3A6B"></i>'+T('This period','Este periodo')+'</span>'+(W.l?'<span><i style="background:#C8922A"></i>YoY</span>':'')+(W.p?'<span><i style="background:#7C8DA6"></i>'+esc(pname())+'</span>':'');
+  const line=(arr,col,dash)=>{const pts=arr.map((v,i)=>v==null?null:X(i)+','+Y(v)).filter(Boolean); if(pts.length<1)return ''; return '<polyline points="'+pts.join(' ')+'" fill="none" stroke="'+col+'" stroke-width="2.6" '+(dash?'stroke-dasharray="6 4" ':'')+'stroke-linejoin="round"/>'+(n<=45?arr.map((v,i)=>v==null?'':'<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="3.2" fill="'+col+'"/>').join(''):'')};
+  $('ch-tr').innerHTML='<svg viewBox="0 0 '+Wd+' '+H+'" role="img" aria-label="trend">'+g+bars+(W.p?line(pv,'#7C8DA6',true):'')+lines.map(L=>line(L.v,L.col,false)).join('')+xl+hit+'</svg>';
+  $('lg-tr').innerHTML='<span><i style="background:#1B3A6B"></i>'+Y0+' · '+M.fmt(M.f(D.kpi.a))+'</span>'+lines.map(L=>'<span><i style="background:'+L.col+'"></i>'+L.n+(L.t?' · '+M.fmt(M.f(L.t)):'')+'</span>').join('')+(W.p?'<span><i style="background:#7C8DA6"></i>'+esc(pname())+'</span>':'');
 }
 function monthly(){
   const M=MEAS[ST.measure]; const by={}; D.mensual.forEach(o=>{(by[o.y]=by[o.y]||{})[o.m]=o});
   const allY=Object.keys(by).map(Number).sort((a,b)=>b-a); const U=OPT.ultima, uy=+U.slice(0,4), um=+U.slice(5,7), open=U<eom(U), cum=ST.cmode==='c';
   ST.years=ST.years.filter(y=>allY.includes(y)); if(!ST.years.length)ST.years=[uy,uy-1].filter(y=>allY.includes(y)); if(!ST.years.length)ST.years=[allY[0]];
-  const pal=['#1B3A6B','#C8922A','#4A8FB8','#6F9560','#8C6BB1','#9AA3B2']; const col={}; allY.forEach((y,i)=>col[y]=pal[Math.min(i,5)]);
+  const lastClosed=open?um-1:um; const pal=['#1B3A6B','#C8922A','#4A8FB8','#6F9560','#8C6BB1','#9AA3B2']; const col={}; allY.forEach((y,i)=>col[y]=pal[Math.min(i,5)]);
   $('h-mo').textContent=T(M.en,M.es)+' — '+(cum?T('cumulative, year over year','acumulado, año contra año'):T('month by month, year over year','mes a mes, año contra año'));
   $('s-mo').textContent=T('Pick which years to draw. The shaded band is your selected period; a hollow dot is a month still open (left out of the line). The axis starts near the lowest value so differences are visible.','Elige qué años dibujar. La banda sombreada es tu periodo; un punto hueco es un mes en curso (no se une a la línea). El eje empieza cerca del valor mínimo para que se vean las diferencias.');
+  if(cum)$('s-mo').textContent+=T(' Cumulative compares the same months for every year (through the last closed month).',' El acumulado compara los mismos meses en todos los años (hasta el último mes cerrado).');
   $('yctl').innerHTML='<div><span class="lab">'+T('Years','Años')+'</span><div class="chips">'+allY.map(y=>'<button class="chip sm'+(ST.years.includes(y)?' on':'')+'" data-y="'+y+'" style="'+(ST.years.includes(y)?'background:'+col[y]+';border-color:'+col[y]:'border-color:'+col[y]+';color:'+col[y])+'">'+y+'</button>').join('')+'</div></div>'
     +'<div><span class="lab">'+T('Chart','Gráfica')+'</span><div class="chips"><button class="chip sm'+(!cum?' on':'')+'" data-cm="m">'+T('Month by month','Mes a mes')+'</button><button class="chip sm'+(cum?' on':'')+'" data-cm="c">'+T('Cumulative (YTD)','Acumulado (YTD)')+'</button></div></div>';
   $('yctl').querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{const y=+b.dataset.y; if(ST.years.includes(y)){if(ST.years.length>1)ST.years=ST.years.filter(v=>v!==y)} else ST.years.push(y); monthly()});
   $('yctl').querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>{ST.cmode=b.dataset.cm; monthly()});
   const ys=ST.years.slice().sort((a,b)=>a-b), vals={}, isOpen=(y,m)=>y===uy&&m===um&&open;
-  ys.forEach(y=>{vals[y]=[]; const acc={n:0,gp:0,ngp:0,q:0}; for(let m=1;m<=12;m++){const o=by[y]&&by[y][m]; if(!o){vals[y].push(null);continue} if(cum){acc.n+=o.n;acc.gp+=o.gp;acc.ngp+=o.ngp;acc.q+=o.q;vals[y].push(M.f(acc))} else vals[y].push(M.f(o))}});
+  ys.forEach(y=>{vals[y]=[]; const acc={n:0,gp:0,ngp:0,q:0}; for(let m=1;m<=12;m++){const o=by[y]&&by[y][m]; if(!o||(cum&&m>lastClosed)){vals[y].push(null);continue} if(cum){acc.n+=o.n;acc.gp+=o.gp;acc.ngp+=o.ngp;acc.q+=o.q;vals[y].push(M.f(acc))} else vals[y].push(M.f(o))}});
   const all=[];ys.forEach(y=>vals[y].forEach((v,i)=>{if(v!=null&&!isOpen(y,i+1))all.push(v)}));
   if(!all.length){$('ch-mo').innerHTML='<div class="note">'+T('No data for these filters.','Sin datos con estos filtros.')+'</div>';$('lg-mo').innerHTML='';return}
   const lo=Math.min.apply(null,all), hi=Math.max.apply(null,all), pad=(hi-lo)*.12||Math.abs(hi)*.1||1;
@@ -331,7 +350,7 @@ function rv(r,w){ // measure object for a row window
 function breakdown(){
   const M=MEAS[ST.measure], rows=D.rows.map(r=>({r:r,c:M.f(rv(r,'a')),l:M.f(rv(r,'l')),p:ST.measure==='n'?r.pn:null}));
   $('h-bd').textContent=T(M.en,M.es)+' '+T('by','por')+' '+T(DIMS[ST.dim][0],DIMS[ST.dim][1]).toLowerCase();
-  $('s-bd').textContent=T('Top 15. Navy bar = this period, gold tick = same dates last year. Tap a row to filter on it and drill down.','Top 15. Barra azul = este periodo, marca dorada = mismas fechas del año pasado. Toca una fila para filtrar y bajar de nivel.');
+  $('s-bd').textContent=T('Top 15. Navy bar = this period, gold tick = same dates in '+refY()+'. Tap a row to filter on it and drill down.','Top 15. Barra azul = este periodo, marca dorada = mismas fechas de '+refY()+'. Toca una fila para filtrar y bajar de nivel.');
   const top=rows.filter(x=>x.c!=null).sort((a,b)=>(ST.measure==='gm'?b.c-a.c:b.c-a.c)).slice(0,15);
   const mx=Math.max.apply(null,top.map(x=>Math.max(x.c||0,x.l||0)).concat([1]));
   $('bars').innerHTML=top.length?top.map(x=>{const ref=ST.cmp==='p'?x.p:x.l; const kd=M.pct?'pct':'pts';
@@ -342,7 +361,7 @@ function drill(k){
   const d=ST.dim; ST.F[d]=[String(k)]; ST.dim={dept:'grupo',grupo:'vendor',vendor:'dept',comp:'dept',tienda:'dept'}[d]; refresh(); try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}
 }
 function movers(){
-  const ref=ST.cmp==='p'?'pn':'ln'; const nm=ST.cmp==='p'?pname():'YoY';
+  const ref=ST.cmp==='p'?'pn':'ln'; const nm=ST.cmp==='p'?pname():refLbl();
   const rows=D.rows.map(r=>({r:r,d:r.an-r[ref],ref:r[ref]})).filter(x=>x.d!==0);
   const up=rows.filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,6), dn=rows.filter(x=>x.d<0).sort((a,b)=>a.d-b.d).slice(0,6);
   const li=a=>a.length?a.map(x=>'<div class="it"><span>'+esc(rname(x.r))+'</span><span>'+(x.d>0?'<span class="up">+':'<span class="dn">')+money(x.d)+'</span> <span style="color:#5f6b7a">('+(x.ref?((x.d/x.ref*100)>0?'+':'')+(x.d/x.ref*100).toFixed(0)+'%':T('new','nuevo'))+')</span></span></div>').join(''):'<div class="note">—</div>';
@@ -351,7 +370,7 @@ function movers(){
 function table(){
   $('h-tb').textContent=T('Detail by ','Detalle por ')+T(DIMS[ST.dim][0],DIMS[ST.dim][1]).toLowerCase();
   $('s-tb').textContent=T('Net sales unless noted. Click a column to sort, a row to drill down.','Venta neta salvo indicación. Clic en una columna para ordenar, en una fila para bajar de nivel.');
-  const tot=D.kpi.a.n||1; const C=[['nm',T(DIMS[ST.dim][0],DIMS[ST.dim][1])],['an',T('Net sales','Venta neta')],['dp',(W.p?pname():'')+' %'],['dl','YoY %'],['sh',T('Share','Part.')],['gm',T('GM %','Margen %')],['gml',T('GM vs LY','Margen vs AA')],['aq',T('Units','Piezas')],['dq',T('Units YoY %','Piezas YoY %')]];
+  const tot=D.kpi.a.n||1; const C=[['nm',T(DIMS[ST.dim][0],DIMS[ST.dim][1])],['an',T('Net sales','Venta neta')],['dp',W.p?pname()+' %':'—'],['dl',refLbl()+' %'],['sh',T('Share','Part.')],['gm',T('GM %','Margen %')],['gml',T('GM ','Margen ')+refLbl()],['aq',T('Units','Piezas')],['dq',T('Units ','Piezas ')+refLbl()+' %']];
   const pc=(c,r)=>r?(c-r)/Math.abs(r)*100:null;
   const R=D.rows.map(r=>({r:r,nm:rname(r),an:r.an,dp:W.p?pc(r.an,r.pn):null,dl:W.l?pc(r.an,r.ln):null,sh:r.an/tot*100,gm:r.angp?r.agp/r.angp*100:null,gml:(r.angp&&r.lngp)?(r.agp/r.angp-r.lgp/r.lngp)*100:null,aq:r.aq,dq:W.l?pc(r.aq,r.lq):null}));
   const k=ST.sort.k,dr=ST.sort.d; R.sort((a,b)=>{const x=a[k],y=b[k]; if(x==null&&y==null)return 0; if(x==null)return 1; if(y==null)return -1; return k==='nm'?dr*String(x).localeCompare(String(y)):dr*(x-y)});
