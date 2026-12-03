@@ -38,6 +38,17 @@
   .th button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:14px;line-height:22px;cursor:pointer}
   .fromshot{background:#FFFBE6!important;border-color:#C8922A!important}
   .legal{font-size:13px;color:var(--gray);line-height:1.4}
+  .vd{border-radius:14px;padding:14px 14px 12px;margin:8px 0 12px;border:2px solid;color:#1b2430}
+  .vd.g{background:#E7F6EA;border-color:#2E9E4F}.vd.y{background:#FFF6DD;border-color:#E0A31B}.vd.o{background:#FFEBD6;border-color:#E07B1B}.vd.r{background:#FDE7E5;border-color:#D33A2C}
+  .vd .vt{font-size:13px;font-weight:800;letter-spacing:.02em}.vd.g .vt{color:#1E7A3A}.vd.y .vt{color:#9A6B00}.vd.o .vt{color:#B05A00}.vd.r .vt{color:#B3261E}
+  .vd .va{font-size:20px;font-weight:800;line-height:1.25;margin:4px 0 8px}
+  .vd .vw{font-size:14px;line-height:1.45;margin:0;padding:0;list-style:none}.vd .vw li{padding:3px 0 3px 18px;position:relative}.vd .vw li:before{content:'•';position:absolute;left:4px;font-weight:800}.vd .vw li.pro:before{content:'✓';color:#1E7A3A}
+  .vd .vc{font-size:13.5px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.2);line-height:1.4}
+  .vd .vconf{float:right;font-size:12px;font-weight:700;opacity:.75}
+  .sg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+  .sg span{border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;border:1px solid}
+  .sg .g{background:#E7F6EA;color:#1E7A3A;border-color:#9AD3A8}.sg .y{background:#FFF6DD;color:#8A6200;border-color:#EBCB76}.sg .r{background:#FDE7E5;color:#B3261E;border-color:#EFA8A2}
+  details.more{margin-top:10px}details.more>summary{cursor:pointer;font-size:14px;color:var(--gray);padding:6px 0}
 
   #cq .cqi{border:1px solid #dfe5ee;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
   #cq .cqi.pend{border-left:6px solid var(--gold)}
@@ -108,6 +119,7 @@
       <label class="chk"><input type="checkbox" id="existente"><span id="l-ex"></span></label>
       <details><summary id="l-more" style="font-size:14px;margin:8px 0;cursor:pointer"></summary>
         <div class="g2"><div><label id="l-ing"></label><input id="ingreso" type="number" inputmode="decimal"></div><div><label id="l-deu"></label><input id="deudas" type="number" inputmode="decimal"></div></div>
+        <div class="g2"><div><label id="l-dti"></label><input id="dti" type="number" inputmode="decimal" min="0" max="200"></div><div><label id="l-util"></label><input id="util" type="number" inputmode="decimal" min="0" max="100"></div></div>
         <label id="l-ref"></label><input id="ref" maxlength="30">
         <label id="l-nota"></label><textarea id="nota" rows="2" maxlength="300"></textarea>
       </details>
@@ -118,12 +130,15 @@
 
     <div class="card hide" id="res">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="h-res" style="margin:0"></h2><button class="btn" type="button" id="newcase2"></button></div>
-      <p><span class="badge" id="rbadge"></span> <span class="mut" id="rrule"></span></p>
+      <div id="rvd"></div>
+      <p id="rtop"><span class="badge" id="rbadge"></span> <span class="mut" id="rrule"></span></p>
+      <details class="more" id="rmore"><summary id="l-det"></summary>
+      <p class="mut" style="margin:4px 0"><span id="rrule2"></span></p>
       <div class="kv" id="rkv"></div>
       <div class="sug hide" id="rsug"></div>
       <div id="rwarn"></div>
+      <ul class="rc" id="rcodes"></ul></details>
       <div class="sug hide" id="rexp" style="background:#F3F6FB"></div>
-      <ul class="rc" id="rcodes"></ul>
       <p class="legal" id="rlegal"></p>
       <h2 style="margin-top:14px" id="h-dec"></h2>
       <div class="dec" id="decb"></div>
@@ -156,7 +171,7 @@ const T={
  'l-dp':'Down payment the customer offers ($) / Enganche que ofrece el cliente ($)','l-plazo':'Requested term (months) / Plazo pedido (meses)','l-late':'Max days late in history / Máx. días de atraso en historial',
  'l-motivo':'Why is this an exception? / ¿Por qué es excepción?',
  'l-bad':'Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante','l-az':'Auto-Zone sale / Venta Auto-Zone','l-ex':'Existing customer / Cliente existente',
- 'l-more':'More detail (optional) / Más detalle (opcional)','l-ing':'Monthly income ($) / Ingreso mensual ($)','l-deu':'Monthly debts ($) / Deudas mensuales ($)','l-ref':'Short reference (no names) / Referencia corta (sin nombres)','l-nota':'Note / Nota',
+ 'l-det':'Rule details and reason codes / Detalle de la regla y códigos','l-more':'More detail (optional) / Más detalle (opcional)','l-ing':'Monthly income ($) / Ingreso mensual ($)','l-deu':'Monthly debts ($) / Deudas mensuales ($)','l-dti':'Debt-to-income % (from the credit report) / DTI % (del reporte de crédito)','l-util':'Card utilization % / Utilización de tarjetas %','l-ref':'Short reference (no names) / Referencia corta (sin nombres)','l-nota':'Note — SAL reads it (e.g. no FICO because of an SSN change, paid prior Daniels accounts, co-signer, verified income) / Nota — SAL la lee (p. ej. sin FICO por cambio de SSN, pagó cuentas previas con Daniels, cofirmante, ingreso comprobado)',
  't-drop':'Paste or attach screenshots (Infinity, TRW) / Pega o adjunta capturas (Infinity, TRW)','s-drop':'Press Ctrl+V (or Cmd+V) anywhere on this page, drop images here, or use the button. SAL reads them and fills the form below; you confirm. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra imágenes aquí o usa el botón. SAL las lee y llena el formulario; tú confirmas. Las imágenes no se guardan.',
  's-txt':'Tip: if you can select and copy the text of the TRW or Infinity screen, just paste it with Ctrl+V — that is the most accurate. Also accepts PDF. / Tip: si puedes seleccionar y copiar el texto de la pantalla del TRW o Infinity, pégalo con Ctrl+V — es lo más exacto. También acepta PDF.',
  'attach':'📎 Attach screenshots / Adjuntar capturas','read':'Read screenshots / Leer capturas',
@@ -175,17 +190,30 @@ const MO=[['sin_oferta','Infinity gave no offer / Infinity no dio oferta'],['dp_
 $('motivo').innerHTML=MO.map(p=>`<option value="${p[0]}" data-no-i18n>${tr(p[1])}</option>`).join('');
 const REC={aprobado:'Approve / Aprobar',aprobado_condiciones:'Approve with conditions / Aprobar con condiciones',escalado:'Escalate to manager / Escalar a gerencia',externo:'External or split / Externo o split',rechazado:'Decline / Rechazar'};
 let CUR=null;
+const bi=s=>{s=String(s==null?'':s);const p=s.split(' / ');return tr(p.length===2?p[1]+' / '+p[0]:s);};
+const esc2=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const VT={g:'Approve / Aprobar',y:'Approve with conditions / Aprobar con condiciones',o:'Stretch the rule / Estirar la regla',r:'Decline / Rechazar'};
+const VI={g:'🟢',y:'🟡',o:'🟠',r:'🔴'};
+const CF={high:'Confidence: high / Confianza: alta',medium:'Confidence: medium / Confianza: media',low:'Confidence: low / Confianza: baja'};
+function vdHtml(r){const v=r.veredicto; if(!v)return '';
+  let t=VT[v.lv]; if(v.titulo&&/EXTERNAL/.test(v.titulo)) t='External or split / Externo o split';
+  const act=/^\$/.test(v.accion||'')?[money(r.dp)+' '+tr('down / enganche'),(r.plazo||'')+' '+tr('mo / meses'),'~'+money(r.pago)+tr('/mo / /mes')].concat(r.stretch&&r.financiado!=null?[tr('max financed / financiado máx.')+' '+money(r.financiado)]:[]).join(' · '):bi(v.accion);
+  return '<div class="vd '+v.lv+'" data-no-i18n><span class="vconf">'+esc2(tr(CF[v.conf]||''))+'</span><div class="vt">'+VI[v.lv]+' '+esc2(tr(t))+'</div><div class="va">'+esc2(act)+'</div>'
+   +(v.porque&&v.porque.length?'<ul class="vw">'+v.porque.map(x=>{const pro=x.charAt(0)==='✓';return '<li'+(pro?' class="pro"':'')+'>'+esc2(bi(pro?x.slice(1).trim():x))+'</li>';}).join('')+'</ul>':'')
+   +(v.cambia&&v.cambia.length?'<div class="vc">'+v.cambia.map(x=>esc2(bi(x))).join(' ')+'</div>':'')+'</div>'
+   +(v.senales&&v.senales.length?'<div class="sg" data-no-i18n>'+v.senales.map(x=>'<span class="'+x.lv+'" title="'+esc2(bi(x.why))+'">'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</span>').join('')+'</div>':'');}
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US');
 function showRes(r){
   CUR=r; $('res').classList.remove('hide');
   const b=$('rbadge'); b.className='badge b-'+r.recomendacion; b.textContent=tr(REC[r.recomendacion]||r.recomendacion);
-  $('rrule').textContent=r.regla?('· '+r.regla):'';
+  $('rrule').textContent=r.regla?('· '+r.regla):''; $('rrule2').textContent=r.regla?(tr('Rule / Regla')+': '+r.regla):'';
+  $('rvd').innerHTML=vdHtml(r); $('rtop').classList.toggle('hide',!!r.veredicto); $('rmore').open=!r.veredicto;
   $('rkv').innerHTML=[[money(r.dp),tr('Down payment / Enganche')+(r.dp_pct!=null?' ('+r.dp_pct+'%)':'')],[r.plazo?r.plazo+' '+tr('mo / meses'):'—',tr('Term / Plazo')],[r.pago?'~'+money(r.pago):'—',tr('Est. payment / Pago est.')]].map(x=>`<div><b>${x[0]}</b><span data-no-i18n>${x[1]}</span></div>`).join('');
   if(INF&&(INF.dp||INF.plazo||INF.rule)){ r.__inf=INF; }
-  const s=$('rsug'); if(r.sugerencia){s.classList.remove('hide');s.textContent=tr(r.sugerencia.texto);}else s.classList.add('hide');
+  const s=$('rsug'); if(r.sugerencia&&!r.veredicto){s.classList.remove('hide');s.textContent=bi(r.sugerencia.texto);}else s.classList.add('hide');
   const inf=r.__inf?`<div class="sug" data-no-i18n>Infinity: ${[r.__inf.rule,r.__inf.dp!=null?'DP '+money(r.__inf.dp):'',r.__inf.plazo?r.__inf.plazo+' '+tr('mo / meses'):''].filter(Boolean).join(' · ')}</div>`:'';
-  $('rwarn').innerHTML=inf+(r.warns||[]).concat(r.notes||[]).map(w=>`<div class="warn" data-no-i18n>${tr(w).replace(/</g,'&lt;')}</div>`).join('');
-  $('rcodes').innerHTML=(r.codes||[]).map(c=>`<li data-no-i18n><code>${c.c}</code>${tr(c.t).replace(/</g,'&lt;')}</li>`).join('')+(r.externo&&r.recomendacion!=='externo'?`<li data-no-i18n><code>ALT</code>${tr('Alternative / Alternativa')}: ${r.externo}</li>`:'');
+  $('rwarn').innerHTML=inf+(r.warns||[]).concat(r.notes||[]).map(w=>`<div class="warn" data-no-i18n>${bi(w).replace(/</g,'&lt;')}</div>`).join('');
+  $('rcodes').innerHTML=(r.codes||[]).map(c=>`<li data-no-i18n><code>${c.c}</code>${bi(c.t).replace(/</g,'&lt;')}</li>`).join('')+(r.externo&&r.recomendacion!=='externo'?`<li data-no-i18n><code>ALT</code>${tr('Alternative / Alternativa')}: ${r.externo}</li>`:'');
   const D=[['aprobado','Approved / Aprobé'],['aprobado_condiciones','Approved with conditions / Aprobé con condiciones'],['externo','External / Externo'],['rechazado','Declined / Rechacé'],['escalado','Escalated / Escalé']];
   $('decb').innerHTML=D.map(d=>`<button class="btn alt" data-d="${d[0]}" data-no-i18n>${tr(d[1])}</button>`).join('');
   qReset(true); $('dmsg').textContent=''; $('res').scrollIntoView({behavior:'smooth'}); loadExp();
@@ -214,8 +242,8 @@ $('decb').addEventListener('click',async e=>{
 });
 $('go').addEventListener('click',async()=>{
   const d={fico:$('fico').value,score:$('score').value,monto:$('monto').value,producto:$('producto').value,dp:$('dp').value,plazo:$('plazo').value,late:$('late').value,
-    bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,ref:$('ref').value,nota:$('nota').value};
-  const m=$('msg'); m.className='mut'; if(!d.fico||!d.monto){m.className='err';m.textContent=tr('FICO and amount are required. / FICO y monto son obligatorios.');return;}
+    bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,dti:$('dti').value,util:$('util').value,ref:$('ref').value,nota:$('nota').value};
+  const m=$('msg'); m.className='mut'; if((!d.fico&&!(d.nota||'').trim())||!d.monto){m.className='err';m.textContent=tr('Amount is required, and FICO too unless the note explains why it is missing. / El monto es obligatorio, y el FICO también salvo que la nota explique por qué falta.');return;}
   $('go').disabled=true; m.textContent=tr('Consulting… / Consultando…');
   try{ const r=await DH.creditAssist(d); m.textContent=''; showRes(r); loadList(); }
   catch(x){ m.className='err'; m.textContent=(x.code==='PT403')?tr('No access. / Sin acceso.'):tr('Something went wrong. Try again. / Algo falló. Intenta de nuevo.'); }
@@ -326,7 +354,7 @@ async function readShots(){
   const m=$('rmsg'); m.className='mut'; m.textContent=tr('SAL is reading… / SAL está leyendo…'); $('read').disabled=true;
   try{ if(!DH.creditRead) throw new Error('Reload the page / Recarga la página');
     const r=await DH.creditRead(SHOTS); const f=r.fields||{}; INF=f.infinity||null;
-    fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);
+    fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);fill('dti',f.dti);fill('util',f.util);
     fill('producto',f.producto);fill('bad',f.bad,true);fill('existente',f.existente,true);
     NOTAS=f.notas||''; m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
   }catch(x){ if(x.code==='NO_KEY'||x.code==='LLM_401'||x.code==='LLM_402'||x.code==='LLM_429'){ try{ await ocrFallback(); $('read').disabled=false; return; }catch(e2){} }
@@ -337,7 +365,7 @@ async function readShots(){
 // Clear everything so the next customer starts clean (the saved record stays for statistics; attachments are never saved).
 function resetCase(){
   SHOTS=[]; PDFTEXT=''; INF=null; CUR=null; NOTAS=''; qReset(false); drawTh();
-  ['fico','monto','dp','plazo','ingreso','deudas','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
+  ['fico','monto','dp','plazo','ingreso','deudas','dti','util','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
   $('late').value='0'; $('score').value='U'; $('score').classList.remove('fromshot');
   ['bad','autozone','existente'].forEach(i=>{$(i).checked=false;});
   ['rmsg','msg','dmsg'].forEach(i=>{$(i).textContent='';$(i).className='';});
@@ -434,14 +462,20 @@ function salBox(r,d){const rec=r.recomendacion||'escalado';
   const codes=(r.codes||[]).map(c=>'<li><code>'+esc(c.c)+'</code>'+esc(tr(c.t))+'</li>').join('');
   const warns=(r.warns||[]).concat(r.notes||[]).slice(0,4).map(w=>'<div class="warn">'+esc(tr(w))+'</div>').join('');
   const kv=[r.dp!=null?money(r.dp)+(r.dp_pct!=null?' ('+r.dp_pct+'%)':''):null,r.plazo?r.plazo+' '+tr('mo / meses'):null,r.pago?'~'+money(r.pago)+tr('/mo / /mes'):null].filter(Boolean).join(' · ');
+  const v=r.veredicto;
+  if(v){const TT={g:'Approve / Aprobar',y:'Approve with conditions / Aprobar con condiciones',o:'Stretch the rule / Estirar la regla',r:'Decline / Rechazar'};const CL={g:'#E7F6EA',y:'#FFF6DD',o:'#FFEBD6',r:'#FDE7E5'};
+    const bx=(/EXTERNAL/.test(v.titulo||''))?'External or split / Externo o split':TT[v.lv];
+    return '<div class="sal" style="background:'+CL[v.lv]+'"><b>'+({g:'🟢',y:'🟡',o:'🟠',r:'🔴'}[v.lv])+' SAL: '+esc(tr(bx))+'</b>'+(kv?'<p><b>'+esc(kv)+'</b></p>':'')
+      +((v.porque||[]).length?'<p>'+v.porque.slice(0,3).map(x=>esc(x.charAt(0)==='✓'?bi(x.slice(1).trim()):bi(x))).join('<br>')+'</p>':'')+'</div>';}
   return '<div class="sal"><span class="badge b-'+esc(rec)+'">'+esc(tr('SAL: / SAL: '))+esc(tr(REC[rec]||rec))+'</span> <span class="sub">'+esc(r.regla?'· '+r.regla:'')+'</span>'
-    +(kv?'<p><b>'+esc(kv)+'</b></p>':'')+(r.sugerencia&&r.sugerencia.texto?'<p>'+esc(tr(r.sugerencia.texto))+'</p>':'')+warns
+    +(kv?'<p><b>'+esc(kv)+'</b></p>':'')+(r.sugerencia&&r.sugerencia.texto?'<p>'+esc(bi(r.sugerencia.texto))+'</p>':'')+warns
     +(codes?'<details class="codes"><summary>'+esc(tr('Reason codes / Códigos de razón'))+'</summary><ul>'+codes+'</ul></details>':'')+'</div>';}
 function primary(q){const r=q.resultado||{},d=q.datos||{},rec=r.recomendacion;
   const off=d.dp===''||d.dp==null?null:+d.dp, min=(r.dp==null||r.dp==='')?null:+r.dp;
   if(rec==='aprobado')return {t:'🟢 '+tr('Approve as SAL suggests / Aprobar como sugiere SAL'),c:'g',a:{decision:'aprobado',dp:null,nota:'',razon:''}};
   if(rec==='aprobado_condiciones'&&min!=null&&(off==null||min>off))return {t:'🟡 '+tr('Approve if down payment is ' +money(min)+' / Aprobar si el enganche es '+money(min)),c:'y',a:{decision:'aprobado_condiciones',dp:min,nota:tr('Per SAL: down payment '+money(min)+' / Según SAL: enganche '+money(min)),razon:''}};
   if(rec==='externo')return {t:'↗ '+tr('Route external / Enviar a externo'),c:'x',a:{decision:'externo',dp:null,nota:'',razon:''}};
+  if(rec==='rechazado')return {t:'🔴 '+tr('Decline as SAL suggests / Rechazar como sugiere SAL'),c:'r',a:{decision:'rechazado',dp:null,nota:'',razon:'Per SAL'}};
   return null;}
 function panelHtml(q){const p=PANEL[q.id]; if(!p)return '';
   const d=q.datos||{},r=q.resultado||{};
