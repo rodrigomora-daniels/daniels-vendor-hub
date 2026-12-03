@@ -48,6 +48,8 @@
   .sg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
   .sg span{border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;border:1px solid}
   .sg .g{background:#E7F6EA;color:#1E7A3A;border-color:#9AD3A8}.sg .y{background:#FFF6DD;color:#8A6200;border-color:#EBCB76}.sg .r{background:#FDE7E5;color:#B3261E;border-color:#EFA8A2}
+  .ctx{border:2px solid #cfd7e3;border-radius:12px;padding:12px;margin:12px 0;background:#FAFBFD}.ctx h3{font-size:16px;color:var(--navy);margin:0 0 2px}
+  .cq2{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.cq2 button{border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600;cursor:pointer;min-height:36px}
   details.more{margin-top:10px}details.more>summary{cursor:pointer;font-size:14px;color:var(--gray);padding:6px 0}
 
   #cq .cqi{border:1px solid #dfe5ee;border-radius:10px;padding:12px;margin-bottom:10px;background:#fff}
@@ -97,6 +99,12 @@
         <button class="btn hide" type="button" id="read" style="margin-top:10px"></button>
         <p id="rmsg" role="status" style="margin-top:8px"></p>
       </div>
+      <div class="ctx" id="ctxbox">
+        <h3 id="h-ctx"></h3><p class="mut" id="p-ctx"></p>
+        <div class="cq2" id="ctxchips"></div>
+        <textarea id="nota" rows="3" maxlength="300"></textarea>
+        <button class="btn alt hide" type="button" id="rerun" style="margin-top:8px;width:100%"></button>
+      </div>
       <details id="manual"><summary id="l-manual" style="font-size:14px;margin:10px 0 6px;cursor:pointer"></summary>
       <div class="g2">
         <div><label id="l-fico"></label><input id="fico" type="number" inputmode="numeric" min="300" max="850"></div>
@@ -121,7 +129,7 @@
         <div class="g2"><div><label id="l-ing"></label><input id="ingreso" type="number" inputmode="decimal"></div><div><label id="l-deu"></label><input id="deudas" type="number" inputmode="decimal"></div></div>
         <div class="g2"><div><label id="l-dti"></label><input id="dti" type="number" inputmode="decimal" min="0" max="200"></div><div><label id="l-util"></label><input id="util" type="number" inputmode="decimal" min="0" max="100"></div></div>
         <label id="l-ref"></label><input id="ref" maxlength="30">
-        <label id="l-nota"></label><textarea id="nota" rows="2" maxlength="300"></textarea>
+        <label id="l-nota" class="hide"></label>
       </details>
       <button class="btn" id="go" style="margin-top:6px"></button>
       <p id="msg" role="status" style="margin-top:8px"></p>
@@ -137,8 +145,8 @@
       <div class="kv" id="rkv"></div>
       <div class="sug hide" id="rsug"></div>
       <div id="rwarn"></div>
-      <ul class="rc" id="rcodes"></ul></details>
-      <div class="sug hide" id="rexp" style="background:#F3F6FB"></div>
+      <ul class="rc" id="rcodes"></ul>
+      <div class="sug hide" id="rexp" style="background:#F3F6FB"></div></details>
       <p class="legal" id="rlegal"></p>
       <h2 style="margin-top:14px" id="h-dec"></h2>
       <div class="dec" id="decb"></div>
@@ -172,10 +180,10 @@ const T={
  'l-motivo':'Why is this an exception? / ¿Por qué es excepción?',
  'l-bad':'Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante','l-az':'Auto-Zone sale / Venta Auto-Zone','l-ex':'Existing customer / Cliente existente',
  'l-det':'Rule details and reason codes / Detalle de la regla y códigos','l-more':'More detail (optional) / Más detalle (opcional)','l-ing':'Monthly income ($) / Ingreso mensual ($)','l-deu':'Monthly debts ($) / Deudas mensuales ($)','l-dti':'Debt-to-income % (from the credit report) / DTI % (del reporte de crédito)','l-util':'Card utilization % / Utilización de tarjetas %','l-ref':'Short reference (no names) / Referencia corta (sin nombres)','l-nota':'Note — SAL reads it (e.g. no FICO because of an SSN change, paid prior Daniels accounts, co-signer, verified income) / Nota — SAL la lee (p. ej. sin FICO por cambio de SSN, pagó cuentas previas con Daniels, cofirmante, ingreso comprobado)',
- 't-drop':'Paste or attach screenshots (Infinity, TRW) / Pega o adjunta capturas (Infinity, TRW)','s-drop':'Press Ctrl+V (or Cmd+V) anywhere on this page, drop images here, or use the button. SAL reads them and fills the form below; you confirm. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra imágenes aquí o usa el botón. SAL las lee y llena el formulario; tú confirmas. Las imágenes no se guardan.',
+ 't-drop':'1 · Paste or attach screenshots (Infinity, TRW) / 1 · Pega o adjunta capturas (Infinity, TRW)','s-drop':'Press Ctrl+V (or Cmd+V) anywhere on this page, drop images here, or use the button. SAL reads them and fills the form below; you confirm. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra imágenes aquí o usa el botón. SAL las lee y llena el formulario; tú confirmas. Las imágenes no se guardan.',
  's-txt':'Tip: if you can select and copy the text of the TRW or Infinity screen, just paste it with Ctrl+V — that is the most accurate. Also accepts PDF. / Tip: si puedes seleccionar y copiar el texto de la pantalla del TRW o Infinity, pégalo con Ctrl+V — es lo más exacto. También acepta PDF.',
  'attach':'📎 Attach screenshots / Adjuntar capturas','read':'Read screenshots / Leer capturas',
- 'go':'Ask SAL / Consultar a SAL','h-res':'SAL recommends / SAL recomienda','h-dec':'What did you decide? / ¿Qué decidiste?',
+ 'go':'3 · Ask SAL / 3 · Consultar a SAL','h-res':'3 · SAL\'s answer / 3 · Respuesta de SAL','h-ctx':'2 · Anything the files do not show? (optional) / 2 · ¿Algo que los archivos no muestran? (opcional)','p-ctx':'Write it like you would tell a coworker. SAL reads it and tells you how it changed the answer. / Escríbelo como se lo dirías a un compañero. SAL lo lee y te dice cómo cambió la respuesta.','rerun':'Update SAL\'s answer with this note / Actualizar la respuesta de SAL con esta nota','h-dec':'What did you decide? / ¿Qué decidiste?',
  'h-cases':'Recent cases (7 days) / Casos recientes (7 días)','p-cases':'Visible to all credit approvers. / Visible para todos los aprobadores de crédito.','h-stats':'Agreement with the algorithm (90 days) / Coincidencia con el algoritmo (90 días)',
  'rlegal':'SAL recommends; you decide. Rules come from the Infinity X090 quick guide (Nov 17, 2026). Estimated payments use prescreener APRs and are not an offer. If you decline or change terms, record the real reason; adverse-action notices stay with the approver. / SAL recomienda; tú decides. Las reglas vienen de la guía rápida X090 de Infinity (17 nov 2026). Los pagos estimados usan APR del prescreener y no son una oferta. Si niegas o cambias términos, registra el motivo real; los avisos de acción adversa siguen siendo del aprobador.'
 };
@@ -204,7 +212,7 @@ function vdHtml(r){const v=r.veredicto; if(!v)return '';
    +(v.senales&&v.senales.length?'<div class="sg" data-no-i18n>'+v.senales.map(x=>'<span class="'+x.lv+'" title="'+esc2(bi(x.why))+'">'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</span>').join('')+'</div>':'');}
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US');
 function showRes(r){
-  CUR=r; $('res').classList.remove('hide');
+  CUR=r; $('res').classList.remove('hide'); $('rerun').classList.remove('hide');
   const b=$('rbadge'); b.className='badge b-'+r.recomendacion; b.textContent=tr(REC[r.recomendacion]||r.recomendacion);
   $('rrule').textContent=r.regla?('· '+r.regla):''; $('rrule2').textContent=r.regla?(tr('Rule / Regla')+': '+r.regla):'';
   $('rvd').innerHTML=vdHtml(r); $('rtop').classList.toggle('hide',!!r.veredicto); $('rmore').open=!r.veredicto;
@@ -219,6 +227,10 @@ function showRes(r){
   qReset(true); $('dmsg').textContent=''; $('res').scrollIntoView({behavior:'smooth'}); loadExp();
 }
 
+const NCH=[['No FICO (SSN change) / Sin FICO (cambió de SSN)','Sin FICO por cambio de SSN. '],['Paid prior Daniels accounts / Pagó cuentas anteriores con Daniels','Pagó cuentas anteriores con Daniels a tiempo. '],['Co-signer / Cofirmante','Tiene cofirmante. '],['Income verified / Ingreso comprobado','Ingreso comprobado. ']];
+$('ctxchips').innerHTML=NCH.map((c,i)=>`<button type="button" data-i="${i}" data-no-i18n>${tr(c[0])}</button>`).join('');
+$('ctxchips').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; const t=NCH[+b.dataset.i][1], n=$('nota'); if(n.value.indexOf(t.trim())<0) n.value=(n.value?n.value.replace(/\s*$/,' '):'')+t; n.focus();});
+$('rerun').addEventListener('click',()=>{ $('go').click(); });
 // Historical experience (anonymous aggregates from Infinity quotations 2023-2026). Informational only: it is never a credit rule.
 async function loadExp(){
   const el=$('rexp'); el.classList.add('hide'); el.textContent='';
@@ -370,7 +382,7 @@ function resetCase(){
   ['bad','autozone','existente'].forEach(i=>{$(i).checked=false;});
   ['rmsg','msg','dmsg'].forEach(i=>{$(i).textContent='';$(i).className='';});
   const o=$('ocrtxt'); if(o) o.remove();
-  $('manual').open=false; $('res').classList.add('hide'); $('rexp').classList.add('hide'); $('go').disabled=false; $('read').disabled=false;
+  $('manual').open=false; $('res').classList.add('hide'); $('rerun').classList.add('hide'); $('rexp').classList.add('hide'); $('go').disabled=false; $('read').disabled=false;
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('newcase').onclick=$('newcase2').onclick=resetCase;
