@@ -38,6 +38,7 @@
   .mine .c b{display:block;font-size:12px;color:#E8C878;margin-bottom:3px}
   .mine .c.t{outline:2px solid var(--gold)}
   .mine .c.o{opacity:.55}
+  .rh{font:700 18px Georgia,'Times New Roman',serif;padding:12px 14px;border-bottom:1px solid #e3e7ee;color:#1E2735}
   .sc{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.08);overflow:auto;max-height:calc(100vh - 120px)}
   table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px;table-layout:fixed}
   th,td{border-bottom:1px solid #e3e7ee;border-right:1px solid #e3e7ee;padding:0;text-align:center;vertical-align:middle}
@@ -245,8 +246,77 @@ async function load(){
   try{S=await DH.rpc('horarios_ver',{p_tienda:TIENDA,p_semana:SEM});}
   catch(e){$('view').innerHTML='<div class="empty">'+esc(tr('Could not load the schedule. / No se pudo cargar el horario.'))+'</div>';return;}
   if(S&&S.tienda){TIENDA=S.tienda;SEM=S.semana;}
+  R=null;
+  if(S&&S.tienda==='WH'){try{R=await DH.rpc('horarios_rutas_ver',{p_semana:S.semana});}catch(e){R=null;}if(R&&R.error)R=null;}
   render();
 }
+
+/* ---- WH: routes and drivers board (manual, by the WH managers) ---- */
+let R=null, WHT='staff';
+function whTabs(){
+  if(!S||S.tienda!=='WH')return '';
+  return `<div class="stores noprint" style="margin-bottom:10px"><button class="${WHT==='staff'?'on':''}" onclick="pickWH('staff')">${esc(tr('👥 Staff / Personal'))}</button><button class="${WHT==='rutas'?'on':''}" onclick="pickWH('rutas')">${esc(tr('🚚 Routes and drivers / Rutas y choferes'))}</button></div>`;
+}
+function pickWH(k){WHT=k;render();}
+function rutasHtml(){
+  if(!S||S.tienda!=='WH'||!R)return '';
+  const ed=!!R.puede_editar, T=todayS(), dn=DAYN(), days=S.dias, rs=R.rutas||[];
+  let h=`<div class="sc rutas">`;
+  if(!rs.length){h+=`<div class="empty" style="padding:16px">${esc(tr(ed?'No routes yet. Add the first one. / Aún no hay rutas. Agrega la primera.':'No routes posted yet. / Aún no hay rutas publicadas.'))}</div>`;}
+  else{
+    h+=`<table><thead><tr><th class="nm">${esc(tr('Route / Ruta'))}</th>${days.map((d,i)=>`<th class="${d.d===T?'t':''}" data-no-i18n>${esc(dn[i])}<small>${esc(fd(d.d,{month:'short',day:'numeric'}))}</small></th>`).join('')}</tr></thead><tbody>`;
+    rs.forEach(r=>{
+      h+=`<tr><td class="nm">${ed?`<button class="nm" onclick="openRuta('${r.id}')" data-no-i18n>${esc(r.nombre)}</button>`:`<span class="nm" data-no-i18n>${esc(r.nombre)}</span>`}</td>`;
+      days.forEach(d=>{
+        const c=(r.celdas||{})[d.d], cls=(d.d===T?'today':'');
+        const sty=c?`background:${hue(c.toLowerCase())}`:'', inner=c?esc(c):(ed?'+':''), cc='cell'+(c?'':' empty');
+        h+=`<td class="c ${cls}">${ed?`<button class="${cc}" style="${sty}" onclick="openRCell('${r.id}','${d.d}')" data-no-i18n aria-label="${esc(r.nombre+' '+d.d)}">${inner}</button>`:`<div class="${cc} ro" style="${sty}" data-no-i18n>${inner}</div>`}</td>`;
+      });
+      h+='</tr>';
+    });
+    h+='</tbody></table>';
+  }
+  if(ed)h+=`<div class="addrow"><button class="btn" onclick="openRuta(null)">${esc(tr('+ Add route / + Agregar ruta'))}</button></div>`;
+  return h+'</div>';
+}
+function openRuta(id){
+  const r=id?R.rutas.find(x=>x.id===id):null;
+  EDIT={rt:id};
+  showDlg(`<h2>${esc(tr(id?'Edit route / Editar ruta':'Add route / Agregar ruta'))}</h2>
+  <label for="rt-n">${esc(tr('Route name / Nombre de la ruta'))}</label><input id="rt-n" maxlength="40" value="${esc(r?r.nombre:'')}" placeholder="Route 1">
+  <div class="err hide" id="f-e"></div>
+  <div class="acts"><button class="btn pri" onclick="saveRuta()">${esc(tr('Save / Guardar'))}</button>
+  ${id?`<button class="btn" onclick="moveRuta(-1)" aria-label="Up">↑</button><button class="btn" onclick="moveRuta(1)" aria-label="Down">↓</button><button class="btn d" id="rdelb" onclick="delRuta()">${esc(tr('Remove / Quitar'))}</button>`:''}
+  <button class="btn" onclick="closeDlg()">${esc(tr('Cancel / Cancelar'))}</button></div>`);
+}
+async function saveRuta(){const r=await call('horarios_ruta_guardar',{p_id:EDIT.rt||null,p_nombre:$('rt-n').value});if(r){closeDlg();await load();}}
+async function moveRuta(d){const r=await call('horarios_ruta_mover',{p_id:EDIT.rt,p_dir:d});if(r){closeDlg();await load();}}
+async function delRuta(){
+  const b=$('rdelb');if(!ASK){ASK=true;b.textContent=tr('Tap again to remove / Toca otra vez para quitar');return;}
+  ASK=false;const r=await call('horarios_ruta_borrar',{p_id:EDIT.rt});if(r){closeDlg();await load();}
+}
+function openRCell(rid,day){
+  const r=R.rutas.find(x=>x.id===rid);
+  EDIT={rid,day,days:new Set([day]),v:(r.celdas||{})[day]||''};
+  drawRCell();
+}
+function drawRCell(){
+  const E=EDIT, r=R.rutas.find(x=>x.id===E.rid), dn=DAYN(), idx=S.dias.findIndex(d=>d.d===E.day), ch=(R.choferes||[]).slice(0,8);
+  showDlg(`<h2 data-no-i18n>${esc(r.nombre)}</h2><div class="sub" data-no-i18n>${esc(dn[idx])} ${esc(fd(E.day,{month:'short',day:'numeric'}))}</div>
+  <label for="rc-n">${esc(tr('Driver / Chofer'))}</label><input id="rc-n" maxlength="60" list="rc-l" autocomplete="off" value="${esc(E.v)}" oninput="EDIT.v=this.value"><datalist id="rc-l">${(R.choferes||[]).map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  ${ch.length?`<label>${esc(tr('Recent drivers / Choferes recientes'))}</label><div class="chips">${ch.map((c,i)=>`<button class="chip" data-i="${i}" onclick="pickChofer(+this.dataset.i)" data-no-i18n>${esc(c)}</button>`).join('')}</div>`:''}
+  <label>${esc(tr('Apply to / Aplicar a'))}</label><div class="chips">${S.dias.map((d,i)=>`<button class="chip ${E.days.has(d.d)?'on':''}" data-d="${d.d}" onclick="togRDay(this.dataset.d)" data-no-i18n>${esc(dn[i])} ${esc(fd(d.d,{day:'numeric'}))}</button>`).join('')}</div>
+  <div class="err hide" id="f-e"></div>
+  <div class="acts"><button class="btn pri" onclick="saveRCell()">${esc(tr('Save / Guardar'))}</button><button class="btn d" onclick="clearRCell()">${esc(tr('Clear / Borrar'))}</button><button class="btn" onclick="closeDlg()">${esc(tr('Cancel / Cancelar'))}</button></div>`);
+}
+function pickChofer(i){EDIT.v=(R.choferes||[])[i]||'';drawRCell();}
+function togRDay(d){const s=EDIT.days;if(s.has(d)){if(s.size>1)s.delete(d);}else s.add(d);drawRCell();}
+async function saveRCell(){
+  const v=(($('rc-n')||{}).value||'').trim();
+  if(!v){errBox(tr('Type the driver name, or tap Clear. / Escribe el nombre del chofer, o toca Borrar.'));return;}
+  const r=await call('horarios_ruta_celda',{p_ruta:EDIT.rid,p_dias:[...EDIT.days],p_chofer:v});if(r){closeDlg();await load();}
+}
+async function clearRCell(){const r=await call('horarios_ruta_celda',{p_ruta:EDIT.rid,p_dias:[...EDIT.days],p_chofer:null});if(r){closeDlg();await load();}}
 function nav(n){
   if(!S||!S.semana)return;
   if(n===0){SEM=null;}else{SEM=addD(S.semana,n);}
@@ -260,7 +330,7 @@ function render(){
   const st=$('stores');
   if(S.tiendas.length>1){st.classList.remove('hide');st.innerHTML=S.tiendas.map(t=>`<button class="${t===S.tienda?'on':''}" data-no-i18n data-t="${esc(t)}" onclick="pickStore(this.dataset.t)">${esc(t)}</button>`).join('');}else st.classList.add('hide');
   const end=addD(S.semana,6);
-  $('wt').innerHTML=`${esc(fd(S.semana,{month:'short',day:'numeric'}))} – ${esc(fd(end,{month:'short',day:'numeric',year:'numeric'}))} ${S.puede_editar?`<span class="pill ${S.publicado?'pub':'draft'}">${esc(tr(S.publicado?'Published / Publicado':'Draft / Borrador'))}</span>`:''}<small>${esc(S.tienda)}</small>`;
+  $('wt').innerHTML=`${esc(fd(S.semana,{month:'short',day:'numeric'}))} – ${esc(fd(end,{month:'short',day:'numeric',year:'numeric'}))} ${S.puede_editar&&!(S.tienda==='WH'&&WHT==='rutas')?`<span class="pill ${S.publicado?'pub':'draft'}">${esc(tr(S.publicado?'Published / Publicado':'Draft / Borrador'))}</span>`:''}<small>${esc(S.tienda)}</small>`;
   // tools
   const tl=$('tools');
   if(S.puede_editar||S.puede_gestores){
@@ -272,9 +342,12 @@ function render(){
       +`<button class="btn" onclick="window.print()">${esc(tr('Print / Imprimir'))}</button>`
       +(S.puede_gestores?`<button class="btn" onclick="openGest()">${esc(tr('Who can edit / Quién puede editar'))}</button>`:'');
   }else{tl.classList.remove('hide');tl.innerHTML=`<button class="btn" onclick="window.print()">${esc(tr('Print / Imprimir'))}</button>`;}
+  if(S.tienda==='WH'&&WHT==='rutas'){
+    tl.innerHTML=((R&&R.puede_editar)?`<button class="btn" onclick="copyPrev()">${esc(tr('Copy previous week / Copiar semana anterior'))}</button>`:'')+`<button class="btn" onclick="window.print()">${esc(tr('Print / Imprimir'))}</button>`;
+    $('view').innerHTML=whTabs()+(R?rutasHtml():'<div class="empty">'+esc(tr('Could not load the routes. / No se pudieron cargar las rutas.'))+'</div>');return;}
   const rows=S.filas||[];
   if(!rows.length&&!S.puede_editar){
-    $('view').innerHTML='<div class="empty">'+esc(tr(S.publicado?'Nothing scheduled this week. / No hay nada programado esta semana.':'This week’s schedule is not published yet. Ask your manager. / El horario de esta semana aún no está publicado. Pregunta a tu gerente.'))+'</div>';return;}
+    $('view').innerHTML=whTabs()+'<div class="empty">'+esc(tr(S.publicado?'Nothing scheduled this week. / No hay nada programado esta semana.':'This week’s schedule is not published yet. Ask your manager. / El horario de esta semana aún no está publicado. Pregunta a tu gerente.'))+'</div>';return;}
   const T=todayS(), dn=DAYN(), days=S.dias;
   const mine=rows.find(r=>S.mi_roster_id&&r.roster_id===S.mi_roster_id);
   let h='';
@@ -301,7 +374,7 @@ function render(){
   h+=`</tbody><tfoot><tr><td class="nm">${esc(tr('Working / Trabajando'))}</td>${days.map(d=>`<td data-no-i18n>${rows.filter(r=>{const c=(r.celdas||{})[d.d];return c&&!c.libre;}).length}</td>`).join('')}</tr></tfoot></table>`;
   if(S.puede_editar)h+=`<div class="addrow"><button class="btn" onclick="openRow(null)">${esc(tr('+ Add person / + Agregar persona'))}</button></div>`;
   h+='</div>';
-  $('view').innerHTML=h;
+  $('view').innerHTML=whTabs()+h;
 }
 function pickStore(t){TIENDA=t;SEM=S.semana;load();}
 
@@ -409,7 +482,7 @@ async function copyPrev(){
   showDlg(`<h2>${esc(tr('Copy previous week / Copiar semana anterior'))}</h2><div class="sub">${esc(tr('This replaces everything in this week and turns it back into a draft. / Esto reemplaza todo en esta semana y la regresa a borrador.'))}</div>
   <div class="err hide" id="f-e"></div><div class="acts"><button class="btn pri" onclick="doCopy()">${esc(tr('Copy / Copiar'))}</button><button class="btn" onclick="closeDlg()">${esc(tr('Cancel / Cancelar'))}</button></div>`);
 }
-async function doCopy(){const r=await call('horarios_copiar',{p_tienda:S.tienda,p_desde:addD(S.semana,-7),p_a:S.semana});if(r){closeDlg();await load();}}
+async function doCopy(){const r=await call('horarios_copiar',{p_tienda:S.tienda,p_desde:addD(S.semana,-7),p_a:S.semana});if(r){if(S.tienda==='WH')await call('horarios_rutas_copiar',{p_desde:addD(S.semana,-7),p_a:S.semana});closeDlg();await load();}}
 
 
 /* ---- Bulk upload from Excel ---- */
