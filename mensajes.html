@@ -298,7 +298,12 @@ function body(m){
   const flushT=()=>{if(buf.length){out+=bodyTxt(m,buf.join('\n'))+(tb.length?'':'');buf=[];}};
   const flushB=()=>{ if(!tb.length)return;
     const w=tb.map(l=>tblCells(l).length);
-    if(tb.length>=2&&Math.max(...w)>=2&&Math.min(...w)>=2){flushT(); out+=tblHTML(tb.map(tblCells));}
+    if(tb.length>=2&&Math.max(...w)>=2&&Math.min(...w)>=2){
+      /* a comment typed on the same line as the header ("...price tags to match. SKU<tab>Brand...") is split off as text */
+      const h0=tblCells(tb[0]), c0=h0[0]; let lead='';
+      if(tb[0].indexOf('\t')>=0&&c0.length>24){const k=[...c0.matchAll(/[.!?:]\s+/g)].pop(); let cut=k?k.index+k[0].length:c0.lastIndexOf(' ')+1; if(cut>0&&cut<c0.length){lead=c0.slice(0,cut).trim(); h0[0]=c0.slice(cut).trim();}}
+      if(lead)buf.push(lead); flushT();
+      const rows=tb.map(tblCells); rows[0]=h0; out+=tblHTML(rows);}
     else buf.push(...tb);
     tb=[]; };
   lines.forEach(l=>{ if(tblCells(l)){ if(!tb.length&&buf.length){flushT();} tb.push(l);} else { if(tb.length)flushB(); buf.push(l);} });
