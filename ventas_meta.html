@@ -247,7 +247,7 @@ function pArr(s){return s.size?[...s]:null}
 async function pFetch(){
   const my=++PN.seq, s=PN.s; $('pn-out').classList.add('busy');
   try{
-    const r=await DH.rpc('ventas_panel',{p_desde:s.desde||null,p_hasta:s.hasta||null,p_tiendas:pArr(s.tiendas),p_codigos:s.vend?[s.vend]:null,p_dows:pArr(s.dows),p_meses:pArr(s.meses),p_anios:pArr(s.anios),p_grupo:s.grupo});
+    const r=await DH.rpcR('ventas_panel',{p_desde:s.desde||null,p_hasta:s.hasta||null,p_tiendas:pArr(s.tiendas),p_codigos:s.vend?[s.vend]:null,p_dows:pArr(s.dows),p_meses:pArr(s.meses),p_anios:pArr(s.anios),p_grupo:s.grupo});
     if(my!==PN.seq)return; PN.D=r||{error:'x'}; if(PN.D&&PN.D.hoy)PN.hoy=PN.D.hoy;
     if(PN.D&&PN.D.rows){const km=PN.D.kmeta||{serv:10,pb:8},g=(v,n,m)=>(v!=null&&n>0&&m>0)?v/m*100:null,add=r=>{const nt=+r.neto||0;r.sg=nt>0?g((+r.serv||0)/nt*100,1,km.serv):null;r.pg=nt>0?g((+r.pb||0)/nt*100,1,km.pb):null};PN.D.rows.forEach(add);if(PN.D.total){const t=PN.D.total;t.sg=t.neto>0?(t.serv/t.neto*100)/km.serv*100:null;t.pg=t.neto>0?((t.pb||0)/t.neto*100)/km.pb*100:null;}}
   }catch(e){if(my!==PN.seq)return; PN.D={error:'x'}}
@@ -315,7 +315,7 @@ function pPdf(){if(!PN.D||PN.D.error||!PN.D.descargar)return;document.body.class
 /* ---- hour by hour ---- */
 const HRS=[10,11,12,13,14,15,16,17,18,19,20,21,22];
 async function hFetch(){
-  const my=++PN.hseq; try{const r=await DH.rpc('ventas_horas',{p_fecha:PN.hfecha||null}); if(my!==PN.hseq)return; PN.hr=r&&!r.error?r:null; if(r&&r.hoy&&!PN.hfecha)PN.hfecha=r.fecha}catch(e){PN.hr=null} hRender();
+  const my=++PN.hseq; try{const r=await DH.rpcR('ventas_horas',{p_fecha:PN.hfecha||null}); if(my!==PN.hseq)return; PN.hr=r&&!r.error?r:null; if(r&&r.hoy&&!PN.hfecha)PN.hfecha=r.fecha}catch(e){PN.hr=null} hRender();
 }
 function hRender(){
   const box=$('hr-out'); if(!box)return; const H=PN.hr; if(!H){box.innerHTML=`<div class="empty">${esc(T('Could not load the hourly view.','No se pudo cargar la vista por hora.'))}</div>`;return}
@@ -353,9 +353,9 @@ function hKpi(L,H){
   return `<h3 style="margin:16px 0 6px">${esc(T('Services and Profit Booster penetration','Penetración de servicios y Profit Booster'))}</h3><div style="display:flex;flex-wrap:wrap;gap:10px">${cards}</div>`+(rows?`<div class="tw" style="margin-top:10px"><table class="xt"><thead><tr><th>${esc(T('Seller','Vendedor'))}</th><th>${esc(T('Store','Tienda'))}</th><th class="r">${esc(T('Net sales','Venta neta'))}</th><th class="r">${esc(T('Services','Servicios'))}</th><th class="r">Profit Booster</th><th class="r">${esc(T('Svc % of goal','% serv. de meta'))}</th><th class="r">${esc(T('PB % of goal','% PB de meta'))}</th></tr></thead><tbody>${rows}</tbody></table></div>`:'')+`<div class="note">${esc(T('Penetration = dollars of services or Profit Booster ÷ net sales dollars. Red = below goal. Sellers who are behind get a friendly push in the afternoon.','Penetración = dólares de servicios o Profit Booster ÷ venta neta. Rojo = abajo de la meta. Los vendedores que van abajo reciben un aviso amigable por la tarde.'))}</div>`;
 }
 function hDay(n){PN.hfecha=addDays(PN.hfecha||PN.hoy,n);hFetch()}
-async function pnLoad(){try{PN.opc=await DH.rpc('ventas_reporte_opc')}catch(e){PN.opc=null} if(PN.opc&&!PN.opc.error){} pPaint(); await pFetch()}
+async function pnLoad(){try{PN.opc=await DH.rpcR('ventas_reporte_opc')}catch(e){PN.opc=null} if(PN.opc&&!PN.opc.error){} pPaint(); await pFetch()}
 async function pnInit(){
-  try{PN.opc=await DH.rpc('ventas_reporte_opc')}catch(e){PN.opc=null}
+  try{PN.opc=await DH.rpcR('ventas_reporte_opc')}catch(e){PN.opc=null}
   if(!PN.opc||PN.opc.error){show(T('You do not have access to this report.','No tienes acceso a este reporte.'));return}
   $('pn').classList.remove('hide'); $('hr').classList.remove('hide');
   await hFetch(); PN.hoy=PN.hr?PN.hr.hoy:new Date().toISOString().slice(0,10);

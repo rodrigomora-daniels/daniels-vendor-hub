@@ -57,6 +57,45 @@
       return out;
     },
 
+    // READ-ONLY rpc with automatic retry (network blips, 5xx, DB timeouts) and a last-good-value fallback.
+    // Never use for writes. On final failure it returns the last successful result (DH.staleAt[name] = ms timestamp)
+    // instead of throwing, so screens keep showing data rather than blanking out.
+    staleAt: {},
+    rpcR: async function (name, params, opts) {
+      opts = opts || {};
+      var tries = opts.tries || 3, delays = [600, 1800, 3500], emp = DH.emp(), ck = 'dhc_c:' + (emp && emp.id || '') + ':' + name + ':' + JSON.stringify(params || {});
+      var last;
+      for (var i = 0; i < tries; i++) {
+        try {
+          var out = await DH.rpc(name, params);
+          if (out && !Array.isArray(out) && out.error && out.error !== 'forbidden' && out.error !== 'auth') throw new Error('rpc ' + out.error);
+          delete DH.staleAt[name]; DH.stalePill();
+          try { localStorage.setItem(ck, JSON.stringify({ t: Date.now(), v: out })); } catch (e) {}
+          return out;
+        } catch (e) {
+          last = e;
+          if (/Session expired/.test(String(e.message)) || e.status === 401 || e.status === 403 || e.status === 400 || e.status === 404) break;
+          if (i < tries - 1) await new Promise(function (r) { setTimeout(r, delays[i]); });
+        }
+      }
+      try {
+        var c = JSON.parse(localStorage.getItem(ck) || 'null');
+        if (c && c.v !== undefined && Date.now() - c.t < 12 * 3600 * 1000) { DH.staleAt[name] = c.t; DH.stalePill(); return c.v; }
+      } catch (e) {}
+      throw last;
+    },
+
+    stalePill: function () {
+      try {
+        var ks = Object.keys(DH.staleAt), el = document.getElementById('dh-stale');
+        if (!ks.length) { if (el) el.remove(); return; }
+        var t = Math.min.apply(null, ks.map(function (k) { return DH.staleAt[k]; })), es = localStorage.getItem('dh_lang') === 'es';
+        var hm = new Date(t).toLocaleTimeString(es ? 'es-US' : 'en-US', { hour: 'numeric', minute: '2-digit' });
+        if (!el) { el = document.createElement('div'); el.id = 'dh-stale'; el.setAttribute('role', 'status'); el.style.cssText = 'position:fixed;left:50%;bottom:12px;transform:translateX(-50%);background:#1B3A6B;color:#fff;font:12px/1.3 system-ui,sans-serif;padding:6px 12px;border-radius:14px;z-index:9999;box-shadow:0 2px 8px rgba(0,0,0,.25);max-width:92vw;text-align:center'; document.body.appendChild(el); }
+        el.textContent = es ? 'Reconectando… mostrando datos de las ' + hm : 'Reconnecting… showing data from ' + hm;
+      } catch (e) {}
+    },
+
     expired: function () {
       DH.clear();
       if (!/index\.html$|\/next\/?$/.test(location.pathname)) { location.href = 'index.html?expired=1'; }

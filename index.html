@@ -1771,7 +1771,7 @@ async function _renderMeCard(){
       if(next.length)body+=(today.length?'':'<div class="msub" style="margin-bottom:4px">'+T('Coming up this week','Esta semana')+'</div>')+next.map(function(x){return '<div class="mrow"><span>🎈 '+meEsc(x.nombre)+'</span><b>'+fd(x)+'</b></div>'}).join('');
     } else body='<div style="text-align:center;padding:4px 0"><div style="font-size:36px;line-height:1" aria-hidden="true">🎂</div><div class="msub" style="margin-top:6px">'+T('No birthdays this week.','No hay cumpleaños esta semana.')+(d.mi_cumple?'':' '+T('Add yours in ⚙ so the team can celebrate with you.','Agrega el tuyo en ⚙ para que el equipo lo celebre contigo.'))+'</div></div>';
   } else {
-    var r=null; try{r=await DH.rpc('ventas_meta',{p_fecha:null,p_hora:null,p_demo:false})}catch(e){}
+    var r=null; try{r=await DH.rpcR('ventas_meta',{p_fecha:null,p_hora:null,p_demo:false})}catch(e){}
     var $=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
     if(!r||r.error||!r.tiendas||!r.tiendas.length||r.hora_max==null){body='<div class="msub">'+T('No sales data for today yet.','Aún no hay datos de ventas de hoy.')+'</div>'}
     else{
@@ -1882,7 +1882,7 @@ async function ventasDetalle(b){
   m.appendChild(box); document.body.appendChild(m);
   var head=box.firstChild.outerHTML;
   try{
-    var r=await DH.rpc('ventas_detalle',{p_fecha:f,p_tienda:t,p_codigo:c||''});
+    var r=await DH.rpcR('ventas_detalle',{p_fecha:f,p_tienda:t,p_codigo:c||''});
     if(!r||r.error){box.innerHTML=head+'<div style="margin-top:10px">'+T('You do not have access to this detail.','No tienes acceso a este detalle.')+'</div>';return}
     var tm=''; try{if(r.corrida)tm=new Date(r.corrida).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})}catch(e){}
     var fa=r.facturas||[], tot=0; fa.forEach(function(x){tot+=+x.neto||0});
@@ -1909,7 +1909,7 @@ async function loadCmpCard(){
   var el=document.getElementById('cmp-card'); if(!el)return;
   if(!CMPCARD_ON){el.classList.add('hide');return}
   try{
-    var r=await DH.rpc('ventas_comparar');
+    var r=await DH.rpcR('ventas_comparar');
     if(!r||r.error||r.vacio||!r.tiendas){el.classList.add('hide');return}
     var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
     var $=function(n){return n==null?'—':(n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US')};
@@ -1955,7 +1955,7 @@ async function domeCmp(fecha,codes){
   var chip=function(on,fn,t){return '<button type="button" class="dmk'+(on?' on':'')+'" aria-pressed="'+on+'" onclick="'+fn+'">'+t+'</button>'};
   var chips='<div>'+(DMC.codes.length>1?chip(!DMC.t,"dmcSet('t','')",T('All','Todas'))+DMC.codes.map(function(c){return chip(DMC.t===c,"dmcSet('t','"+c+"')",nm[c]||c)}).join(''):'')+'</div><div>'
     +(near?chip(DMC.w==='season',"dmcSet('w','season')",T('Thanksgiving 5 days (Thu–Mon)','5 días de Thanksgiving (jue–lun)')):'')+chip(DMC.w==='7',"dmcSet('w','7')",T('7 days','7 días'))+chip(DMC.w==='mes',"dmcSet('w','mes')",T('This month','Este mes'))+'</div>';
-  var q=null; try{q=await DH.rpc('ventas_panel',{p_desde:d0,p_hasta:d1,p_tiendas:DMC.t?[DMC.t]:null,p_grupo:'dia'})}catch(e){}
+  var q=null; try{q=await DH.rpcR('ventas_panel',{p_desde:d0,p_hasta:d1,p_tiendas:DMC.t?[DMC.t]:null,p_grupo:'dia'})}catch(e){}
   if(!q||q.error||!q.rows||!q.rows.length){box.innerHTML='';return}
   var R=q.rows, n=R.length, W=320, H=150, pl=4, pr=4, pt=16, pb=24, gw=(W-pl-pr)/n, bw=Math.max(2,Math.min(15,gw*.38));
   var mx=1; R.forEach(function(r){mx=Math.max(mx,+r.neto||0,+r.ly||0)}); mx*=1.12;
@@ -1991,11 +1991,11 @@ function $$(n){return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('e
 async function loadDomeCard(){
   var el=document.getElementById('dome-card'); if(!el)return;
   try{
-    var r=await DH.rpc('ventas_mi',DMC.day?{p_fecha:DMC.day}:{});
+    var r=await DH.rpcR('ventas_mi',DMC.day?{p_fecha:DMC.day}:{});
     if(DMC.day&&r&&r.fecha===r.hoy)DMC.day=null;
     if(!r||r.error||r.vacio||(!r.yo&&!(r.gerente&&r.tiendas&&r.tiendas.length))){el.classList.add('hide');return}
     var _k=[r.corrida,r.fecha,r.ritmo,localStorage.getItem('dh_lang'),r.yo?r.yo.neto:'',DMC.t||'',DMC.day||'',(r.datos?1:0),(r.tiendas||[]).map(function(t){return t.v}).join(',')].join('|'); if(el.dataset.k===_k&&el.innerHTML&&!el.classList.contains('hide'))return;
-    var lyT={}; if(r.gerente){try{var _q=await DH.rpc('ventas_panel',{p_desde:r.fecha,p_hasta:r.fecha,p_grupo:'tienda'}); if(_q&&_q.rows)_q.rows.forEach(function(x){lyT[x.k]=+x.ly||0})}catch(e){}}
+    var lyT={}; if(r.gerente){try{var _q=await DH.rpcR('ventas_panel',{p_desde:r.fecha,p_hasta:r.fecha,p_grupo:'tienda'}); if(_q&&_q.rows)_q.rows.forEach(function(x){lyT[x.k]=+x.ly||0})}catch(e){}}
     var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
     var $=function(n){return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US')};
     var pace=(r.ritmo||0)*100, stale=r.fecha!==r.hoy, nav=!!DMC.day, fut=r.fecha>r.hoy;
@@ -2060,7 +2060,7 @@ async function loadGoalCard(){
   var el=document.getElementById('goal-card'); if(!el)return;
   try{
     var dm=''; try{dm=localStorage.getItem('dh_goal_demo')||''}catch(e){}
-    var r=await DH.rpc('ventas_meta',{p_fecha:dm||null,p_hora:null,p_demo:!!dm});
+    var r=await DH.rpcR('ventas_meta',{p_fecha:dm||null,p_hora:null,p_demo:!!dm});
     if(!r||r.error||!r.tiendas||!r.tiendas.length){el.classList.add('hide');return}
     var mv=0,v=0,ms=0,sv=0; r.tiendas.forEach(function(t){mv+=t.meta_v;v+=t.v;ms+=t.meta_s;sv+=t.s});
     var $=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
@@ -2095,7 +2095,7 @@ async function loadGoalCard(){
 async function loadSeasonCard(){
   var el=document.getElementById('season-card'); if(!el)return;
   try{
-    var r=await DH.rpc('ventas_temporada');
+    var r=await DH.rpcR('ventas_temporada');
     if(!r||r.error||!r.activa||!r.tiendas||!r.tiendas.length){el.classList.add('hide');return}
     var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
     var OPEN=laMidnight(r.inicio)+11*36e5, emp=!!r.empezo&&Date.now()>=OPEN; /* store opens 11 AM LA on day 1 */
