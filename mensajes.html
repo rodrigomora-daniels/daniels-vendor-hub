@@ -32,6 +32,10 @@
   .m{max-width:min(620px,86%);display:flex;flex-direction:column;align-self:flex-start}
   .m.me{align-self:flex-end;align-items:flex-end}
   .m .who{font:600 13px 'Segoe UI',Arial,sans-serif;color:var(--gray);margin:6px 4px 2px}
+  .tbw{overflow-x:auto;max-width:100%;margin:6px 0;border:1px solid #d5dbe6;border-radius:8px;background:#fff;-webkit-overflow-scrolling:touch}.tbw table{border-collapse:collapse;font-size:13.5px;line-height:1.35;white-space:normal;color:#1f2a3a;min-width:100%}.tbw th{background:#1B3A6B;color:#fff;font-weight:700;text-align:left;padding:6px 9px;white-space:nowrap}.tbw td{padding:5px 9px;border-top:1px solid #e6eaf1;white-space:nowrap}.tbw td.n{text-align:right;font-variant-numeric:tabular-nums}.tbw tr:nth-child(even) td{background:#f5f7fb}
+  .m.me .tbw{color:#1f2a3a}
+  .m .b:has(.tbw){max-width:100%}
+  @media(max-width:520px){.tbw table{font-size:12.5px}.tbw th,.tbw td{padding:4px 6px}}
   .m .b{background:#fff;border:1px solid #e1e6ee;border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;overflow-wrap:anywhere}
   .m.me .b{background:var(--navy);color:#fff;border-color:var(--navy);border-radius:14px 14px 4px 14px}
   .m .meta{font:13px 'Segoe UI',Arial,sans-serif;color:#8a94a3;margin:2px 4px;display:flex;gap:10px;align-items:center}
@@ -152,7 +156,7 @@
       <button type="button" class="atb cam" id="camb" onclick="$('phf').click()" aria-label="Attach a file / Adjuntar archivo">📎</button>
       <button type="button" class="atb mic" id="micb" data-voice="#txt" hidden aria-label="Dictate by voice / Dictar por voz">🎤</button>
       <input type="file" id="phf" accept="image/*,application/pdf" multiple class="hide" onchange="pickPhotos(this)">
-      <textarea id="txt" rows="1" maxlength="1500" placeholder="Write a message… / Escribe un mensaje…" aria-label="Message"></textarea>
+      <textarea id="txt" rows="1" maxlength="4000" placeholder="Write a message… / Escribe un mensaje…" aria-label="Message"></textarea>
       <button class="send" id="sendb" type="submit">Send / Enviar</button>
     </form>
   </section>
@@ -270,12 +274,36 @@ async function fetchMsgs(full){
   }catch(e){ if(full)showErr(tr('Could not load messages. / No se pudieron cargar los mensajes.')); }
   finally{BUSY=false;}
 }
-function body(m){
-  let h=esc(m.cuerpo);
+function bodyTxt(m,t){
+  let h=esc(t);
   (m.menciones||[]).forEach(n=>{const e=esc('@'+n);h=h.split(e).join('<span class="mt">'+e+'</span>');});
   h=h.replace(/(^|\s)(@(?:all|todos|todas))(?=\s|[.,;:!?)]|$)/gi,'$1<span class="mt">$2</span>');
   (GRP||[]).forEach(g=>{h=h.replace(new RegExp('(^|\\s)(@'+g.slug+')(?=\\s|[.,;:!?)]|$)','gi'),'$1<span class="mt">$2</span>');});
   return h;
+}
+/* Pasted spreadsheet ranges (tab-separated) and pipe tables render as real tables; everything else stays text. */
+function tblCells(l){
+  if(l.indexOf('\t')>=0)return l.split('\t').map(x=>x.trim());
+  const t=l.trim(); if(t.length>2&&t[0]==='|'&&t[t.length-1]==='|')return t.slice(1,-1).split('|').map(x=>x.trim());
+  return null;
+}
+function tblHTML(rows){
+  const nc=Math.max(...rows.map(r=>r.length)), num=x=>/^[-+(]?[$€£]?\s?[\d.,]+%?\)?$/.test(x)&&/\d/.test(x)&&x.length<16;
+  const cell=(x,i,tag)=>`<${tag}${tag==='td'&&num(x)&&!/^0\d{3,}/.test(x)&&String(x).replace(/\D/g,'').length<9?' class="n"':''}>${esc(x)}</${tag}>`;
+  const row=(r,tag)=>'<tr>'+Array.from({length:nc},(_,i)=>cell(r[i]||'',i,tag)).join('')+'</tr>';
+  return '<div class="tbw"><table><thead>'+row(rows[0],'th')+'</thead><tbody>'+rows.slice(1).filter(r=>!r.every(c=>/^:?-{2,}:?$/.test(c))).map(r=>row(r,'td')).join('')+'</tbody></table></div>';
+}
+function body(m){
+  const lines=String(m.cuerpo||'').split('\n'); let out='', buf=[], tb=[];
+  const flushT=()=>{if(buf.length){out+=bodyTxt(m,buf.join('\n'))+(tb.length?'':'');buf=[];}};
+  const flushB=()=>{ if(!tb.length)return;
+    const w=tb.map(l=>tblCells(l).length);
+    if(tb.length>=2&&Math.max(...w)>=2&&Math.min(...w)>=2){flushT(); out+=tblHTML(tb.map(tblCells));}
+    else buf.push(...tb);
+    tb=[]; };
+  lines.forEach(l=>{ if(tblCells(l)){ if(!tb.length&&buf.length){flushT();} tb.push(l);} else { if(tb.length)flushB(); buf.push(l);} });
+  flushB(); flushT();
+  return out;
 }
 function appendMsgs(list){
   const box=$('msgs'); let lastDay=box.getAttribute('data-day')||'', lastWho=box.getAttribute('data-who')||'';
@@ -339,7 +367,7 @@ function editMsg(id){
   const raw=RAW[id]!=null?RAW[id]:b.innerText; const keepPh=b.querySelector('.phs'); const ph=keepPh?keepPh.outerHTML:'';
   const t=(raw==='📷'||raw==='📎')?'':raw;
   b.dataset.old=b.innerHTML;
-  b.innerHTML=`<textarea class="edt" maxlength="1500" aria-label="Edit message">${esc(t)}</textarea><div class="edb"><button type="button" class="btn2" onclick="saveEdit('${id}')">${esc(tr('Save / Guardar'))}</button><button type="button" class="btn2" onclick="cancelEdit('${id}')">${esc(tr('Cancel / Cancelar'))}</button></div>`+ph;
+  b.innerHTML=`<textarea class="edt" maxlength="4000" aria-label="Edit message">${esc(t)}</textarea><div class="edb"><button type="button" class="btn2" onclick="saveEdit('${id}')">${esc(tr('Save / Guardar'))}</button><button type="button" class="btn2" onclick="cancelEdit('${id}')">${esc(tr('Cancel / Cancelar'))}</button></div>`+ph;
   const ta=b.querySelector('textarea'); ta.focus(); ta.setSelectionRange(ta.value.length,ta.value.length);
 }
 function cancelEdit(id){const b=$('b-'+id); if(b&&b.dataset.old!=null){b.innerHTML=b.dataset.old;delete b.dataset.old;loadPhotos();}}
