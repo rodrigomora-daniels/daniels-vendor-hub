@@ -235,8 +235,8 @@ async function init(){
   await loadChans(true);
   const want=location.hash.slice(1); const first=CH.find(c=>c.id===want)||((window.matchMedia('(max-width:760px)').matches||document.documentElement.classList.contains('dh-phone'))?null:CH[0]);
   if(first)openChan(first.id);
-  setInterval(()=>{if(!document.hidden)tick();},8000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick();});
+  chatLoop();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){LASTACT=Date.now();tick();}});
 }
 async function loadChans(first){
   try{CH=await DH.rpc('mensajes_canales');}catch(e){showErr(tr('Could not load channels. Try again. / No se pudieron cargar los canales. Intenta de nuevo.'));return;}
@@ -535,7 +535,11 @@ $('txt').addEventListener('keydown',e=>{
   else if(open&&(e.key==='Enter'||e.key==='Tab')&&!e.isComposing){e.preventDefault();e.stopImmediatePropagation();pickMention(PSEL);}
   else if(open&&e.key==='Escape'){closePop();}
 },true);
-async function tick(){ await fetchMsgs(false); try{const n=await DH.rpc('mensajes_canales');CH=n;renderChans();}catch(e){} }
+/* polling: messages every 8s while someone is using the page, channel list every 3rd tick; if nobody touches the page for 3 minutes it slows to ~every 32s */
+let LASTACT=Date.now(), TICKN=0;
+['pointerdown','keydown','touchstart','wheel'].forEach(ev=>addEventListener(ev,()=>{LASTACT=Date.now();},{passive:true}));
+async function tick(n){ await fetchMsgs(false); if(n===undefined||n%3===0){ try{const c=await DH.rpc('mensajes_canales');CH=c;renderChans();}catch(e){} } }
+function chatLoop(){ setTimeout(async()=>{ if(!document.hidden){ TICKN++; const idle=Date.now()-LASTACT>180000; if(!idle||TICKN%4===0) await tick(TICKN); } chatLoop(); },8000); }
 $('txt').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send();}});
 $('txt').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,140)+'px';});
 window.addEventListener('dh-lang',()=>{renderChans();if(CUR)fetchMsgs(true);});

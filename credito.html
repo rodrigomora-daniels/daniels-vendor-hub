@@ -571,7 +571,7 @@ $('cq').addEventListener('click',e=>{
 $('cq').addEventListener('input',e=>{const c=e.target.closest('[data-q]'); if(!c)return; const p=PANEL[c.dataset.q]; if(!p)return; const f=e.target.dataset.f; if(f)p[f]=e.target.value;});
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)load(); });
 
-window.CQ={start:async function(){ await load(true); setInterval(function(){ if(!document.hidden)load(); },15000);
+window.CQ={start:async function(){ await load(true); var _ca=Date.now(); ['pointerdown','keydown','touchstart','wheel'].forEach(function(ev){addEventListener(ev,function(){_ca=Date.now();},{passive:true});}); (function loop(){ setTimeout(function(){ if(!document.hidden&&Date.now()-_ca<180000)load(); else if(!document.hidden&&Math.random()<0.25)load(); loop(); },15000); })();
   if(location.hash==='#cola'){ setTimeout(function(){ var c=document.getElementById('cq'); if(c&&!c.classList.contains('hide'))c.scrollIntoView({behavior:'smooth'}); },400); } }};
 
 })();
