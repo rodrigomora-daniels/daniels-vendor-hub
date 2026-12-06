@@ -1775,7 +1775,7 @@ async function _renderMeCard(){
   } else {
     var r=null; try{r=await DH.rpcR('ventas_meta',{p_fecha:null,p_hora:null,p_demo:false})}catch(e){}
     var $=function(n){return '$'+Math.round(n).toLocaleString('en-US')};
-    if(!r||r.error||!r.tiendas||!r.tiendas.length||r.hora_max==null){body='<div class="msub">'+T('No sales data for today yet.','Aún no hay datos de ventas de hoy.')+'</div>'}
+    if(!r||r.error||!r.tiendas||!r.tiendas.length||r.hora_max==null){body='<div class="msub">'+(r&&r.reporte&&r.reporte.corrida?T('Report received at ','Reporte recibido a las ')+new Date(r.reporte.corrida).toLocaleTimeString(T('en-US','es-US'),{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' · '+T('no sales yet today.','aún sin ventas hoy.'):T('No sales data for today yet.','Aún no hay datos de ventas de hoy.'))+'</div>'}
     else{
       var ts=r.tiendas;
       if(d.tipo==='mi_tienda'){var key=String(d.ubicacion||'').split(/[ \/]/)[0].toLowerCase();ts=ts.filter(function(t){return String(t.tienda).toLowerCase().indexOf(key)===0});}
@@ -2084,7 +2084,7 @@ async function loadGoalCard(){
       el.classList.add('hide'); startGoalClock(); return;
     }else{
       var _cs=document.getElementById('cd-strip'); if(_cs){_cs.classList.add('hide');_cs.innerHTML=''}
-      var st=!hasData?T('No sales loaded yet','Sin ventas cargadas todavía'):diff>=2?'▲ '+T('Ahead of pace','Adelante del ritmo'):diff<=-2?'▼ '+T('Behind pace','Detrás del ritmo'):'● '+T('On pace','En ritmo');
+      var st=!hasData?(r.reporte&&r.reporte.corrida?T('Report received at ','Reporte recibido a las ')+new Date(r.reporte.corrida).toLocaleTimeString(T('en-US','es-US'),{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' · '+T('no sales yet','aún sin ventas'):T('No sales loaded yet','Sin ventas cargadas todavía')):diff>=2?'▲ '+T('Ahead of pace','Adelante del ritmo'):diff<=-2?'▼ '+T('Behind pace','Detrás del ritmo'):'● '+T('On pace','En ritmo');
       var col=!hasData?'#6B6B6B':diff>=2?'#2E7D32':diff<=-2?'#C0392B':'#6B6B6B';
       el.innerHTML='<div class="gh"><h3>🎯 '+T('Sales vs goal','Ventas vs meta')+' · '+dn+'</h3>'+(r.demo?'<span class="gd">'+T('Demo','Prueba')+'</span>':'')+'<a href="ventas_meta.html">'+T('Full report','Reporte completo')+' ›</a></div>'
         +'<div class="gb" role="img" aria-label="'+Math.round(pv)+'% '+T('of goal','de la meta')+'"><i style="width:'+Math.min(100,pv).toFixed(1)+'%"></i>'+(hasData?'<b style="left:'+exp.toFixed(1)+'%"></b>':'')+'</div>'
