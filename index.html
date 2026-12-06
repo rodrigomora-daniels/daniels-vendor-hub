@@ -377,6 +377,8 @@
   .ps-item .th{height:236px;border-radius:6px;overflow:hidden;background:#e3e8f0;box-shadow:0 1px 0 #dfe5ee,0 8px 20px -14px rgba(18,40,74,.5);display:flex;align-items:center;justify-content:center;font-size:44px}
   .ps-item .th img{width:100%;height:100%;object-fit:cover;display:block}
   .ps-item b{display:block;font:600 13px/1.3 'Segoe UI',Arial,sans-serif;color:#1E2735;margin-top:8px}
+  .ps-link{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;background:#fff;border:1px solid #d5dbe6;border-left:5px solid #C8922A;border-radius:6px;font:700 14px 'Segoe UI',Arial,sans-serif;color:var(--navy);text-decoration:none}
+  .ps-link:hover{background:#f5f7fb}
   .ps-item small{display:block;font:13px 'Segoe UI',Arial,sans-serif;color:var(--mgray);margin-top:2px}
 
   @media (min-width:900px){ #home-cards{display:none} }
@@ -2352,18 +2354,14 @@ async function loadNotesToday(){
   }catch(e){}
 }
 async function loadPromoStrip(){
+  /* Home shows only a tappable link (no images are downloaded here); the flyers load on the Promotions page. */
   try{
     var r=await DH.rpc('promos_listar');
-    var its=(r.items||[]).filter(function(i){return i.estado==='vigente';}).slice(0,10);
+    var n=(r.items||[]).filter(function(i){return i.estado==='vigente';}).length;
     var box=document.getElementById('promo-strip');
-    if(!its.length){box.style.display='none';return;}
-    var urls={}; try{urls=await DH.files.sign(its.map(function(i){return i.archivo_id;}));}catch(e){}
-    document.getElementById('ps-row').innerHTML=its.map(function(p){
-      var u=urls[p.archivo_id], img=u&&p.mime&&p.mime.indexOf('image/')===0;
-      var m=p.mime||'', k=/spreadsheet|excel/.test(m)?['📊','Excel','#DDEFE3','#1E7B4B']:/video\//.test(m)?['🎬','Video','#E6E3F4','#4B3F9A']:/pdf/.test(m)?['📕','PDF','#F6E0DE','#B3402F']:/word|document/.test(m)?['📝','Word','#DFE8F6','#2B5BA8']:['📄','File','#E3E8F0','#5a6678'];
-      var th=img?'<img loading="lazy" alt="" draggable="false" oncontextmenu="return false" src="'+nhEsc(u.url)+'">':'<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;height:100%;justify-content:center;background:'+k[2]+';color:'+k[3]+'"><span style="font-size:52px;line-height:1">'+k[0]+'</span><span style="font:700 13px Arial,sans-serif">'+k[1]+'</span></div>';
-      return '<a class="ps-item" href="promociones.html"><div class="th">'+th+'</div><b data-no-i18n>'+nhEsc(p.titulo)+'</b>'+(p.seccion?'<small data-no-i18n>'+nhEsc(p.seccion)+'</small>':'')+'</a>';
-    }).join('');
+    if(!n){box.style.display='none';return;}
+    var es=(window.DH&&DH.i18n&&DH.i18n.lang)==='es';
+    document.getElementById('ps-row').innerHTML='<a class="ps-link" href="promociones.html">\uD83C\uDFF7\uFE0F '+(es?'Ver promociones vigentes':'View current promotions')+' ('+n+') \u203A</a>';
     box.style.display='block';
   }catch(e){}
 }
