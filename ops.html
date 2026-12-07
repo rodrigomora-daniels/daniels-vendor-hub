@@ -88,7 +88,7 @@ const ST={open:'Open / Abierto',pending:'Pending / Pendiente',in_progress:'In pr
 const PR={1:'1 · High / Alta',2:'2 · Medium / Media',3:'3 · Normal'};
 const LOCS=['Euclid','Chino','Cerritos','Deliveries','Customer Service'];
 const EOC=['','50','100','150','200','250 +'];
-let DATA=[],PEOPLE=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0'};
+let DATA=[],PEOPLE=[],SELLERS=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0'};
 const dkey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:LA}).format(new Date(iso));
 const fD=iso=>{const [y,m,d]=dkey(iso).split('-');return m+'/'+d+'/'+y.slice(2)};
 const num=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:0};
@@ -100,7 +100,7 @@ async function init(){
   await load();
 }
 async function load(){
-  try{const [r,p]=await Promise.all([DH.rpc('ops_listar'),PEOPLE.length?PEOPLE:DH.rpc('ops_personas')]);DATA=r||[];PEOPLE=p||[]}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
+  try{const [r,p,sv]=await Promise.all([DH.rpc('ops_listar'),PEOPLE.length?PEOPLE:DH.rpc('ops_personas'),SELLERS.length?SELLERS:DH.rpc('ops_vendedores').catch(()=>[])]);DATA=r||[];PEOPLE=p||[];SELLERS=sv||[]}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
   render();
 }
 function setTab(t){TAB=t;$('tb-dash').classList.toggle('on',t==='dash');$('tb-rec').classList.toggle('on',t==='rec');render()}
@@ -133,10 +133,10 @@ function renderRec(){
   const q=F.q.toLowerCase();
   let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.pr||String(x.prioridad)===F.pr)
     &&(F.days==='0'||+new Date(x.creado_at)>=nowMs-(+F.days)*864e5)
-    &&(!q||[x.cliente,x.factura,x.cuenta,x.descripcion,x.notas,x.siguiente_accion,(x.asignados||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+    &&(!q||[x.cliente,x.factura,x.cuenta,x.descripcion,x.notas,x.siguiente_accion,(x.asignados||[]).join(' '),(x.asociados||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   const tot=rows.length; rows=rows.slice(0,150);
   $('box').innerHTML='<div class="card"><div class="flt">'
-   +'<input type="search" id="fq" placeholder="Search customer, invoice… / Buscar cliente, factura…" value="'+esc(F.q)+'" aria-label="Search / Buscar" style="flex:1;min-width:180px">'
+   +'<input type="search" id="fq" placeholder="Search customer, invoice, salesperson… / Buscar cliente, factura, vendedor…" value="'+esc(F.q)+'" aria-label="Search / Buscar" style="flex:1;min-width:180px">'
    +'<select id="fs" aria-label="Status / Estado">'+opt([['active','Active (not closed) / Activos'],...Object.entries(ST)],F.st,'All statuses / Todos')+'</select>'
    +'<select id="fl" aria-label="Location / Ubicación">'+opt(LOCS.map(l=>[l,l]),F.loc,'All locations / Todas')+'</select>'
    +'<select id="ft" aria-label="Type / Tipo">'+opt(types.map(l=>[l,l]),F.ty,'All types / Todos los tipos')+'</select>'
@@ -144,7 +144,7 @@ function renderRec(){
    +'<select id="fd" aria-label="Period / Periodo">'+opt([['30','Last 30 days / Últimos 30 días'],['90','Last 90 days / Últimos 90 días'],['365','Last year / Último año']],F.days==='0'?'':F.days,'All time / Todo')+'</select>'
    +'<span class="cnt">'+tot+' / '+DATA.length+(tot>150?' · showing first 150 / mostrando 150':'')+'</span></div><div class="lst">'
    +(rows.length?rows.map(x=>'<div class="it" tabindex="0" role="button" data-id="'+x.id+'"><div class="d">'+fD(x.creado_at)+'<br>'+esc(x.ubicacion||'')+'</div>'
-     +'<div class="t"><b>'+esc(x.cliente||'—')+'</b> · '+esc(x.factura||'')+' <span class="'+(x.prioridad===1?'p1':'')+'">'+(x.prioridad===1?'▲ High / Alta':'')+'</span><div>'+(x.tipos||[]).map(t=>'<span class="ty">'+esc(t)+'</span>').join('')+'</div><div class="ds">'+esc((x.descripcion||'').slice(0,160))+'</div>'
+     +'<div class="t"><b>'+esc(x.cliente||'—')+'</b> · '+esc(x.factura||'')+((x.asociados||[]).length?' · <span class="small">'+esc(x.asociados.join(', '))+'</span>':'')+' <span class="'+(x.prioridad===1?'p1':'')+'">'+(x.prioridad===1?'▲ High / Alta':'')+'</span><div>'+(x.tipos||[]).map(t=>'<span class="ty">'+esc(t)+'</span>').join('')+'</div><div class="ds">'+esc((x.descripcion||'').slice(0,160))+'</div>'
      +(x.siguiente_accion?'<div class="d">→ '+esc(x.siguiente_accion.slice(0,120))+'</div>':'')+'</div><div><span class="pill s-'+x.estado+'">'+esc(tr(ST[x.estado]))+'</span></div></div>').join(''):'<div class="empty">No cases match. / Ningún caso coincide.</div>')
    +'</div></div>';
   const rb=(id,k)=>{$(id).onchange=e=>{F[k]=e.target.value||(k==='days'?'0':'');renderRec()}};
@@ -166,13 +166,13 @@ function openForm(x){
    +'<div><label for="f-acc">Account # / Cuenta #</label><input id="f-acc" value="'+esc(x.cuenta)+'" autocomplete="off" inputmode="numeric"></div>'
    +'<div class="w"><label for="f-cus">Customer / Cliente</label><input id="f-cus" value="'+esc(x.cliente)+'" autocomplete="off"></div>'
    +'<div class="w"><label>Type / Tipo</label><div class="chips" id="f-ty">'+types.map(t=>chip('ty',t,(x.tipos||[]).includes(t))).join('')+'</div><input id="f-ty2" placeholder="Other type… / Otro tipo…" style="margin-top:6px" autocomplete="off"></div>'
+   +'<div class="w"><label for="f-ase">Salesperson reported / Vendedor reportado</label><input id="f-ase" list="dl-ase" value="'+esc((x.asociados||[]).join(', '))+'" placeholder="Type or pick… / Escribe o elige…" autocomplete="off"><datalist id="dl-ase">'+SELLERS.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist></div>'
    +'<div class="w"><label for="f-de">What happened / Qué pasó</label><textarea id="f-de">'+esc(x.descripcion)+'</textarea></div>'
    +'<div><label for="f-pr">Priority / Prioridad</label><select id="f-pr">'+Object.entries(PR).map(([k,v])=>'<option value="'+k+'"'+(+k===x.prioridad?' selected':'')+'>'+esc(tr(v))+'</option>').join('')+'</select></div>'
    +'<div><label for="f-eoc">Estimated cost (EOC) / Costo estimado</label><select id="f-eoc">'+EOC.map(v=>'<option value="'+v+'"'+(v===(x.eoc||'')?' selected':'')+'>'+(v?'$'+v:'—')+'</option>').join('')+'</select></div>'
    +'<div class="w"><label>Assigned to (gets a push) / Asignado a (recibe aviso)</label><div class="chips">'+asg.map(p=>chip('as',p,(x.asignados||[]).some(a=>a.replace(/\s+/g,' ').toLowerCase()===p.replace(/\s+/g,' ').toLowerCase()))).join('')+'</div></div>'
    +'<div class="w"><label for="f-na">Next action / Siguiente paso</label><input id="f-na" value="'+esc(x.siguiente_accion)+'" autocomplete="off"></div>'
    +'<div class="w"><label for="f-no">Notes / Notas</label><textarea id="f-no">'+esc(x.notas)+'</textarea></div></div>'
-   +(x.asociados&&x.asociados.length?'<div class="small">Associate / Asociado: '+esc(x.asociados.join(', '))+'</div>':'')
    +(x.modificado_por&&!n?'<div class="small">Last edit / Última edición: '+esc(x.modificado_por)+'</div>':'')
    +'<div class="err hide" id="f-err"></div><div class="acts"><button class="btn" id="b-sv">Save / Guardar</button>'
    +(!n&&x.estado!=='closed'?'<button class="btn ok" id="b-cl">Close case / Cerrar caso</button>':'')+(!n&&x.estado==='closed'?'<button class="btn alt" id="b-ro">Reopen / Reabrir</button>':'')
@@ -189,7 +189,7 @@ function fail(m){const e=$('f-err');e.textContent=m;e.classList.remove('hide')}
 async function save(accion){
   const ty=[...document.querySelectorAll('input[name=ty]:checked')].map(i=>i.value); const o=$('f-ty2').value.trim(); if(o&&!ty.includes(o))ty.push(o);
   const d={ubicacion:$('f-loc').value,estado:$('f-st').value,factura:$('f-inv').value,cuenta:$('f-acc').value,cliente:$('f-cus').value,tipos:ty,descripcion:$('f-de').value,prioridad:$('f-pr').value,eoc:$('f-eoc').value,
-    asignados:[...document.querySelectorAll('input[name=as]:checked')].map(i=>i.value),asociados:(CUR&&CUR.asociados)||[],siguiente_accion:$('f-na').value,notas:$('f-no').value};
+    asignados:[...document.querySelectorAll('input[name=as]:checked')].map(i=>i.value),asociados:$('f-ase').value.split(/\s*[;,]\s*(?=[A-Za-z]{1,6}\s+-\s)|\s*;\s*/).map(v=>v.trim()).filter(Boolean),siguiente_accion:$('f-na').value,notas:$('f-no').value};
   if(!d.cliente.trim()&&!d.factura.trim())return fail(tr('Add the customer or the invoice number. / Agrega el cliente o el número de factura.'));
   if(!d.descripcion.trim())return fail(tr('Describe what happened. / Describe qué pasó.'));
   $('b-sv').disabled=true;
