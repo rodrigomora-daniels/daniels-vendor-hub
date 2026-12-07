@@ -128,6 +128,7 @@
       <label class="chk"><input type="checkbox" id="existente"><span id="l-ex"></span></label>
       <details><summary id="l-more" style="font-size:14px;margin:8px 0;cursor:pointer"></summary>
         <div class="g2"><div><label id="l-ing"></label><input id="ingreso" type="number" inputmode="decimal"></div><div><label id="l-deu"></label><input id="deudas" type="number" inputmode="decimal"></div></div>
+        <div class="g2"><div><label id="l-saldod"></label><input id="saldod" type="number" inputmode="decimal" min="0"></div><div></div></div>
         <div class="g2"><div><label id="l-dti"></label><input id="dti" type="number" inputmode="decimal" min="0" max="200"></div><div><label id="l-util"></label><input id="util" type="number" inputmode="decimal" min="0" max="100"></div></div>
         <label id="l-ref"></label><input id="ref" maxlength="30">
         <label id="l-nota" class="hide"></label>
@@ -180,7 +181,7 @@ const T={
  'l-dp':'Down payment the customer offers ($) / Enganche que ofrece el cliente ($)','l-plazo':'Requested term (months) / Plazo pedido (meses)','l-late':'Max days late in history / Máx. días de atraso en historial',
  'l-motivo':'Why is this an exception? / ¿Por qué es excepción?',
  'l-bad':'Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante','l-az':'Auto-Zone sale / Venta Auto-Zone','l-ex':'Existing customer / Cliente existente',
- 'l-det':'Rule details and reason codes / Detalle de la regla y códigos','l-more':'More detail (optional) / Más detalle (opcional)','l-ing':'Monthly income ($) / Ingreso mensual ($)','l-deu':'Monthly debts ($) / Deudas mensuales ($)','l-dti':'Debt-to-income % (from the credit report) / DTI % (del reporte de crédito)','l-util':'Card utilization % / Utilización de tarjetas %','l-ref':'Short reference (no names) / Referencia corta (sin nombres)','l-nota':'Note — SAL reads it (e.g. no FICO because of an SSN change, paid prior Daniels accounts, co-signer, verified income) / Nota — SAL la lee (p. ej. sin FICO por cambio de SSN, pagó cuentas previas con Daniels, cofirmante, ingreso comprobado)',
+ 'l-det':'Rule details and reason codes / Detalle de la regla y códigos','l-more':'More detail (optional) / Más detalle (opcional)','l-ing':'Monthly income ($) / Ingreso mensual ($)','l-deu':'Monthly debts ($) / Deudas mensuales ($)','l-saldod':'Current balance still owed to Daniels ($) / Saldo actual que debe a Daniels ($)','l-dti':'Debt-to-income % (from the credit report) / DTI % (del reporte de crédito)','l-util':'Card utilization % / Utilización de tarjetas %','l-ref':'Short reference (no names) / Referencia corta (sin nombres)','l-nota':'Note — SAL reads it (e.g. no FICO because of an SSN change, paid prior Daniels accounts, co-signer, verified income) / Nota — SAL la lee (p. ej. sin FICO por cambio de SSN, pagó cuentas previas con Daniels, cofirmante, ingreso comprobado)',
  't-drop':'1 · Paste or attach screenshots (Infinity, TRW) / 1 · Pega o adjunta capturas (Infinity, TRW)','s-drop':'Press Ctrl+V (or Cmd+V) anywhere on this page, drop images here, or use the button. SAL reads them and fills the form below; you confirm. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra imágenes aquí o usa el botón. SAL las lee y llena el formulario; tú confirmas. Las imágenes no se guardan.',
  's-txt':'Tip: if you can select and copy the text of the TRW or Infinity screen, just paste it with Ctrl+V — that is the most accurate. Also accepts PDF. / Tip: si puedes seleccionar y copiar el texto de la pantalla del TRW o Infinity, pégalo con Ctrl+V — es lo más exacto. También acepta PDF.',
  'attach':'📎 Attach screenshots / Adjuntar capturas','read':'Read screenshots / Leer capturas',
@@ -228,7 +229,7 @@ function showRes(r){
   qReset(true); $('dmsg').textContent=''; $('res').scrollIntoView({behavior:'smooth'}); loadExp();
 }
 
-const NCH=[['No FICO (SSN change) / Sin FICO (cambió de SSN)','Sin FICO por cambio de SSN. '],['Paid prior Daniels accounts / Pagó cuentas anteriores con Daniels','Pagó cuentas anteriores con Daniels a tiempo. '],['Co-signer / Cofirmante','Tiene cofirmante. '],['Income verified / Ingreso comprobado','Ingreso comprobado. ']];
+const NCH=[['No FICO (SSN change) / Sin FICO (cambió de SSN)','Sin FICO por cambio de SSN. '],['Paid prior Daniels accounts / Pagó cuentas anteriores con Daniels','Pagó cuentas anteriores con Daniels a tiempo. '],['Co-signer / Cofirmante','Tiene cofirmante. '],['Income verified / Ingreso comprobado','Ingreso comprobado. '],['Current Daniels balance / Saldo actual en Daniels','Saldo actual en Daniels $']];
 $('ctxchips').innerHTML=NCH.map((c,i)=>`<button type="button" data-i="${i}" data-no-i18n>${tr(c[0])}</button>`).join('');
 $('ctxchips').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; const t=NCH[+b.dataset.i][1], n=$('nota'); if(n.value.indexOf(t.trim())<0) n.value=(n.value?n.value.replace(/\s*$/,' '):'')+t; n.focus();});
 $('rerun').addEventListener('click',()=>{ $('go').click(); });
@@ -255,7 +256,7 @@ $('decb').addEventListener('click',async e=>{
 });
 $('go').addEventListener('click',async()=>{
   const d={fico:$('fico').value,score:$('score').value,monto:$('monto').value,producto:$('producto').value,dp:$('dp').value,plazo:$('plazo').value,late:$('late').value,
-    bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,dti:$('dti').value,util:$('util').value,ref:$('ref').value,nota:$('nota').value};
+    bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,dti:$('dti').value,util:$('util').value,saldod:$('saldod').value,ref:$('ref').value,nota:$('nota').value};
   const m=$('msg'); m.className='mut'; if((!d.fico&&!(d.nota||'').trim())||!d.monto){m.className='err';m.textContent=tr('Amount is required, and FICO too unless the note explains why it is missing. / El monto es obligatorio, y el FICO también salvo que la nota explique por qué falta.');return;}
   $('go').disabled=true; m.textContent=tr('Consulting… / Consultando…');
   try{ const r=await DH.creditAssist(d); m.textContent=''; showRes(r); loadList(); }
@@ -329,6 +330,7 @@ function parseText(t){
   for(const x of T.matchAll(/(charge[\s-]?off|returned\s*check|\bNSF\b|co[\s-]?sign\w*)[^0-9\n]{0,15}(\d+)/gi)){ if(+x[2]>0)f.bad=true; }
   m=T.match(/(?:down\s*pay(?:ment)?|down\s*pmt)[^0-9$\n]{0,20}\$?\s*([\d,]+(?:\.\d\d)?)/i); if(m&&num(m[1])<20000)f.dp=num(m[1]);
   m=T.match(/(?:purchase\s*(?:amount|total|price)|amount\s*(?:financed|of\s*sale)|sale\s*total|invoice\s*total|cash\s*price)[^0-9$\n]{0,20}\$?\s*([\d,]{3,}(?:\.\d\d)?)/i); if(m&&num(m[1])>=100&&num(m[1])<=25000)f.monto=num(m[1]);
+  m=T.match(/pres(?:ent)?\.?\s*bal(?:ance)?[^0-9$\n]{0,10}\$?\s*([\d,]+(?:\.\d\d)?)/i); if(m&&num(m[1])>=100&&num(m[1])<=50000)f.saldod=num(m[1]);
   m=T.match(/(\d{1,2})\s*(?:mo\b|months)/i); if(m&&+m[1]>=3&&+m[1]<=36)f.plazo=+m[1];
   m=T.match(/\b(X00[1-5])\b/i); if(m)f.infinity={rule:m[1].toUpperCase(),dp:f.dp||null,plazo:f.plazo||null};
   return f;
@@ -337,7 +339,7 @@ async function ocrFallback(){
   const m=$('rmsg'); m.className='mut'; m.textContent=tr('Reading with the free reader… / Leyendo con el lector gratuito…');
   let txt=PDFTEXT; const w=SHOTS.length?await ocrWorker():null; for(const u of SHOTS){ const r=await w.recognize(u); txt+='\n'+((r&&r.data&&r.data.text)||''); }
   const f=parseText(txt); INF=f.infinity||null;
-  fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('bad',f.bad,true);fill('existente',f.existente,true);
+  fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('saldod',f.saldod);fill('bad',f.bad,true);fill('existente',f.existente,true);
   const got=Object.keys(f).filter(k=>k!=='infinity');
   m.className=got.length?'ok':'err';
   m.textContent=got.length?tr('Free reader filled: / El lector gratuito llenó: ')+got.join(', ')+tr('. Check the yellow fields and complete the rest. / . Revisa los campos amarillos y completa el resto.'):tr('Could not find fields in the text. Type them below. / No se encontraron campos en el texto. Captúralos abajo.');
@@ -367,7 +369,7 @@ async function readShots(){
   const m=$('rmsg'); m.className='mut'; m.textContent=tr('SAL is reading… / SAL está leyendo…'); $('read').disabled=true;
   try{ if(!DH.creditRead) throw new Error('Reload the page / Recarga la página');
     const r=await DH.creditRead(SHOTS); const f=r.fields||{}; INF=f.infinity||null;
-    fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);fill('dti',f.dti);fill('util',f.util);
+    fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);fill('dti',f.dti);fill('util',f.util);fill('saldod',f.saldod);
     fill('producto',f.producto);fill('bad',f.bad,true);fill('existente',f.existente,true);
     NOTAS=f.notas||''; m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
   }catch(x){ if(x.code==='NO_KEY'||x.code==='LLM_401'||x.code==='LLM_402'||x.code==='LLM_429'){ try{ await ocrFallback(); $('read').disabled=false; return; }catch(e2){} }
@@ -378,7 +380,7 @@ async function readShots(){
 // Clear everything so the next customer starts clean (the saved record stays for statistics; attachments are never saved).
 function resetCase(){
   SHOTS=[]; PDFTEXT=''; INF=null; CUR=null; NOTAS=''; qReset(false); drawTh();
-  ['fico','monto','dp','plazo','ingreso','deudas','dti','util','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
+  ['fico','monto','dp','plazo','ingreso','deudas','dti','util','saldod','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
   $('late').value='0'; $('score').value='U'; $('score').classList.remove('fromshot');
   ['bad','autozone','existente'].forEach(i=>{$(i).checked=false;});
   ['rmsg','msg','dmsg'].forEach(i=>{$(i).textContent='';$(i).className='';});
@@ -395,7 +397,7 @@ function qReset(prefill){
   CURQ=null; if(QT){clearInterval(QT);QT=null;}
   $('qstat').innerHTML=''; $('qmsg').textContent=''; $('qmsg').className=''; $('qsend').disabled=false; $('qsend').classList.remove('hide');
   if(prefill){ const d=CUR?{existente:$('existente').checked,late:+$('late').value||0,bad:$('bad').checked}:{};
-    const f=[]; if(d.existente)f.push(tr('Existing Daniels customer. / Cliente de Daniels.')); if(d.late>0)f.push(tr('Max '+d.late+' days late. / Máx. '+d.late+' días de atraso.')); if(d.bad)f.push(tr('Returned check, charge-off or co-signer. / Cheque devuelto, cargo incobrable o cofirmante.')); if(NOTAS)f.push(NOTAS);
+    const f=[]; if(d.existente)f.push(tr('Existing Daniels customer. / Cliente de Daniels.')); if(d.late>0)f.push(tr('Max '+d.late+' days late. / Máx. '+d.late+' días de atraso.')); if(d.bad)f.push(tr('Returned check, charge-off or co-signer. / Cheque devuelto, cargo incobrable o cofirmante.')); if(+$('saldod').value>0)f.push(tr('Current Daniels balance $'+Math.round(+$('saldod').value).toLocaleString('en-US')+'. / Saldo actual en Daniels $'+Math.round(+$('saldod').value).toLocaleString('en-US')+'.')); if(NOTAS)f.push(NOTAS);
     $('qk').value=f.join(' ').slice(0,400); } else $('qk').value='';
 }
 async function qPoll(){
