@@ -124,6 +124,7 @@
         <div><label id="l-motivo"></label><select id="motivo"></select></div>
       </div>
       <label class="chk"><input type="checkbox" id="bad"><span id="l-bad"></span></label>
+      <label class="chk"><input type="checkbox" id="fraude"><span id="l-fraude"></span></label>
       <label class="chk"><input type="checkbox" id="autozone"><span id="l-az"></span></label>
       <label class="chk"><input type="checkbox" id="existente"><span id="l-ex"></span></label>
       <details><summary id="l-more" style="font-size:14px;margin:8px 0;cursor:pointer"></summary>
@@ -180,7 +181,7 @@ const T={
  'l-fico':'FICO','l-score':'Infinity risk score / Score de riesgo Infinity','l-monto':'Purchase amount with tax ($) / Monto de compra con impuesto ($)','l-prod':'Product / Producto',
  'l-dp':'Down payment the customer offers ($) / Enganche que ofrece el cliente ($)','l-plazo':'Requested term (months) / Plazo pedido (meses)','l-late':'Max days late in history / Máx. días de atraso en historial',
  'l-motivo':'Why is this an exception? / ¿Por qué es excepción?',
- 'l-bad':'Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante','l-az':'Auto-Zone sale / Venta Auto-Zone','l-ex':'Existing customer / Cliente existente',
+ 'l-fraude':'Fraud or identity-theft alert on the credit report / Alerta de fraude o robo de identidad en el reporte','l-bad':'Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante','l-az':'Auto-Zone sale / Venta Auto-Zone','l-ex':'Existing customer / Cliente existente',
  'l-det':'Rule details and reason codes / Detalle de la regla y códigos','l-more':'More detail (optional) / Más detalle (opcional)','l-ing':'Monthly income ($) / Ingreso mensual ($)','l-deu':'Monthly debts ($) / Deudas mensuales ($)','l-saldod':'Current balance still owed to Daniels ($) / Saldo actual que debe a Daniels ($)','l-dti':'Debt-to-income % (from the credit report) / DTI % (del reporte de crédito)','l-util':'Card utilization % / Utilización de tarjetas %','l-ref':'Short reference (no names) / Referencia corta (sin nombres)','l-nota':'Note — SAL reads it (e.g. no FICO because of an SSN change, paid prior Daniels accounts, co-signer, verified income) / Nota — SAL la lee (p. ej. sin FICO por cambio de SSN, pagó cuentas previas con Daniels, cofirmante, ingreso comprobado)',
  't-drop':'1 · Paste or attach screenshots (Infinity, TRW) / 1 · Pega o adjunta capturas (Infinity, TRW)','s-drop':'Press Ctrl+V (or Cmd+V) anywhere on this page, drop images here, or use the button. SAL reads them and fills the form below; you confirm. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra imágenes aquí o usa el botón. SAL las lee y llena el formulario; tú confirmas. Las imágenes no se guardan.',
  's-txt':'Tip: if you can select and copy the text of the TRW or Infinity screen, just paste it with Ctrl+V — that is the most accurate. Also accepts PDF. / Tip: si puedes seleccionar y copiar el texto de la pantalla del TRW o Infinity, pégalo con Ctrl+V — es lo más exacto. También acepta PDF.',
@@ -203,10 +204,11 @@ let CUR=null;
 const bi=s=>{s=String(s==null?'':s);const p=s.split(' / ');return tr(p.length===2?p[1]+' / '+p[0]:s);};
 const esc2=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const VT={g:'Approve / Aprobar',y:'Approve with conditions / Aprobar con condiciones',o:'Stretch the rule / Estirar la regla',r:'Decline / Rechazar'};
+function vtit(v){const t=v.titulo||''; if(/HOLD/.test(t))return 'Hold: fraud alert / Bloqueo: alerta de fraude'; if(/ESCALATE/.test(t))return 'Escalate: second signature / Escalar: segunda firma'; if(/EXTERNAL/.test(t))return 'External or split / Externo o split'; return VT[v.lv];}
 const VI={g:'🟢',y:'🟡',o:'🟠',r:'🔴'};
 const CF={high:'Confidence: high / Confianza: alta',medium:'Confidence: medium / Confianza: media',low:'Confidence: low / Confianza: baja'};
 function vdHtml(r){const v=r.veredicto; if(!v)return '';
-  let t=VT[v.lv]; if(v.titulo&&/EXTERNAL/.test(v.titulo)) t='External or split / Externo o split';
+  let t=vtit(v);
   const act=/^\$/.test(v.accion||'')?[money(r.dp)+' '+tr('down / enganche'),(r.plazo||'')+' '+tr('mo / meses'),'~'+money(r.pago)+tr('/mo / /mes')].concat(r.stretch&&r.financiado!=null?[tr('max financed / financiado máx.')+' '+money(r.financiado)]:[]).join(' · '):bi(v.accion);
   return '<div class="vd '+v.lv+'" data-no-i18n><span class="vconf">'+esc2(tr(CF[v.conf]||''))+'</span><div class="vt">'+VI[v.lv]+' '+esc2(tr(t))+'</div><div class="va">'+esc2(act)+'</div>'
    +(v.porque&&v.porque.length?'<ul class="vw">'+v.porque.map(x=>{const pro=x.charAt(0)==='✓';return '<li'+(pro?' class="pro"':'')+'>'+esc2(bi(pro?x.slice(1).trim():x))+'</li>';}).join('')+'</ul>':'')
@@ -256,7 +258,7 @@ $('decb').addEventListener('click',async e=>{
 });
 $('go').addEventListener('click',async()=>{
   const d={fico:$('fico').value,score:$('score').value,monto:$('monto').value,producto:$('producto').value,dp:$('dp').value,plazo:$('plazo').value,late:$('late').value,
-    bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,dti:$('dti').value,util:$('util').value,saldod:$('saldod').value,ref:$('ref').value,nota:$('nota').value};
+    bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,dti:$('dti').value,util:$('util').value,saldod:$('saldod').value,fraude:$('fraude').checked,ref:$('ref').value,nota:$('nota').value};
   const m=$('msg'); m.className='mut'; if((!d.fico&&!(d.nota||'').trim())||!d.monto){m.className='err';m.textContent=tr('Amount is required, and FICO too unless the note explains why it is missing. / El monto es obligatorio, y el FICO también salvo que la nota explique por qué falta.');return;}
   $('go').disabled=true; m.textContent=tr('Consulting… / Consultando…');
   try{ const r=await DH.creditAssist(d); m.textContent=''; showRes(r); loadList(); }
@@ -326,6 +328,7 @@ function parseText(t){
   m=T.match(/#\s*of\s*Invoices:\s*(\d+)/i); if(m&&+m[1]>0)f.existente=true;
   m=T.match(/NSF\s*Chk:\s*\(?(\d+)\)?/i); if(m&&+m[1]>0)f.bad=true;
   if(/\bCHARGEOFF\b/.test(T))f.bad=true;
+  if(/fraud\s*alert|identity\s*theft|alerta\s*de\s*fraude|initial\s*fraud|victim\s*statement/i.test(T))f.fraude=true;
   m=T.match(/Invoices\s*:?\s*(\d+)/i); if(m&&+m[1]>0)f.existente=true;
   for(const x of T.matchAll(/(charge[\s-]?off|returned\s*check|\bNSF\b|co[\s-]?sign\w*)[^0-9\n]{0,15}(\d+)/gi)){ if(+x[2]>0)f.bad=true; }
   m=T.match(/(?:down\s*pay(?:ment)?|down\s*pmt)[^0-9$\n]{0,20}\$?\s*([\d,]+(?:\.\d\d)?)/i); if(m&&num(m[1])<20000)f.dp=num(m[1]);
@@ -339,7 +342,7 @@ async function ocrFallback(){
   const m=$('rmsg'); m.className='mut'; m.textContent=tr('Reading with the free reader… / Leyendo con el lector gratuito…');
   let txt=PDFTEXT; const w=SHOTS.length?await ocrWorker():null; for(const u of SHOTS){ const r=await w.recognize(u); txt+='\n'+((r&&r.data&&r.data.text)||''); }
   const f=parseText(txt); INF=f.infinity||null;
-  fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('saldod',f.saldod);fill('bad',f.bad,true);fill('existente',f.existente,true);
+  fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('saldod',f.saldod);fill('bad',f.bad,true);fill('fraude',f.fraude,true);fill('existente',f.existente,true);
   const got=Object.keys(f).filter(k=>k!=='infinity');
   m.className=got.length?'ok':'err';
   m.textContent=got.length?tr('Free reader filled: / El lector gratuito llenó: ')+got.join(', ')+tr('. Check the yellow fields and complete the rest. / . Revisa los campos amarillos y completa el resto.'):tr('Could not find fields in the text. Type them below. / No se encontraron campos en el texto. Captúralos abajo.');
@@ -370,7 +373,7 @@ async function readShots(){
   try{ if(!DH.creditRead) throw new Error('Reload the page / Recarga la página');
     const r=await DH.creditRead(SHOTS); const f=r.fields||{}; INF=f.infinity||null;
     fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);fill('dti',f.dti);fill('util',f.util);fill('saldod',f.saldod);
-    fill('producto',f.producto);fill('bad',f.bad,true);fill('existente',f.existente,true);
+    fill('producto',f.producto);fill('bad',f.bad,true);fill('fraude',f.fraude,true);fill('existente',f.existente,true);
     NOTAS=f.notas||''; m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
   }catch(x){ if(x.code==='NO_KEY'||x.code==='LLM_401'||x.code==='LLM_402'||x.code==='LLM_429'){ try{ await ocrFallback(); $('read').disabled=false; return; }catch(e2){} }
     m.className='err'; $('manual').open=true; m.textContent=x.code==='NO_KEY'?tr('Screenshot reading is not enabled yet. Type the fields below. / La lectura de capturas aún no está activa. Captura los campos abajo.'):x.code==='PT403'?tr('No access. / Sin acceso.'):tr('Could not read the screenshots. Type the fields below. / No se pudieron leer las capturas. Captura los campos abajo.')+' ('+String((x&&x.message)||x).slice(0,80)+')'; }
@@ -382,7 +385,7 @@ function resetCase(){
   SHOTS=[]; PDFTEXT=''; INF=null; CUR=null; NOTAS=''; qReset(false); drawTh();
   ['fico','monto','dp','plazo','ingreso','deudas','dti','util','saldod','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
   $('late').value='0'; $('score').value='U'; $('score').classList.remove('fromshot');
-  ['bad','autozone','existente'].forEach(i=>{$(i).checked=false;});
+  ['bad','fraude','autozone','existente'].forEach(i=>{$(i).checked=false;});
   ['rmsg','msg','dmsg'].forEach(i=>{$(i).textContent='';$(i).className='';});
   const o=$('ocrtxt'); if(o) o.remove();
   $('manual').open=false; $('res').classList.add('hide'); $('rerun').classList.add('hide'); $('rexp').classList.add('hide'); $('go').disabled=false; $('read').disabled=false;
@@ -397,7 +400,7 @@ function qReset(prefill){
   CURQ=null; if(QT){clearInterval(QT);QT=null;}
   $('qstat').innerHTML=''; $('qmsg').textContent=''; $('qmsg').className=''; $('qsend').disabled=false; $('qsend').classList.remove('hide');
   if(prefill){ const d=CUR?{existente:$('existente').checked,late:+$('late').value||0,bad:$('bad').checked}:{};
-    const f=[]; if(d.existente)f.push(tr('Existing Daniels customer. / Cliente de Daniels.')); if(d.late>0)f.push(tr('Max '+d.late+' days late. / Máx. '+d.late+' días de atraso.')); if(d.bad)f.push(tr('Returned check, charge-off or co-signer. / Cheque devuelto, cargo incobrable o cofirmante.')); if(+$('saldod').value>0)f.push(tr('Current Daniels balance $'+Math.round(+$('saldod').value).toLocaleString('en-US')+'. / Saldo actual en Daniels $'+Math.round(+$('saldod').value).toLocaleString('en-US')+'.')); if(NOTAS)f.push(NOTAS);
+    const f=[]; if(d.existente)f.push(tr('Existing Daniels customer. / Cliente de Daniels.')); if(d.late>0)f.push(tr('Max '+d.late+' days late. / Máx. '+d.late+' días de atraso.')); if(d.bad)f.push(tr('Returned check, charge-off or co-signer. / Cheque devuelto, cargo incobrable o cofirmante.')); if($('fraude').checked)f.push(tr('Fraud alert on the report. / Alerta de fraude en el reporte.')); if(+$('saldod').value>0)f.push(tr('Current Daniels balance $'+Math.round(+$('saldod').value).toLocaleString('en-US')+'. / Saldo actual en Daniels $'+Math.round(+$('saldod').value).toLocaleString('en-US')+'.')); if(NOTAS)f.push(NOTAS);
     $('qk').value=f.join(' ').slice(0,400); } else $('qk').value='';
 }
 async function qPoll(){
@@ -479,7 +482,7 @@ function salBox(r,d){const rec=r.recomendacion||'escalado';
   const kv=[r.dp!=null?money(r.dp)+(r.dp_pct!=null?' ('+r.dp_pct+'%)':''):null,r.plazo?r.plazo+' '+tr('mo / meses'):null,r.pago?'~'+money(r.pago)+tr('/mo / /mes'):null].filter(Boolean).join(' · ');
   const v=r.veredicto;
   if(v){const TT={g:'Approve / Aprobar',y:'Approve with conditions / Aprobar con condiciones',o:'Stretch the rule / Estirar la regla',r:'Decline / Rechazar'};const CL={g:'#E7F6EA',y:'#FFF6DD',o:'#FFEBD6',r:'#FDE7E5'};
-    const bx=(/EXTERNAL/.test(v.titulo||''))?'External or split / Externo o split':TT[v.lv];
+    const bx=vtit(v);
     return '<div class="sal" style="background:'+CL[v.lv]+'"><b>'+({g:'🟢',y:'🟡',o:'🟠',r:'🔴'}[v.lv])+' SAL: '+esc(tr(bx))+'</b>'+(kv?'<p><b>'+esc(kv)+'</b></p>':'')
       +((v.porque||[]).length?'<p>'+v.porque.slice(0,3).map(x=>esc(x.charAt(0)==='✓'?bi(x.slice(1).trim()):bi(x))).join('<br>')+'</p>':'')+'</div>';}
   return '<div class="sal"><span class="badge b-'+esc(rec)+'">'+esc(tr('SAL: / SAL: '))+esc(tr(REC[rec]||rec))+'</span> <span class="sub">'+esc(r.regla?'· '+r.regla:'')+'</span>'
