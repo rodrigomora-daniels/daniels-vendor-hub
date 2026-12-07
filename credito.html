@@ -274,8 +274,9 @@ function drawTh(){ $('th').innerHTML=SHOTS.map((u,i)=>`<div><img src="${u}" alt=
 // ---- PDF support: use the text layer when it exists (exact, free); otherwise render pages and OCR them ----
 let PDFTEXT='';
 async function pdfjs(){ if(window.__pdfjs)return window.__pdfjs;
-  const m=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs');
+  let m,err; for(let i=0;i<3&&!m;i++){ try{ m=await import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.min.mjs'); }catch(e){ err=e; await new Promise(r=>setTimeout(r,600*(i+1))); } } if(!m) throw err;
   m.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/build/pdf.worker.min.mjs'; window.__pdfjs=m; return m; }
+setTimeout(()=>{ pdfjs().catch(()=>{}); },1500); // precarga: el primer PDF ya no espera la descarga del lector
 async function addPdf(file){
   const lib=await pdfjs(); const doc=await lib.getDocument({data:await file.arrayBuffer()}).promise; let txt='';
   for(let i=1;i<=Math.min(doc.numPages,10);i++){
@@ -374,6 +375,7 @@ async function readShots(){
     const r=await DH.creditRead(SHOTS); const f=r.fields||{}; INF=f.infinity||null;
     fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);fill('dti',f.dti);fill('util',f.util);fill('saldod',f.saldod);
     fill('producto',f.producto);fill('bad',f.bad,true);fill('fraude',f.fraude,true);fill('existente',f.existente,true);
+    if(PDFTEXT){ const pf=parseText(PDFTEXT); ['fico','score','late','dp','plazo','monto','saldod'].forEach(k=>{ if(pf[k]!=null&&pf[k]!==''&&!$(k).value) fill(k,pf[k]); }); if(pf.bad)fill('bad',true,true); if(pf.fraude)fill('fraude',true,true); if(pf.existente)fill('existente',true,true); }
     NOTAS=f.notas||''; m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
   }catch(x){ if(x.code==='NO_KEY'||x.code==='LLM_401'||x.code==='LLM_402'||x.code==='LLM_429'){ try{ await ocrFallback(); $('read').disabled=false; return; }catch(e2){} }
     m.className='err'; $('manual').open=true; m.textContent=x.code==='NO_KEY'?tr('Screenshot reading is not enabled yet. Type the fields below. / La lectura de capturas aún no está activa. Captura los campos abajo.'):x.code==='PT403'?tr('No access. / Sin acceso.'):tr('Could not read the screenshots. Type the fields below. / No se pudieron leer las capturas. Captura los campos abajo.')+' ('+String((x&&x.message)||x).slice(0,80)+')'; }
