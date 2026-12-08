@@ -35,6 +35,12 @@
   .br{display:grid;grid-template-columns:minmax(90px,150px) 1fr 54px;gap:8px;align-items:center;padding:5px 14px;font-size:14px}
   .br i{display:block;height:14px;border-radius:7px;background:var(--navy)}
   .br em{font-style:normal;text-align:right;font-weight:700}
+  .kp.k6{grid-template-columns:repeat(6,1fr)}
+  .br2{display:grid;grid-template-columns:minmax(90px,160px) 1fr 40px;gap:2px 8px;align-items:center;padding:6px 14px;font-size:14px;cursor:pointer}
+  .br2:hover{background:#f4f7fc} .br2.on{background:#fff4dc;box-shadow:inset 3px 0 0 var(--gold)}
+  .br2 .bb i{display:block;height:14px;border-radius:7px;background:var(--navy)} .br2.on .bb i{background:var(--gold)}
+  .br2 em{font-style:normal;text-align:right;font-weight:700} .br2 small{grid-column:2/4;color:var(--gray);font-size:12px;margin-top:-2px}
+  .mx{overflow:auto;padding:8px 10px 12px}.mx table{border-collapse:collapse;width:100%;font-size:12.5px}.mx th{font-weight:600;color:var(--navy);padding:4px 6px;text-align:left}.mx td{text-align:center;padding:6px;border:2px solid #fff;border-radius:4px;min-width:34px}
   .lst .it{display:grid;grid-template-columns:96px 1fr auto;gap:4px 12px;padding:11px 14px;border-bottom:1px solid #eef1f6;cursor:pointer;align-items:start}
   .lst .it:hover{background:#f8fafd}
   .it .d{font-size:13px;color:var(--gray)} .it .t{font-size:14px;line-height:1.4}
@@ -59,7 +65,7 @@
   .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:10px}
   .small{font-size:13px;color:var(--gray);margin-top:8px}
   .hide{display:none!important}
-  @media(max-width:700px){.kp{grid-template-columns:1fr 1fr}.g2,.f{grid-template-columns:1fr}.lst .it{grid-template-columns:1fr}}
+  @media(max-width:700px){.kp,.kp.k6{grid-template-columns:1fr 1fr}.g2,.f{grid-template-columns:1fr}.lst .it{grid-template-columns:1fr}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
@@ -88,7 +94,7 @@ const ST={open:'Open / Abierto',pending:'Pending / Pendiente',in_progress:'In pr
 const PR={1:'1 · High / Alta',2:'2 · Medium / Media',3:'3 · Normal'};
 const LOCS=['Euclid','Chino','Cerritos','Deliveries','Customer Service','Web'];
 const EOC=['','50','100','150','200','250 +'];
-let DATA=[],PEOPLE=[],SELLERS=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0'};
+let DATA=[],PEOPLE=[],SELLERS=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0',ase:'',grp:''};
 const dkey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:LA}).format(new Date(iso));
 const fD=iso=>{const [y,m,d]=dkey(iso).split('-');return m+'/'+d+'/'+y.slice(2)};
 const num=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:0};
@@ -108,22 +114,81 @@ function render(){TAB==='dash'?renderDash():renderRec()}
 
 /* ---------- dashboard ---------- */
 function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="br"><span>'+esc(r[0])+'</span><div><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></div><em>'+(fmt?fmt(r[1]):r[1])+'</em></div>').join('')||'<div class="empty">No data / Sin datos</div>'}
+let D={days:'90',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};
+const GRP={sales:'Store salespeople / Vendedores de tienda',mgr:'Store managers / Gerentes de tienda',wh:'WH / Bodega',web:'Web sales / Ventas web',none:'Not assigned / Sin asignar'};
+const grpOf=a=>{const u=String(a||'').toUpperCase().trim();return u.startsWith('WH -')||u==='WH'?'wh':u.startsWith('WEB -')?'web':u.startsWith('MGR -')?'mgr':'sales'};
+const grpsOf=x=>{const g=[...new Set((x.asociados||[]).map(grpOf))];return g.length?g:['none']};
+const NONE='(no responsible / sin responsable)';
+const nm=a=>String(a||'').replace(/^[A-Z0-9]{1,6}\s+-\s+/,'').trim()||String(a||'');
+function dSel(){
+  const lim=D.days==='0'?0:nowMs-(+D.days)*864e5;
+  return DATA.filter(x=>(!lim||+new Date(x.creado_at)>=lim)&&(!D.loc||x.ubicacion===D.loc)&&(!D.ty||(x.tipos||[]).includes(D.ty))
+    &&(!D.grp||grpsOf(x).includes(D.grp))&&(!D.ase||(D.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(D.ase)))
+    &&(!D.st||(D.st==='active'?x.estado!=='closed':x.estado===D.st))&&(!D.pr||String(x.prioridad)===D.pr));
+}
+// ranking rows: [label, count, open, cost]
+function rank(rows,keys){const m={};rows.forEach(x=>{const ks=keys(x);(ks.length?ks:[NONE]).forEach(k=>{const o=m[k]||(m[k]={n:0,o:0,c:0});o.n++;if(x.estado!=='closed')o.o++;o.c+=num(x.eoc)})});return Object.entries(m).map(([k,v])=>[k,v.n,v.o,v.c]).sort((a,b)=>b[1]-a[1])}
+function rbars(rows,field,max,showCost){
+  const list=rows.slice(0,max);const mx=Math.max(1,...list.map(r=>r[1]));
+  return list.map(r=>{const on=D[field]===r[0];
+    return '<div class="br2'+(on?' on':'')+'" data-f="'+field+'" data-v="'+esc(r[0])+'" tabindex="0" role="button" title="Filter / Filtrar"><span class="l">'+esc(field==='ase'?nm(r[0]):field==='grp'?(GRP[r[0]]||r[0]):r[0])+'</span><div class="bb"><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></div><em>'+r[1]+'</em><small>'+(r[2]?r[2]+' open':'')+(showCost&&r[3]?(r[2]?' · ':'')+'$'+r[3].toLocaleString('en-US'):'')+'</small></div>'}).join('')||'<div class="empty">No data / Sin datos</div>';
+}
 function renderDash(){
-  const d30=nowMs-30*864e5,d90=nowMs-90*864e5;
-  const open=DATA.filter(x=>x.estado!=='closed'), c30=DATA.filter(x=>+new Date(x.creado_at)>=d30);
-  const cl=DATA.filter(x=>x.estado==='closed'&&x.fecha_cierre);
-  const days=cl.map(x=>(new Date(x.fecha_cierre+'T12:00:00Z')-new Date(dkey(x.creado_at)+'T12:00:00Z'))/864e5).filter(v=>v>=0&&v<400);
+  const sel=dSel();
+  const ids=new Set(sel.map(x=>x.id));
+  const open=sel.filter(x=>x.estado!=='closed');
+  const days=sel.filter(x=>x.estado==='closed'&&x.fecha_cierre).map(x=>(new Date(x.fecha_cierre+'T12:00:00Z')-new Date(dkey(x.creado_at)+'T12:00:00Z'))/864e5).filter(v=>v>=0&&v<400);
   const avg=days.length?days.reduce((a,b)=>a+b,0)/days.length:0;
-  const by=(rows,f)=>{const m={};rows.forEach(x=>{(f(x)||[]).forEach(k=>{if(k)m[k]=(m[k]||0)+1})});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
-  const r90=DATA.filter(x=>+new Date(x.creado_at)>=d90);
-  const cost={};r90.forEach(x=>{const v=num(x.eoc);if(v)(x.tipos||[]).forEach(t=>{cost[t]=(cost[t]||0)+v})});
-  const mo={};DATA.forEach(x=>{const k=dkey(x.creado_at).slice(0,7);mo[k]=(mo[k]||0)+1});
-  const ml=Object.keys(mo).sort().slice(-8).map(k=>[k.slice(5)+'/'+k.slice(2,4),mo[k]]);
-  $('box').innerHTML='<div class="kp"><div><b>'+open.length+'</b><span>Open now / Abiertos hoy</span></div><div><b>'+c30.length+'</b><span>New, last 30 days / Nuevos, 30 días</span></div><div><b>'+DATA.filter(x=>x.estado==='closed'&&x.fecha_cierre&&+new Date(x.fecha_cierre+'T12:00:00Z')>=d30).length+'</b><span>Closed, last 30 days / Cerrados, 30 días</span></div><div><b>'+(days.length?avg.toFixed(1):'—')+'</b><span>Avg days to close / Días promedio para cerrar</span></div></div>'
-   +'<div class="g2"><div class="card"><h2>By type, last 90 days / Por tipo, 90 días</h2>'+bars(by(r90,x=>x.tipos).slice(0,10))+'</div>'
-   +'<div class="card"><h2>By location, last 90 days / Por ubicación, 90 días</h2>'+bars(by(r90,x=>[x.ubicacion||'—']))+'</div></div>'
-   +'<div class="g2"><div class="card"><h2>Estimated cost (EOC) by type, last 90 days / Costo estimado (EOC) por tipo, 90 días</h2>'+bars(Object.entries(cost).sort((a,b)=>b[1]-a[1]).slice(0,10),v=>'$'+v.toLocaleString('en-US'))+'<div class="small" style="padding:0 14px 10px">EOC is a range captured per case ("250 +" counts as $250), so totals are a minimum. / El EOC es un rango por caso ("250 +" cuenta como $250), así que el total es un mínimo.</div></div>'
-   +'<div class="card"><h2>Cases per month / Casos por mes</h2>'+bars(ml)+'</div></div>';
+  const age=open.length?open.reduce((a,x)=>a+(nowMs-+new Date(x.creado_at))/864e5,0)/open.length:0;
+  const cost=sel.reduce((a,x)=>a+num(x.eoc),0), hi=sel.filter(x=>x.prioridad===1).length;
+  const types=[...new Set(DATA.flatMap(x=>x.tipos||[]))].sort(), ases=[...new Set(DATA.flatMap(x=>x.asociados||[]))].sort((a,b)=>nm(a).localeCompare(nm(b)));
+  const mo={};sel.forEach(x=>{const k=dkey(x.creado_at).slice(0,7);mo[k]=(mo[k]||0)+1});
+  const ml=Object.keys(mo).sort().slice(-14).map(k=>[k.slice(5)+'/'+k.slice(2,4),mo[k]]);
+  const wd={};['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(k=>wd[k]=0);sel.forEach(x=>{const k=new Intl.DateTimeFormat('en-US',{timeZone:LA,weekday:'short'}).format(new Date(x.creado_at));if(k in wd)wd[k]++});
+  const flt=(id,lab,opts,val)=>'<select id="'+id+'" aria-label="'+lab+'">'+opts+'</select>';
+  const o=(arr,val,all)=>'<option value="">'+all+'</option>'+arr.map(a=>'<option value="'+esc(a[0])+'"'+(a[0]===val?' selected':'')+'>'+esc(a[1])+'</option>').join('');
+  const active=Object.entries(D).some(([k,v])=>v&&!(k==='days'&&v==='90'));
+  $('box').innerHTML='<div class="card"><div class="flt">'
+   +flt('dd','Period / Periodo',o([['30','Last 30 days / 30 días'],['90','Last 90 days / 90 días'],['180','Last 6 months / 6 meses'],['365','Last year / Último año']],D.days,'All time / Todo'),D.days)
+   +flt('dl','Location / Ubicación',o(LOCS.map(l=>[l,l]),D.loc,'All locations / Todas'),D.loc)
+   +flt('dty','Type / Tipo',o(types.map(l=>[l,l]),D.ty,'All types / Todos los tipos'),D.ty)
+   +flt('da','Responsible / Responsable',o([[NONE,NONE],...ases.map(a=>[a,nm(a)])],D.ase,'All responsible / Todos'),D.ase)
+   +flt('dg','Problem origin / Origen',o(Object.entries(GRP),D.grp,'All origins / Todos'),D.grp)
+   +flt('ds','Status / Estado',o([['active','Active (not closed) / Activos'],...Object.entries(ST)],D.st,'All statuses / Todos'),D.st)
+   +flt('dp','Priority / Prioridad',o(Object.entries(PR),D.pr,'Any priority / Cualquiera'),D.pr)
+   +(active?'<button class="btn alt" id="dclr" style="min-height:40px;padding:0 14px;font-size:14px">Clear / Limpiar</button>':'')
+   +'<button class="btn" id="dgo" style="min-height:40px;padding:0 14px;font-size:14px">View '+sel.length+' cases / Ver casos →</button></div>'
+   +'<div class="small" style="padding:6px 14px 10px;margin:0">Tip: click any bar to filter by it. / Toca cualquier barra para filtrar.</div></div>'
+   +'<div class="kp k6"><div><b>'+sel.length+'</b><span>Cases / Casos</span></div><div><b>'+open.length+'</b><span>Open now / Abiertos</span></div><div><b>'+(open.length?age.toFixed(0)+'d':'—')+'</b><span>Avg age of open / Edad prom. abiertos</span></div><div><b>'+(days.length?avg.toFixed(1)+'d':'—')+'</b><span>Avg days to close / Días prom. para cerrar</span></div><div><b>'+hi+'</b><span>High priority / Alta prioridad</span></div><div><b>$'+cost.toLocaleString('en-US')+'</b><span>Est. cost EOC (min) / Costo estimado</span></div></div>'
+   +'<div class="g2"><div class="card"><h2>Where the problem comes from / De dónde viene el problema</h2>'+rbars(rank(sel,grpsOf),'grp',6,true)+'</div>'
+   +'<div class="card"><h2>Origin × location / Origen × ubicación</h2>'+matrix2(sel)+'</div></div>'
+   +'<div class="g2"><div class="card"><h2>Who causes the most cases / Quién provoca más casos</h2>'+rbars(rank(sel,x=>x.asociados||[]),'ase',12,true)+'</div>'
+   +'<div class="card"><h2>By location / Por ubicación</h2>'+rbars(rank(sel,x=>[x.ubicacion||'—']),'loc',8,true)+'</div></div>'
+   +'<div class="g2"><div class="card"><h2>By type / Por tipo</h2>'+rbars(rank(sel,x=>x.tipos||[]),'ty',12,true)+'</div>'
+   +'<div class="card"><h2>Cost by responsible (EOC) / Costo por responsable</h2>'+rbars(rank(sel,x=>x.asociados||[]).filter(r=>r[3]>0).sort((a,b)=>b[3]-a[3]).map(r=>[r[0],r[3],r[2],0]),'ase',10,false).replace(/<em>(\d+)<\/em>/g,(m,v)=>'<em>$'+(+v).toLocaleString('en-US')+'</em>')+'</div></div>'
+   +'<div class="g2"><div class="card"><h2>Cases per month / Casos por mes</h2>'+bars(ml)+'</div>'
+   +'<div class="card"><h2>By weekday / Por día de la semana</h2>'+bars(Object.entries(wd))+'</div></div>'
+   +'<div class="g2"><div class="card"><h2>Open workload by assigned / Carga abierta por asignado</h2>'+bars(rank(open,x=>x.asignados||[]).slice(0,10).map(r=>[r[0],r[1]]))+'</div>'
+   +'<div class="card"><h2>Location × type (top) / Ubicación × tipo</h2>'+matrix(sel)+'</div></div>';
+  const bind=(id,k)=>{const e=$(id);if(e)e.onchange=ev=>{D[k]=ev.target.value;renderDash()}};
+  bind('dd','days');bind('dl','loc');bind('dty','ty');bind('da','ase');bind('dg','grp');bind('ds','st');bind('dp','pr');
+  if($('dclr'))$('dclr').onclick=()=>{D={days:'90',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
+  $('dgo').onclick=()=>{F={st:D.st,loc:D.loc,ty:D.ty,pr:D.pr,q:'',days:D.days,ase:D.ase,grp:D.grp};setTab('rec')};
+  document.querySelectorAll('.br2').forEach(el=>{const go=()=>{const f=el.dataset.f,v=el.dataset.v;D[f]=D[f]===v?'':v;renderDash()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
+}
+function matrix2(sel){
+  const ls=rank(sel,x=>[x.ubicacion||'—']).slice(0,6).map(r=>r[0]), gs=Object.keys(GRP);
+  if(!ls.length)return '<div class="empty">No data / Sin datos</div>';
+  const c={};sel.forEach(x=>grpsOf(x).forEach(g=>{const k=(x.ubicacion||'—')+'|'+g;c[k]=(c[k]||0)+1}));
+  const mx=Math.max(1,...Object.values(c));
+  return '<div class="mx"><table><tr><th></th>'+gs.map(g=>'<th>'+esc((GRP[g]||g).split(' / ')[0])+'</th>').join('')+'</tr>'+ls.map(l=>'<tr><th>'+esc(l)+'</th>'+gs.map(g=>{const v=c[l+'|'+g]||0;return '<td style="background:rgba(27,58,107,'+(v?0.12+0.55*v/mx:0)+');color:'+(v/mx>0.5?'#fff':'inherit')+'">'+(v||'')+'</td>'}).join('')+'</tr>').join('')+'</table></div>';
+}
+function matrix(sel){
+  const ls=rank(sel,x=>[x.ubicacion||'—']).slice(0,5).map(r=>r[0]), ts=rank(sel,x=>x.tipos||[]).slice(0,6).map(r=>r[0]);
+  if(!ls.length||!ts.length)return '<div class="empty">No data / Sin datos</div>';
+  const c={};sel.forEach(x=>(x.tipos||[]).forEach(t=>{const k=(x.ubicacion||'—')+'|'+t;c[k]=(c[k]||0)+1}));
+  const mx=Math.max(1,...Object.values(c));
+  return '<div class="mx"><table><tr><th></th>'+ts.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>'+ls.map(l=>'<tr><th>'+esc(l)+'</th>'+ts.map(t=>{const v=c[l+'|'+t]||0;return '<td style="background:rgba(27,58,107,'+(v?0.12+0.55*v/mx:0)+');color:'+(v/mx>0.5?'#fff':'inherit')+'">'+(v||'')+'</td>'}).join('')+'</tr>').join('')+'</table></div>';
 }
 
 /* ---------- records ---------- */
@@ -131,7 +196,7 @@ function opt(arr,val,all){return '<option value="">'+all+'</option>'+arr.map(a=>
 function renderRec(){
   const types=[...new Set(DATA.flatMap(x=>x.tipos||[]))].sort();
   const q=F.q.toLowerCase();
-  let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.pr||String(x.prioridad)===F.pr)
+  let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.grp||grpsOf(x).includes(F.grp))&&(!F.ase||(F.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(F.ase)))&&(!F.pr||String(x.prioridad)===F.pr)
     &&(F.days==='0'||+new Date(x.creado_at)>=nowMs-(+F.days)*864e5)
     &&(!q||[x.cliente,x.factura,x.cuenta,x.descripcion,x.notas,x.siguiente_accion,(x.asignados||[]).join(' '),(x.asociados||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   const tot=rows.length; rows=rows.slice(0,150);
@@ -140,6 +205,7 @@ function renderRec(){
    +'<select id="fs" aria-label="Status / Estado">'+opt([['active','Active (not closed) / Activos'],...Object.entries(ST)],F.st,'All statuses / Todos')+'</select>'
    +'<select id="fl" aria-label="Location / Ubicación">'+opt(LOCS.map(l=>[l,l]),F.loc,'All locations / Todas')+'</select>'
    +'<select id="ft" aria-label="Type / Tipo">'+opt(types.map(l=>[l,l]),F.ty,'All types / Todos los tipos')+'</select>'
+   +'<select id="fa" aria-label="Responsible / Responsable">'+opt([[NONE,NONE],...[...new Set(DATA.flatMap(x=>x.asociados||[]))].sort((a,b)=>nm(a).localeCompare(nm(b))).map(a=>[a,nm(a)])],F.ase,'All responsible / Todos')+'</select>'
    +'<select id="fp" aria-label="Priority / Prioridad">'+opt(Object.entries(PR),F.pr,'Any priority / Cualquier prioridad')+'</select>'
    +'<select id="fd" aria-label="Period / Periodo">'+opt([['30','Last 30 days / Últimos 30 días'],['90','Last 90 days / Últimos 90 días'],['365','Last year / Último año']],F.days==='0'?'':F.days,'All time / Todo')+'</select>'
    +'<span class="cnt">'+tot+' / '+DATA.length+(tot>150?' · showing first 150 / mostrando 150':'')+'</span></div><div class="lst">'
@@ -148,7 +214,7 @@ function renderRec(){
      +(x.siguiente_accion?'<div class="d">→ '+esc(x.siguiente_accion.slice(0,120))+'</div>':'')+'</div><div><span class="pill s-'+x.estado+'">'+esc(tr(ST[x.estado]))+'</span></div></div>').join(''):'<div class="empty">No cases match. / Ningún caso coincide.</div>')
    +'</div></div>';
   const rb=(id,k)=>{$(id).onchange=e=>{F[k]=e.target.value||(k==='days'?'0':'');renderRec()}};
-  rb('fs','st');rb('fl','loc');rb('ft','ty');rb('fp','pr');rb('fd','days');
+  rb('fs','st');rb('fl','loc');rb('ft','ty');rb('fa','ase');rb('fp','pr');rb('fd','days');
   let t;$('fq').oninput=e=>{F.q=e.target.value;clearTimeout(t);t=setTimeout(()=>{renderRec();const q=$('fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)};
   document.querySelectorAll('.it').forEach(el=>{const go=()=>openForm(DATA.find(x=>x.id===el.dataset.id));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
