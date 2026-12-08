@@ -88,6 +88,7 @@
     '.sal-b{background:#fff;border-radius:14px 14px 14px 4px;padding:10px 12px;box-shadow:0 1px 3px rgba(11,45,92,.12);min-width:0;max-width:calc(100% - 38px);overflow-wrap:anywhere}' +
     '.sal-m.me .sal-b{background:var(--n);color:#fff;border-radius:14px 14px 4px 14px;max-width:85%}' +
     '.sal-dots{display:inline-flex;gap:4px;vertical-align:middle;margin-left:4px}.sal-dots i{width:6px;height:6px;border-radius:50%;background:var(--t);animation:saldot 1s infinite ease-in-out}.sal-dots i:nth-child(2){animation-delay:.15s}.sal-dots i:nth-child(3){animation-delay:.3s}@keyframes saldot{0%,80%,100%{opacity:.25;transform:none}40%{opacity:1;transform:translateY(-3px)}}' +
+    '.sal-ai{font-size:15px;line-height:1.45}.sal-ai p{margin:0 0 6px}.sal-ai ul{margin:4px 0 6px 18px;padding:0}.sal-ai li{margin:2px 0}.sal-aisrc{font-size:12.5px;color:#5B6B82;margin-top:6px}.sal-fu{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.sal-fu button{cursor:pointer;min-height:40px;padding:0 12px;border:1px solid #1B3A6B;border-radius:999px;background:#fff;color:#1B3A6B;font:600 14px Arial,sans-serif}.sal-src{margin-top:10px;border-top:1px dashed #D0DAE8;padding-top:4px}.sal-src>summary{cursor:pointer;font-weight:700;color:#1B3A6B;min-height:40px;display:flex;align-items:center}' +
     '.sal-sec{font:700 12.5px "Segoe UI",Arial,sans-serif;color:#5B6B82;text-transform:none;letter-spacing:.3px;margin:10px 0 4px}.sal-sec:first-child{margin-top:0}' +
     '.sal-card{border:1px solid #D9E3EF;border-radius:10px;padding:9px 10px;margin:6px 0;background:#fff}.sal-card h4{margin:0 0 2px;font:700 13.5px "Segoe UI",Arial,sans-serif;color:var(--n)}.sal-card .meta{font-size:13px;color:#5B6B82;margin-bottom:4px}' +
     '.sal-card p{margin:3px 0;font-size:13px}.sal-card mark{background:#C9F7F7;color:#06304f;border-radius:3px;padding:0 2px}' +
@@ -447,6 +448,23 @@
   /* ---------- ask ---------- */
   function withTimeout(p, ms) { return Promise.race([p, new Promise(function (_, no) { setTimeout(function () { no(new Error('timeout')); }, ms); })]); }
   /* Product lookups on the website only when the question looks like a product / SKU / stock question. */
+  /* ---------- AI-written answer (Claude drafts it from what the workspace returned; the plain results stay as the fallback) ---------- */
+  var AIH = [];   // last turns, only to resolve follow-ups like "and the TVs?"
+  function aiMd(txt) {
+    var lines = String(txt || '').replace(/\s?\[S\d+(?:\s*,\s*S\d+)*\]/g, '').split(/\n/), out = '', ul = false;
+    lines.forEach(function (ln) {
+      var m = /^\s*(?:[-•*]|\d+[.)])\s+(.*)$/.exec(ln), b = function (x) { return esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'); };
+      if (m) { if (!ul) { out += '<ul>'; ul = true; } out += '<li>' + b(m[1]) + '</li>'; }
+      else { if (ul) { out += '</ul>'; ul = false; } if (ln.trim()) out += '<p>' + b(ln.trim()) + '</p>'; }
+    });
+    return out + (ul ? '</ul>' : '');
+  }
+  function aiBlock(a) {
+    var h = '<div class="sal-ai">' + aiMd(a.text) + '</div>';
+    if (a.sources && a.sources.length) h += '<div class="sal-aisrc">' + esc(t('Sources: ', 'Fuentes: ') + a.sources.map(function (x) { return x.title; }).join(' · ')) + '</div>';
+    if (a.followups && a.followups.length) h += '<div class="sal-fu">' + a.followups.map(function (f) { return '<button type="button" data-fu="' + esc(f) + '">' + esc(f) + '</button>'; }).join('') + '</div>';
+    return h;
+  }
   function webQuery(q) {
     var stock = /\b(price|prices|stock|available|availability|inventory|have|sku|in stock|precio|precios|existencia|inventario|hay|tienen|tienes|disponible|cuesta|cuanto|how much)\b/i;
     var hasNum = /[a-z]*\d[a-z0-9*\-]*/i.test(q) && /\d{3,}|\d+[a-z]+\d*|[a-z]+\d+/i.test(q);
@@ -484,6 +502,8 @@
     try {
       var wq = webQuery(q), saleMode = PROMO_RE.test(q);
       if (saleMode && !(q.match(/[A-Za-z0-9*\-\/]{5,}/g) || []).some(function (x) { return /\d/.test(x); })) wq = '';   // promo question: flyers only (the website is not the source for promotions)
+      var useAI = !wq && !!DH.salAsk && q.length >= 3 && !(!/\s/.test(q) && /\d/.test(q));   // product / SKU lookups keep the inventory path
+      var aiP = useAI ? withTimeout(DH.salAsk(q, AIH), 22000).catch(function () { return null; }) : Promise.resolve(null);
       var webP = (wq && DH.salWeb) ? withTimeout(DH.salWeb(wq), 10000).then(function (w) { return w && w.items || []; }).catch(function () { return []; }) : Promise.resolve([]);
       var invP = wq ? withTimeout(DH.rpc('inventario_consulta', { p_q: wq }), 8000).catch(function () { return null; }) : Promise.resolve(null);
       var r = await withTimeout(DH.rpc('sal_buscar', { p_q: q }), 20000);
@@ -498,6 +518,14 @@
       if (saleMode && isPromoBrowse(q) && !(r.promos && r.promos.length)) { try { r.promos = await withTimeout(DH.rpc('sal_promos_vigentes', {}), 8000); r.browse = true; } catch (e) {} }
       clearTimeout(slowTimer);
       var html = renderResult(r, q);
+      var ai = await aiP;   // null when it failed, timed out or hit the daily limit: the plain results below are the fallback
+      if (ai && ai.text && (ai.answered || ai.needs_clarification || !html) && !(ai.error)) {
+        var fin = aiBlock(ai) + (html ? '<details class="sal-src"' + (ai.answered ? '' : ' open') + '><summary>' + esc(t('Related results', 'Resultados relacionados')) + '</summary>' + html + '</details>' : '');
+        setBubble(wait, fin, 'success'); bindResult(wait, r); setFace('success', 2500); logEl.scrollTop = 0;
+        wait.addEventListener('click', function (e) { var fb = e.target.closest && e.target.closest('button[data-fu]'); if (fb) ask(fb.getAttribute('data-fu')); });
+        AIH.push({ q: q, a: ai.text.replace(/\s?\[S\d+\]/g, '') }); if (AIH.length > 3) AIH.shift();
+        return;
+      }
       if (early && !(r.web && r.web.length)) { setBubble(wait, html, 'success'); bindResult(wait, r); }   // nothing more from the website: drop the "loading" line
       else if (!html) {
         var skuLike = !r.saleMode && /^\d{3}\s*-?\s*\d{6}$/.test(q);   // a SKU that the inventory report does not list (new item, not received yet, or left out of the report)

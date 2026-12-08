@@ -141,6 +141,7 @@
   DH.tagRead = function (image) { return fn({ image: image }, 'tag-read'); };
   DH.creditAssist = function (datos) { return fn({ datos: datos }, 'credit-assist'); };
   DH.salWeb = function (q, detail, mode) { return fn({ q: q, detail: !!detail, mode: mode || '' }, 'sal-web'); };
+  DH.salAsk = function (q, hist) { return fn({ q: q, hist: hist || [] }, 'sal-ask'); };
   DH.files = {
     // ids -> { id: { url, mime, nombre } }; links last 1 hour
     sign: async function (ids) {
