@@ -1092,7 +1092,7 @@ async function loadMetricTemplate() {
     if (r && !r.error) metricCfg = r;
   } catch (err) { console.warn('kpi template', err); }
   if (!metricCfg) metricCfg = { perfil: 'corp_staff', perfil_nombre: '', max_custom: 3, custom_peso_min: 5, custom_peso_max: 15, custom_total_max: 25, items: [] };
-  metricRows = metricCfg.items.map(k => ({ plantilla_id: k.plantilla_id, nombre: k.nombre, unidad: k.unidad || '', meta: k.meta_default ?? '', metaLimite: k.meta_limite, dir: k.direccion, peso: Number(k.peso_default), pesoMin: Number(k.peso_min), pesoMax: Number(k.peso_max), bench: k.benchmark || '', custom: false, real: '' }));
+  metricRows = metricCfg.items.map(k => ({ plantilla_id: k.plantilla_id, nombre: k.nombre, unidad: k.unidad || '', meta: k.meta_default ?? '', metaLimite: k.meta_limite, dir: k.direccion, peso: Number(k.peso_default), pesoMin: Number(k.peso_min), pesoMax: Number(k.peso_max), bench: k.benchmark || '', custom: false, real: (metricCfg.prefill && metricCfg.prefill.items && metricCfg.prefill.items[k.nombre]) ? String(metricCfg.prefill.items[k.nombre].valor) : '', pre: (metricCfg.prefill && metricCfg.prefill.items && metricCfg.prefill.items[k.nombre]) ? metricCfg.prefill.items[k.nombre].nota + ' · ' + metricCfg.prefill.periodo : '' }));
 }
 
 function metricPct(r) {
@@ -1158,6 +1158,7 @@ function renderQuotaScreen() {
       <div>
         <input type="text" placeholder="Extra KPI / KPI adicional" value="${nm}" oninput="updateMetric(${i},'nombre',this.value)" style="${fld}" ${r.custom ? '' : 'readonly tabindex="-1" title="Standard KPI for this position"'}>
         ${r.bench ? `<div style="font-size:12px;color:var(--mgray);margin:2px 2px 0;">${r.bench}${r.metaLimite != null ? ` · goal ${r.dir === 'down' ? 'max' : 'min'} ${r.metaLimite}` : ''}</div>` : ''}
+        ${r.pre ? `<div style="font-size:12px;color:#27AE60;margin:2px 2px 0;">✓ Prefilled / Prellenado: ${r.pre.replace(/</g,'&lt;')} — you can edit it</div>` : ''}
       </div>
       <input type="text" placeholder="Unit" value="${(r.unidad || '').replace(/"/g, '&quot;')}" oninput="updateMetric(${i},'unidad',this.value)" style="${fld}" ${r.custom ? '' : 'readonly tabindex="-1"'}>
       <input type="number" min="0" step="any" placeholder="Goal / Meta" value="${r.meta}" oninput="updateMetric(${i},'meta',this.value)" onblur="blurMetricGoal(${i})" style="${fld}">
