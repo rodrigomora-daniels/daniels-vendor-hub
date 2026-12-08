@@ -766,9 +766,8 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="tab-panel active" id="tab-home">
       <div id="push-card" class="hide" role="region" aria-label="Notifications">
         <span class="pc-ic">🔔</span>
-        <div class="pc-tx"><b>Turn on notifications / Activa las notificaciones</b><span>Get alerts, @mentions and schedule updates on this device. / Recibe alertas, menciones y cambios de horario en este dispositivo.</span></div>
-        <button onclick="openPush()">Set up / Configurar</button>
-        <button class="x" onclick="dismissPush()" aria-label="Not now / Ahora no">✕</button>
+        <div class="pc-tx"><b>Notifications are required / Las notificaciones son obligatorias</b><span>Important company communications and alerts reach you only through notifications. Turn them on for this device. / Las comunicaciones importantes y alertas de la empresa te llegan solo por notificaciones. Actívalas en este dispositivo.</span></div>
+        <button onclick="openPush()">Turn on / Activar</button>
       </div>
       <h2 class="my-day">My day / Mi día</h2>
       <div id="tg-msg" role="note">🦃 Happy Thanksgiving to the Daniels family! / ¡Feliz Día de Acción de Gracias a la familia Daniels!</div>
@@ -2289,11 +2288,11 @@ function meGear(){ME.menu=!ME.menu;renderMeCard()}
 var PST=null;
 function pTr(x){return (window.DH&&DH.i18n)?DH.i18n.pick(x):x;}
 async function initPushCard(){
-  if(!window.DHPush||!DHPush.supported())return;
+  if(!window.DHPush||!DHPush.supported()){var pc=document.getElementById('push-card'); if(pc)pc.classList.remove('hide'); return;}
   try{
     var st=await DHPush.state(); PST=st;
     var dis=false; try{dis=localStorage.getItem('dh-push-dismiss')==='1';}catch(e){}
-    document.getElementById('push-card').classList.toggle('hide',st.on||dis||st.permission==='denied');
+    document.getElementById('push-card').classList.toggle('hide',st.on);
   }catch(e){}
 }
 function dismissPush(){try{localStorage.setItem('dh-push-dismiss','1');}catch(e){}document.getElementById('push-card').classList.add('hide');}
@@ -2320,6 +2319,7 @@ async function openPush(){
   else if(st.permission==='denied')h+='<p>Notifications are blocked for this site. Allow them in your browser settings, then try again. / Las notificaciones están bloqueadas para este sitio. Permítelas en los ajustes del navegador y vuelve a intentar.</p>';
   else h+='<p>'+(st.on?'On for this device. / Activadas en este dispositivo.':'Off for this device. / Desactivadas en este dispositivo.')+'</p>';
   if(st.on)h+=rows.map(function(r){return '<label class="row"><span>'+r[1]+'<i>'+r[2]+'</i></span><input type="checkbox" data-k="'+r[0]+'" '+(P[r[0]]?'checked':'')+' onchange="savePushPrefs()"></label>';}).join('');
+  if(st.on)h+='<label class="row"><span>📌 Important communications / Comunicados importantes<i>Pinned company announcements and IT notices. Always on, cannot be turned off. / Avisos fijados de la empresa y avisos de TI. Siempre activos, no se pueden desactivar.</i></span><input type="checkbox" checked disabled aria-label="Always on"></label>';
   if(st.on&&window.CC_AUTH)h+='<label class="row"><span>⚖️ Credit decisions / Decisiones de crédito<i>Cases sent for a final decision and their answers. Always on for credit approvers and decision-makers. / Casos enviados a decisión final y sus respuestas. Siempre activa para aprobadores y decisores de crédito.</i></span><input type="checkbox" checked disabled aria-label="Always on"></label>';
   h+=(st.on?'<button class="pb off" onclick="pushOff()">Turn off / Desactivar</button>':(st.needsInstall||st.permission==='denied'?'':'<button class="pb go" onclick="pushOn()">Turn on / Activar</button>'))+'<button class="pb cl" onclick="closePush()">Close / Cerrar</button><div class="msg" id="push-msg"></div>';
   box.innerHTML=h;

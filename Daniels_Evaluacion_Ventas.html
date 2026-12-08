@@ -838,6 +838,12 @@ async function submitManagerFeedback() {
   }
 }
 
+function cycleClosed() {
+  try { const c = activeCycle && activeCycle.fecha_cierre; if (!c) return false;
+    const t = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' }); return t > String(c).slice(0, 10); } catch (e) { return false; }
+}
+function cycleCloseLabel() { return activeCycle && activeCycle.fecha_cierre ? String(activeCycle.fecha_cierre).slice(0, 10) : ''; }
+
 async function startSelfAssessment() {
   evalMode = 'self';
   currentDimIdx = 0;
@@ -851,17 +857,23 @@ async function startSelfAssessment() {
     console.warn('Could not check existing evaluation:', err);
   }
 
-  if (existing && existing.length && existing[0].estado !== 'pendiente' && !isAdminPreview) {
+  if (existing && existing.length && existing[0].estado !== 'pendiente' && !isAdminPreview && !window.__editOK) {
+    const closed = cycleClosed();
     content.innerHTML = `
       <div class="card">
         <div class="success-screen">
           <div class="icon">✅</div>
           <h2>Self-Assessment Already Submitted / Autoevaluación Ya Enviada</h2>
           <p>You've already completed your self-assessment for ${activeCycle.nombre}. / Ya completaste tu autoevaluación para ${activeCycle.nombre}.</p>
+          ${closed
+            ? `<p style="margin-top:10px;color:var(--red);">The evaluation period closed on ${cycleCloseLabel()}. It can no longer be edited. / El periodo cerró el ${cycleCloseLabel()}. Ya no se puede editar.</p>`
+            : `<p style="margin-top:10px;">You can edit it until ${cycleCloseLabel()}. Submitting again replaces your previous answers. / Puedes editarla hasta el ${cycleCloseLabel()}. Al enviar de nuevo se reemplazan tus respuestas anteriores.</p>
+               <button class="btn btn-primary" onclick="window.__editOK=true;startSelfAssessment()">Edit my self-assessment / Editar mi autoevaluación</button>`}
         </div>
       </div>`;
     return;
   }
+  window.__editOK = false;
   renderQuestionScreen();
 }
 
@@ -950,17 +962,23 @@ async function selectEvaluado(empId) {
   } catch (err) {
     console.warn('Could not check existing evaluation:', err);
   }
-  if (existing && existing.length && existing[0].estado !== 'pendiente') {
+  if (existing && existing.length && existing[0].estado !== 'pendiente' && !window.__editOK) {
+    const closed = cycleClosed();
     document.getElementById('app-content').innerHTML = `
       <div class="card">
         <div class="success-screen">
           <div class="icon">✅</div>
           <h2>Already Evaluated / Ya Evaluado</h2>
           <p>You've already submitted an evaluation for ${selectedEvaluado.nombre_completo} this cycle. / Ya enviaste una evaluación de ${selectedEvaluado.nombre_completo} este ciclo.</p>
+          ${closed
+            ? `<p style="margin-top:10px;color:var(--red);">The evaluation period closed on ${cycleCloseLabel()}. It can no longer be edited. / El periodo cerró el ${cycleCloseLabel()}. Ya no se puede editar.</p>`
+            : `<p style="margin-top:10px;">You can edit it until ${cycleCloseLabel()}. Submitting again replaces your previous evaluation. / Puedes editarla hasta el ${cycleCloseLabel()}. Al enviar de nuevo se reemplaza tu evaluación anterior.</p>
+               <button class="btn btn-primary" onclick="window.__editOK=true;selectEvaluado('${empId}')">Edit evaluation / Editar evaluación</button>`}
         </div>
       </div>`;
     return;
   }
+  window.__editOK = false;
 
   previousEval = null;
   try {
@@ -1058,7 +1076,9 @@ async function startPeerEval() {
   const doneIds = new Set((done || []).map(d => d.evaluado_id));
   window.__peers = peers || [];
   const rows = window.__peers.map(m => doneIds.has(m.id)
-    ? `<div class="bars-option" style="opacity:.55;cursor:default;"><div class="num">✅</div><div class="txt"><strong>${m.nombre_completo}</strong> — Done / Listo</div></div>`
+    ? (cycleClosed()
+      ? `<div class="bars-option" style="opacity:.55;cursor:default;"><div class="num">✅</div><div class="txt"><strong>${m.nombre_completo}</strong> — Done, closed / Listo, cerrado</div></div>`
+      : `<div class="bars-option" onclick="selectPeer('${m.id}')"><div class="num">✅</div><div class="txt"><strong>${m.nombre_completo}</strong> — Done · tap to edit until ${cycleCloseLabel()} / Listo · toca para editar hasta el ${cycleCloseLabel()}</div></div>`)
     : `<div class="bars-option" onclick="selectPeer('${m.id}')"><div class="num">👤</div><div class="txt"><strong>${m.nombre_completo}</strong> <span style="color:var(--mgray);font-size:12.5px;">(${m.tienda || ''})</span></div></div>`).join('');
   content.innerHTML = `
     <div class="card">
