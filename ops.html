@@ -35,6 +35,9 @@
   .br{display:grid;grid-template-columns:minmax(90px,150px) 1fr 54px;gap:8px;align-items:center;padding:5px 14px;font-size:14px}
   .br i{display:block;height:14px;border-radius:7px;background:var(--navy)}
   .br em{font-style:normal;text-align:right;font-weight:700}
+  .cfl{padding:4px 0}.cfr{display:flex;gap:8px;align-items:center;padding:7px 14px;border-bottom:1px solid #eef1f6;flex-wrap:wrap}.cfr.off{opacity:.55}.cfr .cv{flex:1;min-width:160px;font-size:14px}.cfr .cn{font-size:12.5px;color:var(--gray);min-width:60px}
+  .cfa{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;background:#FAFBFD;border-top:1px solid #eef1f6}.cfa input,.cfa select{flex:1;min-width:140px}
+  .btn.sm{min-height:36px;padding:0 12px;font-size:13px}
   .kp.k6{grid-template-columns:repeat(6,1fr)}
   .br2{display:grid;grid-template-columns:minmax(90px,160px) 1fr 40px;gap:2px 8px;align-items:center;padding:6px 14px;font-size:14px;cursor:pointer}
   .br2:hover{background:#f4f7fc} .br2.on{background:#fff4dc;box-shadow:inset 3px 0 0 var(--gold)}
@@ -77,6 +80,7 @@
     <div class="tabs" role="tablist">
       <button id="tb-dash" class="on" onclick="setTab('dash')">Dashboard / Resumen</button>
       <button id="tb-rec" onclick="setTab('rec')">Records / Registros</button>
+      <button id="tb-cfg" class="hide" onclick="setTab('cfg')">⚙ Settings / Configuración</button>
     </div>
     <span class="sp"></span>
     <button class="btn" onclick="openForm(null)">+ New case / Nuevo caso</button>
@@ -92,7 +96,7 @@ const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
 const LA='America/Los_Angeles';
 const ST={open:'Open / Abierto',pending:'Pending / Pendiente',in_progress:'In progress / En proceso',closed:'Closed / Cerrado'};
 const PR={1:'1 · High / Alta',2:'2 · Medium / Media',3:'3 · Normal'};
-const LOCS=['Euclid','Chino','Cerritos','Deliveries','Customer Service','Web'];
+let LOCS=['Euclid','Chino','Cerritos','Deliveries','Customer Service','Web'],CFG=null,ISCFG=false;
 const EOC=['','50','100','150','200','250 +'];
 let DATA=[],PEOPLE=[],SELLERS=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0',ase:'',grp:''};
 const dkey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:LA}).format(new Date(iso));
@@ -102,15 +106,15 @@ const nowMs=Date.now();
 
 async function init(){
   if(!DH.token()){location.href='index.html';return}
-  try{const a=await DH.rpc('ops_mi_acceso');if(!a||!a.ok){$('box').innerHTML='<div class="empty">You do not have access to this section. / No tienes acceso a esta sección.</div>';return}}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
+  try{const a=await DH.rpc('ops_mi_acceso');if(a&&a.config){ISCFG=true;$('tb-cfg').classList.remove('hide')}if(!a||!a.ok){$('box').innerHTML='<div class="empty">You do not have access to this section. / No tienes acceso a esta sección.</div>';return}}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
   await load();
 }
 async function load(){
-  try{const [r,p,sv]=await Promise.all([DH.rpc('ops_listar'),PEOPLE.length?PEOPLE:DH.rpc('ops_personas'),SELLERS.length?SELLERS:DH.rpc('ops_vendedores').catch(()=>[])]);DATA=r||[];PEOPLE=p||[];SELLERS=sv||[]}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
+  try{const [r,p,sv]=await Promise.all([DH.rpc('ops_listar'),PEOPLE.length?PEOPLE:DH.rpc('ops_personas'),SELLERS.length?SELLERS:DH.rpc('ops_vendedores').catch(()=>[])]);DATA=r||[];PEOPLE=p||[];SELLERS=sv||[];CFG=await DH.rpc('ops_config_get').catch(()=>null);if(CFG&&CFG.locs){const l=CFG.locs.filter(x=>x.a).map(x=>x.v);if(l.length)LOCS=l}}catch(e){$('box').innerHTML='<div class="empty">Could not load. / No se pudo cargar.</div>';return}
   render();
 }
-function setTab(t){TAB=t;$('tb-dash').classList.toggle('on',t==='dash');$('tb-rec').classList.toggle('on',t==='rec');render()}
-function render(){TAB==='dash'?renderDash():renderRec()}
+function setTab(t){TAB=t;$('tb-dash').classList.toggle('on',t==='dash');$('tb-rec').classList.toggle('on',t==='rec');$('tb-cfg').classList.toggle('on',t==='cfg');render()}
+function render(){TAB==='dash'?renderDash():TAB==='cfg'?renderCfg():renderRec()}
 
 /* ---------- dashboard ---------- */
 function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="br"><span>'+esc(r[0])+'</span><div><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></div><em>'+(fmt?fmt(r[1]):r[1])+'</em></div>').join('')||'<div class="empty">No data / Sin datos</div>'}
@@ -191,6 +195,54 @@ function matrix(sel){
   return '<div class="mx"><table><tr><th></th>'+ts.map(t=>'<th>'+esc(t)+'</th>').join('')+'</tr>'+ls.map(l=>'<tr><th>'+esc(l)+'</th>'+ts.map(t=>{const v=c[l+'|'+t]||0;return '<td style="background:rgba(27,58,107,'+(v?0.12+0.55*v/mx:0)+');color:'+(v/mx>0.5?'#fff':'inherit')+'">'+(v||'')+'</td>'}).join('')+'</tr>').join('')+'</table></div>';
 }
 
+/* ---------- settings (Maricela / admins) ---------- */
+const GR=[['SALES','Store salesperson / Vendedor de tienda'],['MGR','Manager / Gerente'],['WH','WH / Bodega'],['WEB','Web'],['VENDOR','Vendor / Fabricante'],['DRIVER','Driver / Chofer'],['CUST','Customer / Cliente'],['OTHER','Other / Otro']];
+async function cset(a,t,v,n,l){try{await DH.rpc('ops_config_set',{p_accion:a,p_tipo:t,p_valor:v,p_nuevo:n||null,p_loc:l||null});await load();renderCfg()}catch(e){alert(tr('Could not save. / No se pudo guardar.'))}}
+function cfgList(title,tipo,items,addHtml,note){
+  return '<div class="card"><h2>'+title+'</h2>'+(note?'<div class="small" style="padding:0 14px">'+note+'</div>':'')+'<div class="cfl">'
+   +(items.map(it=>'<div class="cfr'+(it.a?'':' off')+'"><span class="cv">'+esc(it.v)+(it.l?' <small>('+esc(it.l)+')</small>':'')+'</span><span class="cn">'+(it.n!=null?it.n+' cases':'')+'</span>'
+     +'<button class="btn alt sm" data-a="ren" data-t="'+tipo+'" data-v="'+esc(it.v)+'">Rename / Renombrar</button>'
+     +'<button class="btn alt sm" data-a="'+(it.a?'hide':'show')+'" data-t="'+tipo+'" data-v="'+esc(it.v)+'">'+(it.a?'Hide / Ocultar':'Show / Mostrar')+'</button></div>').join('')||'<div class="empty">—</div>')
+   +'</div><div class="cfa">'+addHtml+'</div></div>';
+}
+function renderCfg(){
+  if(!CFG||!CFG.admin){$('box').innerHTML='<div class="empty">Not allowed. / Sin permiso.</div>';return}
+  const types=CFG.types.map(t=>({v:t.v,a:t.a,n:t.n}));
+  const locs=CFG.locs.map(t=>({v:t.v,a:t.a,n:t.n}));
+  const resp=CFG.resp.map(r=>({v:r.v,a:!r.h,l:r.l==='any'||!r.l?'':r.l}));
+  const locOpts='<option value="">All locations / Todas</option>'+LOCS.map(l=>'<option>'+esc(l)+'</option>').join('');
+  const people='<div class="card"><h2>Assigned to — who can be assigned and gets alerts / Asignado a — quién puede ser asignado y recibe avisos</h2><div class="cfl">'
+    +CFG.people.map(x=>'<div class="cfr"><span class="cv">'+esc(x.v)+(x.cfg?' <small>(settings admin)</small>':'')+'</span><span class="cn"></span>'
+      +'<button class="btn alt sm" data-a="adm" data-id="'+x.id+'" data-cfg="'+(x.cfg?1:0)+'">'+(x.cfg?'Remove admin / Quitar admin':'Make admin / Hacer admin')+'</button>'
+      +'<button class="btn alt sm" data-a="del" data-id="'+x.id+'" data-v="'+esc(x.v)+'">Remove / Quitar</button></div>').join('')
+    +'</div><div class="cfa"><input id="pq" placeholder="Search employee to add… / Buscar empleado para agregar…" autocomplete="off"><div id="pres" class="small"></div></div></div>';
+  const rules='<div class="card"><h2>Auto-assign rules / Reglas de asignación automática</h2><div class="small" style="padding:0 14px">When a case matches, these people are assigned and get the alert. / Si un caso coincide, se asigna a estas personas y reciben aviso.</div><div class="cfl">'
+    +(CFG.reglas.map(r=>'<div class="cfr"><span class="cv">'+esc(({origen:'Origin / Origen',ubicacion:'Location / Ubicación',tipo:'Type / Tipo'})[r.campo])+': <b>'+esc(r.valor)+'</b> → '+esc(r.personas.join(', '))+'</span><span class="cn"></span><button class="btn alt sm" data-a="rdel" data-c="'+r.campo+'" data-v="'+esc(r.valor)+'">Remove / Quitar</button></div>').join('')||'<div class="empty">No rules / Sin reglas</div>')
+    +'</div><div class="cfa"><select id="rc"><option value="origen">Origin / Origen</option><option value="ubicacion">Location / Ubicación</option><option value="tipo">Type / Tipo</option></select>'
+    +'<select id="rv"></select><select id="rp" multiple size="4" title="Ctrl/Cmd = several / varios">'+PEOPLE.map(n=>'<option>'+esc(n)+'</option>').join('')+'</select><button class="btn sm" id="radd">Save rule / Guardar regla</button></div></div>';
+  $('box').innerHTML='<div class="small" style="margin:0 0 10px">Changes apply to everyone right away. Renaming also updates old cases. Hiding removes it from the pickers but keeps the history. / Los cambios aplican de inmediato. Renombrar también actualiza casos viejos. Ocultar lo quita de las listas pero conserva el historial.</div>'
+   +'<div class="g2"><div>'+cfgList('Types (causes) / Tipos (causas)','type',types,'<input id="nt" placeholder="New type… / Nuevo tipo…"><button class="btn sm" id="ant">Add / Agregar</button>')
+   +cfgList('Locations / Ubicaciones','location',locs,'<input id="nl" placeholder="New location… / Nueva ubicación…"><button class="btn sm" id="anl">Add / Agregar</button>')+'</div><div>'
+   +cfgList('Who caused it (offenders) / Quién lo causó','responsible',resp,'<input id="nr" placeholder="Name… / Nombre…"><select id="rg">'+GR.map(g=>'<option value="'+g[0]+'">'+g[1]+'</option>').join('')+'</select><select id="rl">'+locOpts+'</select><button class="btn sm" id="anr">Add / Agregar</button>','Store salespeople come from the sales codes automatically; add anyone else here. / Los vendedores salen de los códigos de ventas; agrega aquí a cualquier otro.')
+   +'</div></div>'+people+rules;
+  const sync=()=>{const c=$('rc').value;const o=c==='origen'?GR.map(g=>g[0]):c==='ubicacion'?LOCS:CFG.types.filter(t=>t.a).map(t=>t.v);$('rv').innerHTML=o.map(v=>'<option>'+esc(v)+'</option>').join('')};
+  $('rc').onchange=sync;sync();
+  $('ant').onclick=()=>{const v=$('nt').value.trim();if(v)cset('agregar','type',v)};
+  $('anl').onclick=()=>{const v=$('nl').value.trim();if(v)cset('agregar','location',v)};
+  $('anr').onclick=()=>{const n=$('nr').value.trim();if(!n)return;cset('agregar','responsible',$('rg').value+' - '+n,null,$('rl').value)};
+  $('radd').onclick=async()=>{const ps=[...$('rp').selectedOptions].map(o=>o.value);try{await DH.rpc('ops_regla_set',{p_accion:'guardar',p_campo:$('rc').value,p_valor:$('rv').value,p_personas:ps});await load();renderCfg()}catch(e){alert(tr('Could not save. / No se pudo guardar.'))}};
+  let t;$('pq').oninput=e=>{clearTimeout(t);const q=e.target.value;t=setTimeout(async()=>{if(q.trim().length<2){$('pres').innerHTML='';return}try{const r=await DH.rpc('ops_empleados_buscar',{p_q:q});$('pres').innerHTML=(r||[]).map(x=>'<button class="btn alt sm" data-a="add" data-id="'+x.id+'">+ '+esc(x.v)+(x.t?' ('+esc(x.t)+')':'')+'</button>').join(' ')||'—'}catch(_){}},250)};
+  $('box').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,tp=b.dataset.t,v=b.dataset.v;
+    try{
+     if(a==='hide')return cset('ocultar',tp,v);if(a==='show')return cset('mostrar',tp,v);
+     if(a==='ren'){const nv=prompt(tr('New name / Nuevo nombre'),v);if(nv&&nv.trim()&&nv.trim()!==v)return cset('renombrar',tp,v,nv.trim());return}
+     if(a==='add'){await DH.rpc('ops_acceso_set',{p_accion:'agregar',p_empleado:b.dataset.id});await load();return renderCfg()}
+     if(a==='del'){if(!confirm(tr('Remove access for ')+v+'? / ¿Quitar acceso?'))return;await DH.rpc('ops_acceso_set',{p_accion:'quitar',p_empleado:b.dataset.id});await load();return renderCfg()}
+     if(a==='adm'){await DH.rpc('ops_acceso_set',{p_accion:'agregar',p_empleado:b.dataset.id,p_cfg:b.dataset.cfg!=='1'});await load();return renderCfg()}
+     if(a==='rdel'){await DH.rpc('ops_regla_set',{p_accion:'quitar',p_campo:b.dataset.c,p_valor:v});await load();return renderCfg()}
+    }catch(err){alert(tr('Could not save. / No se pudo guardar.'))}};
+}
+
 /* ---------- records ---------- */
 function opt(arr,val,all){return '<option value="">'+all+'</option>'+arr.map(a=>'<option value="'+esc(a[0])+'"'+(a[0]===val?' selected':'')+'>'+esc(a[1])+'</option>').join('')}
 function renderRec(){
@@ -221,12 +273,12 @@ function renderRec(){
 
 /* ---------- form ---------- */
 function openForm(x){
-  CUR=x; const n=!x; x=x||{ubicacion:'',tipos:[],asignados:[],asociados:[],estado:'open',prioridad:3};
-  const types=[...new Set([...DATA.flatMap(r=>r.tipos||[]),...(x.tipos||[])])].sort();
+  CUR=x; const n=!x; const locsF=[...new Set([...LOCS,...(x&&x.ubicacion?[x.ubicacion]:[])])]; x=x||{ubicacion:'',tipos:[],asignados:[],asociados:[],estado:'open',prioridad:3};
+  const types=[...new Set([...((CFG&&CFG.types)?CFG.types.filter(t=>t.a).map(t=>t.v):DATA.flatMap(r=>r.tipos||[])),...(x.tipos||[])])].sort();
   const chip=(name,val,on)=>'<label class="'+(on?'on':'')+'"><input type="checkbox" name="'+name+'" value="'+esc(val)+'"'+(on?' checked':'')+'> '+esc(val)+'</label>';
   const asg=[...new Set([...(PEOPLE||[]),...(x.asignados||[])])];
   $('md').innerHTML='<h3>'+(n?'New case / Nuevo caso':'Case / Caso')+(x.creado_at?' <span class="small">· '+fD(x.creado_at)+' · '+esc(x.creado_por||'')+'</span>':'')+'</h3><div class="f">'
-   +'<div><label for="f-loc">Location / Ubicación</label><select id="f-loc">'+LOCS.map(l=>'<option'+(l===x.ubicacion?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
+   +'<div><label for="f-loc">Location / Ubicación</label><select id="f-loc">'+locsF.map(l=>'<option'+(l===x.ubicacion?' selected':'')+'>'+l+'</option>').join('')+'</select></div>'
    +'<div><label for="f-st">Status / Estado</label><select id="f-st">'+Object.entries(ST).map(([k,v])=>'<option value="'+k+'"'+(k===x.estado?' selected':'')+'>'+esc(tr(v))+'</option>').join('')+'</select></div>'
    +'<div><label for="f-inv">Invoice # / Factura #</label><input id="f-inv" value="'+esc(x.factura)+'" autocomplete="off"></div>'
    +'<div><label for="f-acc">Account # / Cuenta #</label><input id="f-acc" value="'+esc(x.cuenta)+'" autocomplete="off" inputmode="numeric"></div>'
