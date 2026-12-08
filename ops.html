@@ -118,7 +118,7 @@ function render(){TAB==='dash'?renderDash():TAB==='cfg'?renderCfg():renderRec()}
 
 /* ---------- dashboard ---------- */
 function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="br"><span>'+esc(r[0])+'</span><div><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></div><em>'+(fmt?fmt(r[1]):r[1])+'</em></div>').join('')||'<div class="empty">No data / Sin datos</div>'}
-let D={days:'90',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};
+let D={days:'',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};
 const GRP={sales:'Store salespeople / Vendedores de tienda',mgr:'Store managers / Gerentes de tienda',wh:'WH / Bodega',web:'Web sales / Ventas web',vendor:'Vendor defect / Fabricante',driver:'Driver / Chofer',cust:'Customer / Cliente',other:'Other / Otro',none:'Not assigned / Sin asignar'};
 const grpOf=a=>{const u=String(a||'').toUpperCase().trim();return u.startsWith('WH -')||u==='WH'?'wh':u.startsWith('WEB -')?'web':u.startsWith('MGR -')?'mgr':u.startsWith('VENDOR -')?'vendor':u.startsWith('DRIVER -')?'driver':u.startsWith('CUST -')?'cust':u.startsWith('OTHER -')?'other':'sales'};
 const grpsOf=x=>{const g=[...new Set((x.asociados||[]).map(grpOf))];return g.length?g:['none']};
@@ -151,7 +151,7 @@ function renderDash(){
   const wd={};['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(k=>wd[k]=0);sel.forEach(x=>{const k=new Intl.DateTimeFormat('en-US',{timeZone:LA,weekday:'short'}).format(new Date(x.creado_at));if(k in wd)wd[k]++});
   const flt=(id,lab,opts,val)=>'<select id="'+id+'" aria-label="'+lab+'">'+opts+'</select>';
   const o=(arr,val,all)=>'<option value="">'+all+'</option>'+arr.map(a=>'<option value="'+esc(a[0])+'"'+(a[0]===val?' selected':'')+'>'+esc(a[1])+'</option>').join('');
-  const active=Object.entries(D).some(([k,v])=>v&&!(k==='days'&&v==='90'));
+  const active=Object.entries(D).some(([k,v])=>v&&!(k==='days'&&v===''));
   $('box').innerHTML='<div class="card"><div class="flt">'
    +flt('dd','Period / Periodo',o([['30','Last 30 days / 30 días'],['90','Last 90 days / 90 días'],['180','Last 6 months / 6 meses'],['365','Last year / Último año']],D.days,'All time / Todo'),D.days)
    +flt('dl','Location / Ubicación',o(LOCS.map(l=>[l,l]),D.loc,'All locations / Todas'),D.loc)
@@ -176,7 +176,7 @@ function renderDash(){
    +'<div class="card"><h2>Location × type (top) / Ubicación × tipo</h2>'+matrix(sel)+'</div></div>';
   const bind=(id,k)=>{const e=$(id);if(e)e.onchange=ev=>{D[k]=ev.target.value;renderDash()}};
   bind('dd','days');bind('dl','loc');bind('dty','ty');bind('da','ase');bind('dg','grp');bind('ds','st');bind('dp','pr');
-  if($('dclr'))$('dclr').onclick=()=>{D={days:'90',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
+  if($('dclr'))$('dclr').onclick=()=>{D={days:'',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
   $('dgo').onclick=()=>{F={st:D.st,loc:D.loc,ty:D.ty,pr:D.pr,q:'',days:D.days,ase:D.ase,grp:D.grp};setTab('rec')};
   document.querySelectorAll('.br2').forEach(el=>{const go=()=>{const f=el.dataset.f,v=el.dataset.v;D[f]=D[f]===v?'':v;renderDash()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
