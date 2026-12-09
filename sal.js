@@ -519,7 +519,7 @@
       clearTimeout(slowTimer);
       var html = renderResult(r, q);
       var ai = await aiP;   // null when it failed, timed out or hit the daily limit: the plain results below are the fallback
-      if (ai && ai.text && (ai.answered || ai.needs_clarification || !html) && !(ai.error)) {
+      if (ai && ai.text && !ai.error) {
         var fin = aiBlock(ai) + (html ? '<details class="sal-src"' + (ai.answered ? '' : ' open') + '><summary>' + esc(t('Related results', 'Resultados relacionados')) + '</summary>' + html + '</details>' : '');
         setBubble(wait, fin, 'success'); bindResult(wait, r); setFace('success', 2500); logEl.scrollTop = 0;
         wait.addEventListener('click', function (e) { var fb = e.target.closest && e.target.closest('button[data-fu]'); if (fb) ask(fb.getAttribute('data-fu')); });
