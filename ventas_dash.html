@@ -336,9 +336,16 @@ function trend(P,st){
   const cols=[C.cur,C.prev,C.ly], sw=[3,2.2,2];
   pts.forEach((a,i)=>{if(a.length<2)return;o+=`<polyline fill="none" stroke="${cols[i]}" stroke-width="${sw[i]}" ${i===2?'stroke-dasharray="5 4"':''} points="${a.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>`;
     a.forEach(p=>{o+=`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${i===0?2.6:1.8}" fill="${cols[i]}"><title>${esc(ys[i]+' '+T('week ','sem. ')+p[0]+': '+money(p[1]))}</title></circle>`})});
+  // linear trend line (least squares) over the current year's complete weeks; bright yellow with a dark halo so it reads on white
+  const tp=pts[0];let tl='';
+  if(tp.length>=3){const n=tp.length,sx=tp.reduce((q,p)=>q+p[0],0),sy=tp.reduce((q,p)=>q+p[1],0),sxy=tp.reduce((q,p)=>q+p[0]*p[1],0),sxx=tp.reduce((q,p)=>q+p[0]*p[0],0),den=n*sxx-sx*sx;
+    if(den){const b1=(n*sxy-sx*sy)/den,b0=(sy-b1*sx)/n,w1=tp[0][0],w2=tp[n-1][0],y1=Math.min(top,Math.max(0,b0+b1*w1)),y2=Math.min(top,Math.max(0,b0+b1*w2));
+      const ln=`x1="${x(w1).toFixed(1)}" x2="${x(w2).toFixed(1)}" y1="${y(y1).toFixed(1)}" y2="${y(y2).toFixed(1)}" stroke-linecap="round"`;
+      o+=`<line ${ln} stroke="#1E2735" stroke-width="6" opacity=".55"/><line ${ln} stroke="#FFE500" stroke-width="3.5"><title>${esc(T('Trend '+ys[0]+': ','Tendencia '+ys[0]+': ')+(b1>=0?'+':'−')+money(Math.abs(b1))+T(' per week',' por semana'))}</title></line>`;
+      tl=`<span><i style="background:#FFE500;box-shadow:0 0 0 1.5px #1E2735"></i>${esc(T('Trend ','Tendencia ')+ys[0]+' ('+(b1>=0?'+':'−')+money(Math.abs(b1))+T('/wk','/sem')+')')}</span>`}}
   const sw_=isoWeek(P.from);if(SEL.type==='week'||P.len<=7){const xx=x(sw_[1]);o+=`<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="#1E2735" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   $('ch-trd').innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${esc($('h-trd').textContent)}">${o}</svg>`;
-  $('lg-trd').innerHTML=ys.map((v,i)=>`<span><i style="background:${cols[i]}"></i>${v}</span>`).join('');
+  $('lg-trd').innerHTML=ys.map((v,i)=>`<span><i style="background:${cols[i]}"></i>${v}</span>`).join('')+tl;
 }
 
 function cellD(a,b,kind,inv){const d=dlt(a,b,kind);const x=inv?flip(d):d;return `<td class="${x.c}">${esc(x.t)}</td>`}
