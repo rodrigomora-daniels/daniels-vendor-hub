@@ -29,15 +29,42 @@
   ['copy', 'cut', 'dragstart', 'contextmenu'].forEach(function (ev) {
     document.addEventListener(ev, function (e) { if (!ok(e.target)) e.preventDefault(); }, true);
   });
+  var lastLog = {};
+  function log(tipo) {
+    var now = Date.now(); if (lastLog[tipo] && now - lastLog[tipo] < 8000) return; lastLog[tipo] = now;
+    try { if (window.DH && DH.rpc) DH.rpc('reporte_evento', { p_pagina: location.pathname.split('/').pop(), p_tipo: tipo }).catch(function () {}); } catch (x) {}
+  }
+  function warn(msg) {
+    var o = document.getElementById('dh-warn');
+    if (!o) {
+      o = document.createElement('div'); o.id = 'dh-warn'; o.setAttribute('role', 'alertdialog');
+      o.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(20,28,44,.82);display:flex;align-items:center;justify-content:center;padding:20px';
+      o.innerHTML = '<div style="background:#fff;max-width:420px;border-radius:16px;padding:22px;font-family:Segoe UI,Arial,sans-serif;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)"><div style="font-size:34px">⚠️</div><h2 id="dh-warn-t" style="font:700 19px Georgia,serif;color:#B03030;margin:6px 0"></h2><p id="dh-warn-p" style="font-size:14.5px;line-height:1.5;color:#1E2735"></p><button id="dh-warn-b" style="margin-top:14px;min-height:44px;padding:0 22px;border-radius:10px;border:0;background:#1B3A6B;color:#fff;font:700 15px Segoe UI,Arial,sans-serif;cursor:pointer">OK / Entendido</button></div>';
+      document.body.appendChild(o); o.querySelector('#dh-warn-b').onclick = function () { o.style.display = 'none'; };
+    }
+    o.querySelector('#dh-warn-t').textContent = 'Capture attempt recorded / Intento de captura registrado';
+    o.querySelector('#dh-warn-p').textContent = msg + ' — ' + who() + ' · ' + stamp() + '. This report is confidential. Every capture attempt is logged and every screen carries your name. / Este reporte es confidencial. Cada intento de captura queda registrado y cada pantalla lleva tu nombre.';
+    o.style.display = 'flex';
+  }
+  function capture(why) { log('screenshot_key'); document.body.classList.add('dh-away'); setTimeout(function () { document.body.classList.remove('dh-away'); }, 1500); warn(why); }
   document.addEventListener('keydown', function (e) {
     var k = (e.key || '').toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || k === 'u' || ((e.shiftKey) && (k === 's' || k === 'i')))) { if (!ok(e.target)) e.preventDefault(); }
+    if ((e.metaKey && e.shiftKey && (k === '3' || k === '4' || k === '5' || e.code === 'Digit3' || e.code === 'Digit4' || e.code === 'Digit5')) || (e.metaKey && e.shiftKey && k === 's') || (e.shiftKey && e.altKey && k === 's')) { capture('Screenshot shortcut detected / Atajo de captura detectado'); return; }
+    if ((e.ctrlKey || e.metaKey) && (k === 'p' || k === 's' || k === 'u' || (e.shiftKey && k === 'i'))) { if (!ok(e.target)) { e.preventDefault(); if (k === 'p') { log('print'); warn('Print attempt / Intento de impresión'); } } }
   }, true);
   document.addEventListener('keyup', function (e) {
-    if (e.key === 'PrintScreen') { try { navigator.clipboard.writeText(' '); } catch (x) {} document.body.classList.add('dh-away'); setTimeout(function () { document.body.classList.remove('dh-away'); }, 1500); }
+    if (e.key === 'PrintScreen') { try { navigator.clipboard.writeText(' '); } catch (x) {} capture('PrintScreen detected / PrintScreen detectado'); }
   });
+  ['copy', 'cut'].forEach(function (ev) { document.addEventListener(ev, function (e) { if (!ok(e.target)) log('copy'); }, true); });
+  window.addEventListener('beforeprint', function () { log('print'); });
   document.addEventListener('visibilitychange', function () { document.body.classList.toggle('dh-away', document.hidden); });
-  function init() { paint(); setInterval(paint, 60000); }
+  function notice() {
+    var n = document.createElement('div'); n.id = 'dh-note';
+    n.style.cssText = 'position:fixed;left:10px;bottom:10px;z-index:9991;background:rgba(27,58,107,.92);color:#fff;font:600 11.5px Segoe UI,Arial,sans-serif;padding:5px 10px;border-radius:999px;pointer-events:none;max-width:70vw';
+    n.textContent = '🔒 Confidential · views and captures are logged / Confidencial · se registran vistas y capturas';
+    document.body.appendChild(n); setTimeout(function () { n.style.transition = 'opacity 1s'; n.style.opacity = '.55'; }, 6000);
+  }
+  function init() { paint(); notice(); setInterval(paint, 60000); }
   if (document.body) init(); else document.addEventListener('DOMContentLoaded', init);
   // the name may not be known yet on first paint (session loads async): repaint shortly
   setTimeout(paint, 1500);
