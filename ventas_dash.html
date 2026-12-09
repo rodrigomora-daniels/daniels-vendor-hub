@@ -71,6 +71,32 @@
   th.g{text-align:center;border-left:2px solid #fff}
   td.l{border-left:2px solid #eef1f6}
   tr[data-s]{cursor:pointer}
+
+  /* slicer panel: sticky left sidebar on desktop; collapsible bar that hides on scroll-down on phone/tablet */
+  #ctl-bar{display:none}
+  #meta{margin:0 2px 12px}
+  @media(min-width:1100px){
+    main{max-width:1440px}
+    #app{display:grid;grid-template-columns:236px minmax(0,1fr);gap:16px;align-items:start}
+    #app>*{grid-column:2}
+    #app>#c-ctl{grid-column:1;grid-row:1/span 40;position:sticky;top:calc(var(--hh,0px) + 10px);max-height:calc(100vh - var(--hh,0px) - 20px);overflow:auto;padding:12px;margin-bottom:0}
+    #c-ctl .tabs{flex-direction:column;flex-wrap:nowrap;gap:4px;margin-bottom:10px;padding-bottom:10px}
+    #c-ctl .tab{min-height:36px;text-align:left;padding:0 12px;font-size:13.5px}
+    #c-ctl .ctl{flex-direction:column;align-items:stretch;gap:12px}
+    #c-ctl .ctl .ctl{gap:8px}
+    #c-ctl select,#c-ctl input[type=date],#c-ctl input[type=search]{width:100%;min-height:38px;font-size:14px}
+    #c-ctl .chips{gap:6px}
+    #c-ctl .chip{min-height:32px;padding:0 11px;font-size:13px}
+  }
+  @media(max-width:1099px){
+    #app>#c-ctl{position:sticky;top:0;z-index:41;padding:6px 10px;transition:transform .25s ease;box-shadow:0 6px 18px -8px rgba(18,40,74,.45)}
+    #app>#c-ctl.away{transform:translateY(calc(-100% - 8px))}
+    #ctl-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:42px;border:0;background:none;font:700 14px 'Segoe UI',Arial,sans-serif;color:var(--navy);cursor:pointer;text-align:left}
+    #ctl-sum{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #ctl-tg{background:var(--navy);color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;white-space:nowrap}
+    #ctl-body{display:none;max-height:68vh;overflow:auto;margin-top:8px;padding-bottom:6px}
+    #c-ctl.open #ctl-body{display:block}
+  }
   @page{size:landscape;margin:10mm}
   @media print{.tabs{display:none!important}table{min-width:0;font-size:11px}th,td{padding:4px 6px}header,.ctl,.more,#c-ctl{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
 
@@ -86,7 +112,9 @@
 <main>
   <div id="err" class="err hide" role="alert"></div>
   <div id="app" class="hide" data-no-i18n>
-    <div class="card" id="c-ctl">
+    <aside class="card" id="c-ctl" aria-label="Filters / Filtros">
+      <button type="button" id="ctl-bar" aria-expanded="false" aria-controls="ctl-body"><span id="ctl-sum"></span><span id="ctl-tg"></span></button>
+      <div id="ctl-body">
       <div class="tabs" id="tabs" role="tablist"></div>
       <div class="ctl">
         <div id="g-type"><span class="lab" id="l-type"></span><div class="chips" id="types" role="group"></div></div>
@@ -95,8 +123,9 @@
         <div><span class="lab" id="l-store"></span><div class="chips" id="stores" role="group"></div></div>
         <div id="g-q" class="hide"></div>
       </div>
-      <div class="note" id="meta"></div>
-    </div>
+      </div>
+    </aside>
+    <div class="note" id="meta"></div>
     <div id="t-dash">
     <div class="card"><div class="kpis" id="kpis"></div></div>
     <div class="card"><h2 id="h-day"></h2><div class="sub" id="s-day"></div><div class="tb" id="tb-day"></div><div class="cw" id="ch-day"></div><div class="lg" id="lg-day"></div></div>
@@ -246,7 +275,23 @@ async function render(){
   else if(SEL.tab==='disc')discount(P,cur,ly);
 }
 
+function ctlSummary(P){
+  const tab=(TABS().find(t=>t[0]===SEL.tab)||[])[1]||'', st=SEL.store==='ALL'?T('All stores','Todas'):SEL.store==='EC'?'E-com':SEL.store;
+  const open=document.getElementById('c-ctl')&&document.getElementById('c-ctl').classList.contains('open');
+  $('ctl-sum').textContent='☰  '+tab+' · '+(['month','weekly','sm'].includes(SEL.tab)?SEL.year:P.label)+' · '+st+(SEL.wh?' · WH':'');
+  $('ctl-tg').textContent=open?T('Close ▴','Cerrar ▴'):T('Filters ▾','Filtros ▾');
+  $('ctl-bar').setAttribute('aria-expanded',open?'true':'false');
+}
+let _ctlInit=false;
+function ctlInit(P){
+  if(_ctlInit)return;_ctlInit=true;
+  const hh=()=>{const h=document.querySelector('body > header');document.documentElement.style.setProperty('--hh',(h?h.offsetHeight:0)+'px')};hh();addEventListener('resize',hh);setTimeout(hh,800);
+  $('ctl-bar').onclick=()=>{$('c-ctl').classList.toggle('open');$('c-ctl').classList.remove('away');ctlSummary(SEL._p)};
+  let ly=scrollY;addEventListener('scroll',()=>{const y=scrollY,c=$('c-ctl');if(!c)return;
+    if(y>ly+6&&y>140&&!c.classList.contains('open'))c.classList.add('away');else if(y<ly-6||y<60)c.classList.remove('away');ly=y},{passive:true});
+}
 function controls(P){
+  ctlInit(P);
   $('l-type').textContent=T('View','Vista'); $('l-store').textContent=T('Store','Tienda');
   $('tabs').innerHTML=TABS().map(t=>`<button class="tab${SEL.tab===t[0]?' on':''}" role="tab" aria-selected="${SEL.tab===t[0]}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{SEL.tab=b.dataset.t;render()});
@@ -285,6 +330,7 @@ function controls(P){
   $('stores').insertAdjacentHTML('beforeend',`<button class="chip${SEL.wh?' on':''}" id="whg" aria-pressed="${SEL.wh}" title="${esc(T('WH = warehouse / employee sales, often at cost. Hidden by default.','WH = ventas de bodega / empleados, muchas veces a costo. Ocultas por defecto.'))}">${esc(SEL.wh?T('WH included','WH incluido'):T('+ WH','+ WH'))}</button>`);
   $('stores').querySelectorAll('.chip[data-s]').forEach(b=>b.onclick=()=>{SEL.store=b.dataset.s;render()});
   $('whg').onclick=()=>{SEL.wh=!SEL.wh;if(!SEL.wh&&SEL.store==='WH')SEL.store='ALL';render()};
+  ctlSummary(P);
 }
 
 function kpis(A,B,L){
