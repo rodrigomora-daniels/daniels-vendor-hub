@@ -349,8 +349,8 @@ function trend(P,st){
   if(tp.length>=3){const n=tp.length,sx=tp.reduce((q,p)=>q+p[0],0),sy=tp.reduce((q,p)=>q+p[1],0),sxy=tp.reduce((q,p)=>q+p[0]*p[1],0),sxx=tp.reduce((q,p)=>q+p[0]*p[0],0),den=n*sxx-sx*sx;
     if(den){const b1=(n*sxy-sx*sy)/den,b0=(sy-b1*sx)/n,t1=tp[0][0],t2=tp[n-1][0],y1=Math.min(top,Math.max(lo,b0+b1*t1)),y2=Math.min(top,Math.max(lo,b0+b1*t2));
       const ln=`x1="${x(t1).toFixed(1)}" x2="${x(t2).toFixed(1)}" y1="${y(y1).toFixed(1)}" y2="${y(y2).toFixed(1)}" stroke-linecap="round"`;
-      o+=`<line ${ln} stroke="#1E2735" stroke-width="2.6" opacity=".35"/><line ${ln} stroke="#FFE500" stroke-width="1.4"/>`;
-      tl=`<span><i style="background:#FFE500;box-shadow:0 0 0 1.5px #1E2735;height:4px"></i>${esc(T('Trend ','Tendencia ')+ys[0]+' ('+(b1>=0?'+':'−')+money(Math.abs(b1))+T('/wk','/sem')+')')}</span>`}}
+      o+=`<line ${ln} stroke="#FFE500" stroke-width="1"/>`;
+      tl=`<span><i style="background:#FFE500;height:2px;vertical-align:3px"></i>${esc(T('Trend ','Tendencia ')+ys[0]+' ('+(b1>=0?'+':'−')+money(Math.abs(b1))+T('/wk','/sem')+')')}</span>`}}
   const sw_=isoWeek(P.from);if((SEL.type==='week'||P.len<=7)&&sw_[1]>=w1&&sw_[1]<=w2){const xx=x(sw_[1]);o+=`<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="#1E2735" stroke-width="1.5" stroke-dasharray="3 3"/>`}
   o+=`<g id="tr-hv" style="pointer-events:none"></g><rect id="tr-sel" y="${pt}" height="${H-pt-pb}" fill="#1B3A6B" opacity=".12" style="display:none;pointer-events:none"/><rect id="tr-ov" x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}" fill="transparent" style="cursor:${TZ?'zoom-out':'zoom-in'}"/>`;
   host.style.position='relative';
