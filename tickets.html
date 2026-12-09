@@ -243,7 +243,7 @@ async function openTk(id){
   let ev=[]; try{ev=await DH.rpc('ticket_detalle',{p_id:id});}catch(e){}
   let fids=[]; if(t.fotos){try{fids=await DH.rpc('ticket_fotos_ver',{p_id:id});}catch(e){}}
   const d=DEV[t.dispositivo]||DEV.other, live=t.estado==='abierto'||t.estado==='en_proceso';
-  const L={creado:'Reported / Reportado',en_proceso:'In progress / En proceso',resuelto:'Marked resolved / Marcado resuelto',confirmado:'Confirmed fixed / Confirmado resuelto',reabierto:'Reopened / Reabierto',nota:'Note / Nota',nota_ti:'🔒 IT note (internal) / Nota de TI (interna)',cerrado_admin:'Closed by IT / Cerrado por TI',planificado:'Priority & ETA set / Prioridad y tiempo definidos',vencido:'Past the promised time / Se pasó el tiempo',subestado:'Status / Estado'};
+  const L={creado:'Reported / Reportado',en_proceso:'In progress / En proceso',resuelto:'Marked resolved / Marcado resuelto',confirmado:'Confirmed fixed / Confirmado resuelto',reabierto:'Reopened / Reabierto',nota:'Note / Nota',nota_ti:'🔒 IT note (internal) / Nota de TI (interna)',cerrado_admin:'Closed by IT / Cerrado por TI',planificado:'Priority & ETA set / Prioridad y tiempo definidos',vencido:'Past the promised time / Se pasó el tiempo',subestado:'Status / Estado',editado:'Edited by IT / Editado por TI',reabierto_ti:'Reopened by IT / Reabierto por TI',volver_abierto:'Moved back to open / Regresado a abierto'};
   $('md').innerHTML=`<h3>#${t.numero} ${d[0]} ${esc(tr(d[1]))}${t.etiqueta?' · '+esc(t.etiqueta):''}</h3>
    <div class="t2" data-no-i18n>${esc(t.ubicacion)} · ${esc(tr(PROB[t.problema]))}${t.reporta?' · '+esc(t.reporta):''}</div>
    <div style="margin-top:6px">${subPill(t)}<span class="pill p-${t.estado}">${esc(tr(EST[t.estado]))}</span> <span class="dur">⏱ ${esc(fmtDur(live?(Date.now()-new Date(t.inicio).getTime())/1000:t.dur_seg))}</span> <span style="font-size:13px;color:var(--gray)">${esc(tr('Since / Desde'))} ${esc(fmtDT(t.inicio))}</span> ${priPill(t)} ${dueTx(t)}</div>
@@ -251,9 +251,41 @@ async function openTk(id){
    ${fids.length?`<div class="ph" id="tk-ph">${fids.map(f=>`<div class="th" data-f="${esc(f)}" onclick="showPh('${esc(f)}','${t.id}')"><span>…</span></div>`).join('')}</div>`:''}
    <div class="tl">${ev.map(e=>`<div><b>${esc(tr(L[e.tipo]||e.tipo))}</b> <span data-no-i18n>${esc(e.quien||'')}</span><small>${esc(fmtDT(e.t))}</small>${e.nota?`<span data-no-i18n>${esc(e.nota)}</span>`:''}</div>`).join('')}</div>
    ${t.estado!=='cerrado'?`<label for="nt">${esc(tr('Add a note / Agregar una nota'))}</label><textarea id="nt" maxlength="300"></textarea><div class="acts"><button class="btn alt sm" onclick="addNote('${t.id}')">${esc(tr('Add note / Agregar nota'))}</button>${D.admin?`<button class="btn alt sm" onclick="addIT('${t.id}')">${esc(tr('Add IT note (internal) / Agregar nota de TI (interna)'))}</button><button class="btn alt sm" onclick="askNote('${t.id}','cerrar')">${esc(tr('Complete & close / Completar y cerrar'))}</button>`:''}</div>`:''}
+   ${D.admin?`<div class="acts" style="margin-top:10px"><button class="btn alt sm" onclick="editTk('${t.id}')">✏️ ${esc(tr('Edit / Editar'))}</button>${t.estado==='en_proceso'?`<button class="btn alt sm" onclick="act('${t.id}','volver_abierto')">↩ ${esc(tr('Back to open / Volver a abierto'))}</button>`:''}${(t.estado==='resuelto'||t.estado==='cerrado')?`<button class="btn alt sm" onclick="act('${t.id}','reabrir_ti')">↩ ${esc(tr('Reopen / Reabrir'))}</button>`:''}<button class="btn warn sm" onclick="delTk('${t.id}')">🗑 ${esc(tr('Delete / Eliminar'))}</button></div>`:''}
    <div class="acts"><button class="btn alt" onclick="closeM()">${esc(tr('Close / Cerrar'))}</button></div>`;
   $('ov').classList.remove('hide');
   if(fids.length){try{const u=await DH.files.sign(fids);document.querySelectorAll('#tk-ph .th').forEach(el=>{const x=u[el.dataset.f];if(x&&x.url)el.innerHTML=`<img alt="${esc(tr('Photo / Foto'))}" src="${esc(x.url)}">`;});}catch(e){}}
+}
+function isoLA(iso){const p={};new Intl.DateTimeFormat('en-US',{timeZone:LA,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).formatToParts(new Date(iso)).forEach(x=>p[x.type]=x.value);return p.year+'-'+p.month+'-'+p.day+'T'+p.hour+':'+p.minute;}
+function editTk(id){
+  const t=D.items.find(x=>x.id===id); if(!t)return;
+  const dv=Object.entries(DEV).map(([k,v])=>`<option value="${k}"${k===t.dispositivo?' selected':''}>${esc(v[0]+' '+tr(v[1]))}</option>`).join('');
+  const pb=Object.entries(PROB).map(([k,v])=>`<option value="${k}"${k===t.problema?' selected':''}>${esc(tr(v))}</option>`).join('');
+  const lc=[...new Set([...locs(),t.ubicacion])].map(l=>`<option${l===t.ubicacion?' selected':''}>${esc(l)}</option>`).join('');
+  $('md').innerHTML=`<h3>#${t.numero} · ${esc(tr('Edit ticket / Editar ticket'))}</h3>
+   <label for="e-ini">${esc(tr('Start time (LA) / Hora de inicio (LA)'))}</label><input type="datetime-local" id="e-ini" value="${isoLA(t.inicio)}">
+   <div style="font-size:12.5px;color:var(--gray);margin:4px 0 8px">${esc(tr('Can be up to 60 days ahead for planned work. / Puede ser hasta 60 días adelante para trabajo planeado.'))}</div>
+   <label for="e-loc">${esc(tr('Location / Ubicación'))}</label><select id="e-loc">${lc}</select>
+   <label for="e-dev">${esc(tr('Device / Equipo'))}</label><select id="e-dev">${dv}</select>
+   <label for="e-et">${esc(tr('Name or number / Nombre o número'))}</label><input id="e-et" maxlength="60" value="${esc(t.etiqueta||'')}">
+   <label for="e-pb">${esc(tr("What's wrong / Qué pasa"))}</label><select id="e-pb">${pb}</select>
+   <label for="e-det">${esc(tr('Details / Detalles'))}</label><textarea id="e-det" maxlength="500">${esc(t.detalle||'')}</textarea>
+   <div class="acts"><button class="btn" onclick="saveTk('${t.id}')">${esc(tr('Save / Guardar'))}</button><button class="btn alt" onclick="openTk('${t.id}')">${esc(tr('Cancel / Cancelar'))}</button></div>`;
+}
+async function saveTk(id){
+  const v=$('e-ini').value; if(!v){alert(tr('Pick a start time. / Elige la hora de inicio.'));return;}
+  try{const r=await DH.rpc('ticket_editar',{p_id:id,p_datos:{inicio:laToIso(v),ubicacion:$('e-loc').value,dispositivo:$('e-dev').value,etiqueta:$('e-et').value,problema:$('e-pb').value,detalle:$('e-det').value}});
+    if(r&&r.ok){closeM();await load();return;}}catch(e){}
+  alert(tr('Could not save. Check the start time. / No se pudo guardar. Revisa la hora de inicio.'));
+}
+function delTk(id){
+  const t=D.items.find(x=>x.id===id); if(!t)return;
+  $('md').innerHTML=`<h3>🗑 #${t.numero} · ${esc(tr('Delete this ticket? / ¿Eliminar este ticket?'))}</h3><p style="font-size:14px;margin:8px 0">${esc(tr('It disappears from the queue and its history is removed. A short record of the deletion is kept. This cannot be undone. / Desaparece de la cola y se borra su historial. Queda un registro breve de la eliminación. No se puede deshacer.'))}</p>
+   <div class="acts"><button class="btn warn" onclick="doDel('${t.id}')">${esc(tr('Yes, delete / Sí, eliminar'))}</button><button class="btn alt" onclick="openTk('${t.id}')">${esc(tr('Cancel / Cancelar'))}</button></div>`;
+}
+async function doDel(id){
+  try{const r=await DH.rpc('ticket_eliminar',{p_id:id});if(r&&r.ok){closeM();await load();return;}}catch(e){}
+  alert(tr('Could not delete. / No se pudo eliminar.'));
 }
 async function showPh(fid,tid){
   try{const u=await DH.files.sign([fid]);const x=u[fid];if(!x||!x.url)return;
