@@ -50,6 +50,10 @@
   .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:12px;line-height:1.45}
   .hide{display:none}
   .note{font-size:13px;color:var(--gray);margin-top:8px}
+
+  /* reports are view-only: no download buttons, no printing */
+  #csv,#csv-yy,#b-print,#b-pdf,#b-xls{display:none!important}
+  @media print{body:not(.printing){display:none!important}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>

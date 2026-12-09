@@ -81,6 +81,10 @@
   .xt td:first-child,.xt th:first-child{position:sticky;left:0;background:inherit;z-index:1}.xt th:first-child{background:#EEF1F6}.xt td:first-child{background:#fff}
   .pr-only{display:none}
   @media print{body:not(.printing),body.nodl{display:none!important}header,#pn-ctl,.mh .sw,.mh .chips,#hist,#imp,#hr,.row,.err{display:none!important}.pr-only{display:block!important;font:700 15px Georgia,serif;margin:0 0 8px}body{background:#fff}.card,.kpi{box-shadow:none!important;border:1px solid #ddd}.tw{max-height:none!important;overflow:visible!important}.cw{overflow:visible}.xt{font-size:12px}.xt td:first-child,.xt th:first-child{position:static}}
+
+  /* reports are view-only: no download buttons, no printing */
+  #csv,#csv-yy,#b-print,#b-pdf,#b-xls{display:none!important}
+  @media print{body:not(.printing){display:none!important}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>

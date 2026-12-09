@@ -73,6 +73,10 @@
   tr[data-s]{cursor:pointer}
   @page{size:landscape;margin:10mm}
   @media print{.tabs{display:none!important}table{min-width:0;font-size:11px}th,td{padding:4px 6px}header,.ctl,.more,#c-ctl{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+
+  /* reports are view-only: no download buttons, no printing */
+  #csv,#csv-yy,#b-print,#b-pdf,#b-xls{display:none!important}
+  @media print{body:not(.printing){display:none!important}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
@@ -104,7 +108,7 @@
     <div class="card"><h2 id="h-tbl"></h2><div class="sub" id="s-tbl"></div><div class="tw"><table id="tbl-sto"></table></div></div>
     <div class="card"><h2 id="h-ppl"></h2><div class="sub" id="s-ppl"></div><div class="tw"><table id="tbl-ppl"></table></div><button class="btn more hide" id="more"></button></div>
     </div>
-    <div id="t-print" class="hide"><div class="card"><h2 id="h-pr"></h2><div class="sub" id="s-pr"></div><button class="btn" id="b-print"></button><div class="tw" style="margin-top:10px"><table id="tbl-pr"></table></div></div></div>
+    <div id="t-print" class="hide"><div class="card"><h2 id="h-pr"></h2><div class="sub" id="s-pr"></div><div class="tw" style="margin-top:10px"><table id="tbl-pr"></table></div></div></div>
     <div id="t-detail" class="hide"><div class="card"><h2 id="h-dt"></h2><div class="sub" id="s-dt"></div><div class="tw"><table id="tbl-dt"></table></div></div></div>
     <div id="t-disc" class="hide"><div class="card"><h2 id="h-dc"></h2><div class="sub" id="s-dc"></div><div class="cw" id="ch-dc"></div></div><div class="card"><h2 id="h-dc2"></h2><div class="tw"><table id="tbl-dc"></table></div></div></div>
     <div id="t-month" class="hide"><div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="tw"><table id="tbl-mo"></table></div></div></div>
@@ -459,7 +463,7 @@ const pcell=(a,b,inv)=>{const d=dlt(a,b,'pp');const x=inv?flip(d):d;return `<td 
 function printMe(P,cur){
   $('h-pr').textContent='Print me — '+P.label;
   $('s-pr').textContent=T('The sheet the managers review: one block per store with a total, same columns as the Infinity report. Use the period, store and name filters above, then print.','La hoja que revisan los gerentes: un bloque por tienda con su total, mismas columnas que el reporte de Infinity. Usa los filtros de periodo, tienda y nombre y luego imprime.');
-  $('b-print').textContent=T('Print this page','Imprimir esta página'); $('b-print').onclick=()=>window.print();
+
   const G=grp(cur,[],SEL.store);
   const C=[[T('Net sales + services','Ventas netas + servicios'),a=>money(a.net)],[T('Merch sales','Mercancía'),a=>money(a.me)],['PB $',a=>money(a.pb)],[T('Discount $','Descuento $'),a=>money(a.di)],[T('Ext. service $','Serv. ext. $'),a=>money(a.ext)],[T('Finance plan $','Plan fin. $'),a=>money(a.fp)],[T('Delivery charge','Cargo de entrega'),a=>money(a.dl)],['# '+T('sales','ventas'),a=>Math.round(a.vn).toLocaleString('en-US')],[T('Avg sale','Venta prom.'),a=>money(M.avg(a))]];
   const tds=a=>C.map(c=>`<td>${c[1](a)}</td>`).join('');

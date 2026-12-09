@@ -85,6 +85,10 @@
   .cov{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:8px 0}
   .small td,.small th{font-size:13px;padding:6px 8px}
   @media(max-width:700px){.two{grid-template-columns:1fr}.bars .br{grid-template-columns:100px 1fr 112px}.kpi .v{font-size:22px}.nav .pl{min-width:150px;font-size:15px}}
+
+  /* reports are view-only: no download buttons, no printing */
+  #csv,#csv-yy,#b-print,#b-pdf,#b-xls{display:none!important}
+  @media print{body:not(.printing){display:none!important}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>

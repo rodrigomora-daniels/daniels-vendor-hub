@@ -28,6 +28,10 @@
   .empty,.err{background:#fff;border-radius:14px;padding:20px;color:var(--gray);font-size:15px;line-height:1.5}
   .err{background:#fdecea;color:var(--red)}
   .hide{display:none!important}
+
+  /* reports are view-only: no download buttons, no printing */
+  #csv,#csv-yy,#b-print,#b-pdf,#b-xls{display:none!important}
+  @media print{body:not(.printing){display:none!important}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
