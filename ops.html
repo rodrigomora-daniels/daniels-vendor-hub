@@ -98,7 +98,7 @@ const ST={open:'Open / Abierto',pending:'Pending / Pendiente',in_progress:'In pr
 const PR={1:'1 · High / Alta',2:'2 · Medium / Media',3:'3 · Normal'};
 let LOCS=['Euclid','Chino','Cerritos','Deliveries','Customer Service','Web'],CFG=null,ISCFG=false;
 const EOC=['','50','100','150','200','250 +'];
-let DATA=[],PEOPLE=[],SELLERS=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0',ase:'',grp:''};
+let DATA=[],PEOPLE=[],SELLERS=[],TAB='dash',CUR=null,F={st:'',loc:'',ty:'',pr:'',q:'',days:'0',ase:'',grp:'',asg:'',sort:'new'};
 const dkey=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:LA}).format(new Date(iso));
 const fD=iso=>{const [y,m,d]=dkey(iso).split('-');return m+'/'+d+'/'+y.slice(2)};
 const num=v=>{const m=String(v||'').match(/\d+/);return m?+m[0]:0};
@@ -177,7 +177,7 @@ function renderDash(){
   const bind=(id,k)=>{const e=$(id);if(e)e.onchange=ev=>{D[k]=ev.target.value;renderDash()}};
   bind('dd','days');bind('dl','loc');bind('dty','ty');bind('da','ase');bind('dg','grp');bind('ds','st');bind('dp','pr');
   if($('dclr'))$('dclr').onclick=()=>{D={days:'',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
-  $('dgo').onclick=()=>{F={st:D.st,loc:D.loc,ty:D.ty,pr:D.pr,q:'',days:D.days,ase:D.ase,grp:D.grp};setTab('rec')};
+  $('dgo').onclick=()=>{F={st:D.st,loc:D.loc,ty:D.ty,pr:D.pr,q:'',days:D.days,ase:D.ase,grp:D.grp,asg:'',sort:'new'};setTab('rec')};
   document.querySelectorAll('.br2').forEach(el=>{const go=()=>{const f=el.dataset.f,v=el.dataset.v;D[f]=D[f]===v?'':v;renderDash()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
 function matrix2(sel){
@@ -248,9 +248,12 @@ function opt(arr,val,all){return '<option value="">'+all+'</option>'+arr.map(a=>
 function renderRec(){
   const types=[...new Set(DATA.flatMap(x=>x.tipos||[]))].sort();
   const q=F.q.toLowerCase();
-  let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.grp||grpsOf(x).includes(F.grp))&&(!F.ase||(F.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(F.ase)))&&(!F.pr||String(x.prioridad)===F.pr)
+  let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.grp||grpsOf(x).includes(F.grp))&&(!F.ase||(F.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(F.ase)))&&(!F.pr||String(x.prioridad)===F.pr)&&(!F.asg||(F.asg===NONE?!(x.asignados||[]).length:(x.asignados||[]).includes(F.asg)))
     &&(F.days==='0'||+new Date(x.creado_at)>=nowMs-(+F.days)*864e5)
     &&(!q||[x.cliente,x.factura,x.cuenta,x.descripcion,x.notas,x.siguiente_accion,(x.asignados||[]).join(' '),(x.asociados||[]).join(' ')].join(' ').toLowerCase().includes(q)));
+  const fa1=x=>((x.asignados||[])[0]||'~').toLowerCase(), cr=x=>+new Date(x.creado_at)||0;
+  const SORTS={new:(a,b)=>cr(b)-cr(a),old:(a,b)=>cr(a)-cr(b),asg:(a,b)=>fa1(a).localeCompare(fa1(b))||cr(b)-cr(a),pr:(a,b)=>(a.prioridad||9)-(b.prioridad||9)||cr(b)-cr(a),st:(a,b)=>String(a.estado).localeCompare(String(b.estado))||cr(b)-cr(a),cli:(a,b)=>String(a.cliente||'~').localeCompare(String(b.cliente||'~'))||cr(b)-cr(a)};
+  rows=rows.slice().sort(SORTS[F.sort]||SORTS.new);
   const tot=rows.length; rows=rows.slice(0,150);
   $('box').innerHTML='<div class="card"><div class="flt">'
    +'<input type="search" id="fq" placeholder="Search customer, invoice, salesperson… / Buscar cliente, factura, vendedor…" value="'+esc(F.q)+'" aria-label="Search / Buscar" style="flex:1;min-width:180px">'
@@ -258,15 +261,17 @@ function renderRec(){
    +'<select id="fl" aria-label="Location / Ubicación">'+opt(LOCS.map(l=>[l,l]),F.loc,'All locations / Todas')+'</select>'
    +'<select id="ft" aria-label="Type / Tipo">'+opt(types.map(l=>[l,l]),F.ty,'All types / Todos los tipos')+'</select>'
    +'<select id="fa" aria-label="Responsible / Responsable">'+opt([[NONE,NONE],...[...new Set(DATA.flatMap(x=>x.asociados||[]))].sort((a,b)=>nm(a).localeCompare(nm(b))).map(a=>[a,nm(a)])],F.ase,'All responsible / Todos')+'</select>'
+   +'<select id="fg" aria-label="Assigned to / Asignado a">'+opt([[NONE,NONE],...[...new Set(DATA.flatMap(x=>x.asignados||[]))].sort((a,b)=>nm(a).localeCompare(nm(b))).map(a=>[a,nm(a)])],F.asg,'All assigned / Todos los asignados')+'</select>'
    +'<select id="fp" aria-label="Priority / Prioridad">'+opt(Object.entries(PR),F.pr,'Any priority / Cualquier prioridad')+'</select>'
    +'<select id="fd" aria-label="Period / Periodo">'+opt([['30','Last 30 days / Últimos 30 días'],['90','Last 90 days / Últimos 90 días'],['365','Last year / Último año']],F.days==='0'?'':F.days,'All time / Todo')+'</select>'
+   +'<select id="fo" aria-label="Sort by / Ordenar por">'+[['new','Sort: newest first / Más recientes'],['old','Sort: oldest first / Más antiguos'],['asg','Sort: assigned to (A–Z) / Asignado a (A–Z)'],['pr','Sort: priority / Prioridad'],['st','Sort: status / Estado'],['cli','Sort: customer (A–Z) / Cliente (A–Z)']].map(o=>'<option value="'+o[0]+'"'+(F.sort===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'
    +'<span class="cnt">'+tot+' / '+DATA.length+(tot>150?' · showing first 150 / mostrando 150':'')+'</span></div><div class="lst">'
    +(rows.length?rows.map(x=>'<div class="it" tabindex="0" role="button" data-id="'+x.id+'"><div class="d">'+fD(x.creado_at)+'<br>'+esc(x.ubicacion||'')+'</div>'
      +'<div class="t"><b>'+esc(x.cliente||'—')+'</b> · '+esc(x.factura||'')+((x.asociados||[]).length?' · <span class="small">'+esc(x.asociados.join(', '))+'</span>':'')+' <span class="'+(x.prioridad===1?'p1':'')+'">'+(x.prioridad===1?'▲ High / Alta':'')+'</span><div>'+(x.tipos||[]).map(t=>'<span class="ty">'+esc(t)+'</span>').join('')+'</div><div class="ds">'+esc((x.descripcion||'').slice(0,160))+'</div>'
-     +(x.siguiente_accion?'<div class="d">→ '+esc(x.siguiente_accion.slice(0,120))+'</div>':'')+'</div><div><span class="pill s-'+x.estado+'">'+esc(tr(ST[x.estado]))+'</span></div></div>').join(''):'<div class="empty">No cases match. / Ningún caso coincide.</div>')
+     +((x.asignados||[]).length?'<div class="d">👤 '+esc(x.asignados.map(nm).join(', '))+'</div>':'')+(x.siguiente_accion?'<div class="d">→ '+esc(x.siguiente_accion.slice(0,120))+'</div>':'')+'</div><div><span class="pill s-'+x.estado+'">'+esc(tr(ST[x.estado]))+'</span></div></div>').join(''):'<div class="empty">No cases match. / Ningún caso coincide.</div>')
    +'</div></div>';
   const rb=(id,k)=>{$(id).onchange=e=>{F[k]=e.target.value||(k==='days'?'0':'');renderRec()}};
-  rb('fs','st');rb('fl','loc');rb('ft','ty');rb('fa','ase');rb('fp','pr');rb('fd','days');
+  rb('fg','asg');$('fo').onchange=e=>{F.sort=e.target.value;renderRec()};rb('fs','st');rb('fl','loc');rb('ft','ty');rb('fa','ase');rb('fp','pr');rb('fd','days');
   let t;$('fq').oninput=e=>{F.q=e.target.value;clearTimeout(t);t=setTimeout(()=>{renderRec();const q=$('fq');q.focus();q.setSelectionRange(q.value.length,q.value.length)},250)};
   document.querySelectorAll('.it').forEach(el=>{const go=()=>openForm(DATA.find(x=>x.id===el.dataset.id));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
