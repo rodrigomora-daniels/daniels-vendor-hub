@@ -141,7 +141,7 @@ const md=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])};
 const mdy=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])+'/'+p[0]};
 const monthEnd=s=>{const p=s.split('-').map(Number);return S0(Date.UTC(p[0],p[1],0))};
 // ---- state
-let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL'}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
+let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL',wh:false}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
 const IX={f:0,t:1,c:2,nm:3,net:4,me:5,di:6,gp:7,np:8,ins:9,ext:10,fp:11,dl:12,pb:13,pz:14,vn:15};
 
 async function rows(a,b){
@@ -162,21 +162,27 @@ const M={ // metric definitions: value + kind
   ext:o=>o.net?o.ext/o.net*100:0, fp:o=>o.net?o.fp/o.net*100:0, ins:o=>o.net?o.ins/o.net*100:0, ppu:o=>o.vn?o.pz/o.vn:0
 };
 const MEAS=[['net','Net sales','Ventas netas',o=>o.net,'$'],['vn','# sales','# ventas',o=>o.vn,'n'],['avg','Avg sale','Venta prom.',M.avg,'$'],['disc','Discount %','Descuento %',M.disc,'%'],['gm','GM %','MB %',M.gm,'%'],['svc','Services % net','Servicios % neto',M.svc,'%'],['ext','Ext. service $','Serv. ext. $',o=>o.ext,'$'],['fp','Finance plan $','Plan fin. $',o=>o.fp,'$'],['pb','PB $','PB $',o=>o.pb,'$'],['di','Discount $','Descuento $',o=>o.di,'$'],['ppu','Pieces / sale','Piezas / venta',M.ppu,'n2']];
-const CH={day:{m:'net',s:null},sto:{m:'net'},trd:{s:null}}; let LASTST=null;
+const CH={day:{m:'net',s:null,wh:null},sto:{m:'net',wh:null},trd:{s:null,wh:null}}; let LASTST=null;
+// WH = warehouse / employee sales (often at cost): hidden by default everywhere, never deleted; each chart can opt in
+const gf=rs=>SEL.wh?rs:rs.filter(r=>r[1]!=='WH');
+const whInc=k=>CH[k]&&CH[k].wh!=null?CH[k].wh:SEL.wh;
+const wf=(k,rs)=>whInc(k)?rs:rs.filter(r=>r[1]!=='WH');
 const gm_=k=>MEAS.find(x=>x[0]===k)||MEAS[0];
 const fv=(u,v)=>u==='$'?money(v):u==='%'?pc1(v):u==='n2'?Number(v||0).toFixed(2):Math.round(v||0).toLocaleString('en-US');
 const fa=(u,v,top)=>u==='$'?kfmt(v):u==='%'?v.toFixed(top<10?1:0)+'%':u==='n2'?v.toFixed(1):(v>=1e3?Math.round(v/1e3)+'k':Math.round(v)+'');
 const isFS=id=>!!$(id).closest('.card.fs');
 function dlt_kind(u){return u==='%'?'pp':'pct'}
-const REDRAW={day:()=>dayChart(CUR.P,CUR.cur,CUR.prev,CUR.ly,SEL.store),sto:()=>storeChart(CUR.P,CUR.cur,CUR.prev,CUR.ly),trd:()=>trend(CUR.P,SEL.store)};
+const REDRAW={day:()=>dayChart(CUR.P,CUR.raw.cur,CUR.raw.prev,CUR.raw.ly,SEL.store),sto:()=>storeChart(CUR.P,CUR.raw.cur,CUR.raw.prev,CUR.raw.ly),trd:()=>trend(CUR.P,SEL.store)};
 function toolbar(key,opts){
   const el=$('tb-'+key), cfg=CH[key]; if(!el||!CUR)return;
-  const stores=['ALL'].concat(storeList(CUR.cur,CUR.ly,CUR.prev)), eff=cfg.s==null?SEL.store:cfg.s, card=el.closest('.card');
+  const stores=['ALL'].concat(storeList(...[CUR.raw.cur,CUR.raw.ly,CUR.raw.prev].map(x=>wf(key,x)))), eff=cfg.s==null?SEL.store:cfg.s, card=el.closest('.card');
   el.innerHTML=(opts.meas?`<select aria-label="${esc(T('Measure','Medida'))}">${MEAS.map(m=>`<option value="${m[0]}"${cfg.m===m[0]?' selected':''}>${esc(T(m[1],m[2]))}</option>`).join('')}</select>`:'')
    +(opts.store?stores.map(x=>`<button class="mc${eff===x?' on':''}" data-s="${x}">${esc(x==='ALL'?T('All stores','Todas'):x==='EC'?'E-com':x)}</button>`).join(''):'')
+   +(opts.wh!==false?`<button class="mc${whInc(key)?' on':''}" data-wh="1" title="${esc(T('WH = warehouse / employee sales, often at cost. Hidden by default.','WH = ventas de bodega / empleados, muchas veces a costo. Ocultas por defecto.'))}">${esc(whInc(key)?T('WH included','WH incluido'):T('+ WH','+ WH'))}</button>`:'')
    +`<button class="xp" aria-pressed="${card.classList.contains('fs')}">${esc(card.classList.contains('fs')?T('✕ Close','✕ Cerrar'):T('⤢ Expand','⤢ Expandir'))}</button>`;
   const sel=el.querySelector('select'); if(sel)sel.onchange=()=>{cfg.m=sel.value;REDRAW[key]()};
-  el.querySelectorAll('.mc').forEach(b=>b.onclick=()=>{cfg.s=b.dataset.s;REDRAW[key]()});
+  el.querySelectorAll('.mc[data-s]').forEach(b=>b.onclick=()=>{cfg.s=b.dataset.s;REDRAW[key]()});
+  const wb=el.querySelector('.mc[data-wh]');if(wb)wb.onclick=()=>{cfg.wh=!whInc(key);if(cfg.s==='WH'&&!cfg.wh)cfg.s=null;REDRAW[key]()};
   el.querySelector('.xp').onclick=()=>{const on=!card.classList.contains('fs');document.querySelectorAll('.card.fs').forEach(c=>c.classList.remove('fs'));card.classList.toggle('fs',on);document.body.style.overflow=on?'hidden':'';REDRAW[key]()};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const c=document.querySelector('.card.fs');if(c){c.classList.remove('fs');document.body.style.overflow='';if(CUR&&SEL.tab==='dash')render()}}});
@@ -229,11 +235,12 @@ async function render(){
   let cur,prev=[],ly;
   try{[cur,ly]=await Promise.all([rows(P.from,P.to),rows(P.ly.from,P.ly.to)]); if(P.prev)prev=await rows(P.prev.from,P.prev.to);}
   catch(x){fail(T('Could not load the data. Try again.','No se pudieron cargar los datos. Intenta de nuevo.'));return}
-  CUR={P,cur,prev,ly}; controls(P); if(LASTST!==SEL.store){CH.day.s=null;CH.trd.s=null;LASTST=SEL.store}
+  const raw={cur,prev,ly}; cur=gf(cur); prev=gf(prev); ly=gf(ly);
+  CUR={P,cur,prev,ly,raw}; controls(P); if(LASTST!==SEL.store+'|'+SEL.wh){CH.day.s=null;CH.trd.s=null;CH.day.wh=CH.sto.wh=CH.trd.wh=null;LASTST=SEL.store+'|'+SEL.wh}
   const st=SEL.store, A=agg(cur,st), B=P.prev?agg(prev,st):null, L=agg(ly,st);
   $('meta').innerHTML=esc(T('Comparable days: each day is matched with the same weekday 364 days earlier (retail calendar). ','Días comparables: cada día se compara con el mismo día de la semana 364 días antes (calendario retail). ')+T('Data through ','Datos hasta ')+mdy(EST.hasta)+(EST.carga?' · '+T('last file ','último archivo ')+EST.carga.archivo:''))
-    +'<br>'+esc(P.label)+' vs '+(P.prev?esc(pname())+' ('+mdy(P.prev.from)+' – '+mdy(P.prev.to)+')  ·  ':'')+esc(T('Last year ','Año pasado '))+'('+mdy(P.ly.from)+' – '+mdy(P.ly.to)+')'+(L.n?'':' — '+esc(T('no data for last year','sin datos del año pasado')));
-  if(SEL.tab==='dash'){kpis(A,B,L); dayChart(P,cur,prev,ly,st); storeChart(P,cur,prev,ly); svcChart(P,cur,ly); trend(P,st); storeTable(P,cur,prev,ly); people(P,cur,prev,ly);}
+    +'<br>'+esc(P.label)+' vs '+(P.prev?esc(pname())+' ('+mdy(P.prev.from)+' – '+mdy(P.prev.to)+')  ·  ':'')+esc(T('Last year ','Año pasado '))+'('+mdy(P.ly.from)+' – '+mdy(P.ly.to)+')'+(L.n?'':' — '+esc(T('no data for last year','sin datos del año pasado')))+(SEL.wh?'':'<br>'+esc(T('WH (warehouse / employee sales) is excluded from all numbers. Use “+ WH” to include it.','WH (ventas de bodega / empleados) está excluido de todos los números. Usa “+ WH” para incluirlo.')));
+  if(SEL.tab==='dash'){kpis(A,B,L); dayChart(P,raw.cur,raw.prev,raw.ly,st); storeChart(P,raw.cur,raw.prev,raw.ly); svcChart(P,cur,ly); trend(P,st); storeTable(P,cur,prev,ly); people(P,cur,prev,ly);}
   else if(SEL.tab==='print')printMe(P,cur);
   else if(SEL.tab==='detail')detail(P,cur,ly);
   else if(SEL.tab==='disc')discount(P,cur,ly);
@@ -275,7 +282,9 @@ function controls(P){
   const order=['EU','CN','RR','EC'].filter(s=>set.has(s)).concat([...set].filter(s=>!['EU','CN','RR','EC'].includes(s)&&s!=='??').sort());
   const SN={EC:T('E-commerce','E-commerce')};
   $('stores').innerHTML=['ALL'].concat(order).map(s=>`<button class="chip${SEL.store===s?' on':''}" data-s="${s}" aria-pressed="${SEL.store===s}">${esc(s==='ALL'?T('All','Todas'):(SN[s]||s))}</button>`).join('');
-  $('stores').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{SEL.store=b.dataset.s;render()});
+  $('stores').insertAdjacentHTML('beforeend',`<button class="chip${SEL.wh?' on':''}" id="whg" aria-pressed="${SEL.wh}" title="${esc(T('WH = warehouse / employee sales, often at cost. Hidden by default.','WH = ventas de bodega / empleados, muchas veces a costo. Ocultas por defecto.'))}">${esc(SEL.wh?T('WH included','WH incluido'):T('+ WH','+ WH'))}</button>`);
+  $('stores').querySelectorAll('.chip[data-s]').forEach(b=>b.onclick=()=>{SEL.store=b.dataset.s;render()});
+  $('whg').onclick=()=>{SEL.wh=!SEL.wh;if(!SEL.wh&&SEL.store==='WH')SEL.store='ALL';render()};
 }
 
 function kpis(A,B,L){
@@ -290,7 +299,7 @@ function kpis(A,B,L){
 function byDay(rs,from,len,store){const a=new Array(len).fill(0);for(const r of rs){if(store!=='ALL'&&r[1]!==store)continue;const i=diff(from,r[0]);if(i>=0&&i<len)a[i]+=+r[4]}return a}
 function W_(id){const el=$(id);return Math.max(300,Math.min(isFS(id)?2400:1000,(el.parentElement.clientWidth||600)-32))}
 function dayChart(P,cur,prev,ly,st0){
-  const st=CH.day.s==null?st0:CH.day.s, MS=gm_(CH.day.m), fn=MS[3], u=MS[4]; toolbar('day',{meas:true,store:true});
+  const st=CH.day.s==null?st0:CH.day.s, MS=gm_(CH.day.m), fn=MS[3], u=MS[4]; toolbar('day',{meas:true,store:true}); cur=wf('day',cur); prev=wf('day',prev); ly=wf('day',ly);
   const len=P.len, bs=len<=14?1:7, nb=Math.ceil(len/bs);
   $('h-day').textContent=bs===1?T('Day by day, matched weekday to weekday','Día por día, comparando el mismo día de la semana'):T('Week by week','Semana por semana');
   $('s-day').textContent=T('Each group is one comparable day: this period, the period before, and the same weekday last year.','Cada grupo es un día comparable: este periodo, el periodo anterior y el mismo día de la semana del año pasado.');
@@ -317,7 +326,7 @@ function dayChart(P,cur,prev,ly,st0){
 function byStore(rs){const m={};for(const r of rs){const k=r[1];(m[k]=m[k]||[]).push(r)}return m}
 function storeList(cur,ly,prev){const s=new Set([...cur,...ly,...prev].map(r=>r[1]));s.delete('??');return ['EU','CN','RR','EC'].filter(x=>s.has(x)).concat([...s].filter(x=>!['EU','CN','RR','EC'].includes(x)).sort())}
 function storeChart(P,cur,prev,ly){
-  const MS=gm_(CH.sto.m), fn=MS[3], u=MS[4], dk=dlt_kind(u); toolbar('sto',{meas:true,store:false});
+  const MS=gm_(CH.sto.m), fn=MS[3], u=MS[4], dk=dlt_kind(u); toolbar('sto',{meas:true,store:false}); cur=wf('sto',cur); prev=wf('sto',prev); ly=wf('sto',ly);
   $('h-sto').textContent=T(MS[1]+' by store',MS[2]+' por tienda');
   $('s-sto').textContent=T('Bar = this period. Gold mark = prior period, grey mark = last year.','Barra = este periodo. Marca dorada = periodo anterior, marca gris = año pasado.');
   const sl=storeList(cur,ly,prev), c=byStore(cur), l=byStore(ly), p=byStore(prev);
@@ -358,7 +367,7 @@ function trend(P,st0){
   $('h-trd').textContent=T('Weekly trend, three years','Tendencia semanal, tres años');
   $('s-trd').textContent=T('Net sales by retail week (Mon–Sun), complete weeks only. The vertical axis does not start at $0, so the swings are easier to read. Hover to compare the three years, click or drag to zoom in, double-click to zoom out. The dashed vertical line is the week you are viewing.','Ventas netas por semana retail (lun–dom), solo semanas completas. El eje vertical no empieza en $0 para que se vean mejor las variaciones. Pasa el mouse para comparar los tres años, haz clic o arrastra para acercar, doble clic para alejar. La línea vertical punteada es la semana que estás viendo.');
   const wy=isoWeek(P.to)[0], ys=[wy,wy-1,wy-2]; const m={};
-  for(const r of WK){ if(st!=='ALL'&&r[2]!==st)continue; if(+r[4]<7)continue; const k=r[0]+'-'+r[1]; m[k]=(m[k]||0)+(+r[3]); }
+  for(const r of WK){ if(st!=='ALL'&&r[2]!==st)continue; if(r[2]==='WH'&&!whInc('trd'))continue; if(+r[4]<7)continue; const k=r[0]+'-'+r[1]; m[k]=(m[k]||0)+(+r[3]); }
   const host=$('ch-trd'), W=W_('ch-trd'), H=isFS('ch-trd')?Math.max(380,innerHeight-300):(W<520?340:430), pl=62, pr=30, pb=40, pt=22;
   const w1=TZ?TZ.a:1, w2=TZ?TZ.b:53, x=w=>pl+(W-pl-pr)*(w-w1)/Math.max(1,(w2-w1));
   const pts=ys.map(y=>{const a=[];for(let w=1;w<=53;w++){const v=m[y+'-'+w];if(v!=null)a.push([w,v])}return a});
@@ -529,7 +538,7 @@ async function renderMatrix(){
   const Y=SEL.year; let a,b;
   if(SEL.tab==='weekly'){a=monday(Y+'-01-04');b=add(monday((Y+1)+'-01-04'),-1)}else{a=Y+'-01-01';b=Y+'-12-31'}
   if(b>EST.hasta)b=EST.hasta;
-  let rs; try{rs=await rows(a,b)}catch(x){fail(T('Could not load the data. Try again.','No se pudieron cargar los datos. Intenta de nuevo.'));return}
+  let rs; try{rs=gf(await rows(a,b))}catch(x){fail(T('Could not load the data. Try again.','No se pudieron cargar los datos. Intenta de nuevo.'));return}
   CUR={P:SEL._p,cur:rs,prev:[],ly:[]};
   $('meta').textContent=T('Data through ','Datos hasta ')+mdy(EST.hasta)+' · '+T('Net sales + services, ','Ventas netas + servicios, ')+Y+(SEL.store!=='ALL'?' · '+sname(SEL.store):'');
   const rsf=rs.filter(r=>r[1]!=='??'&&(SEL.store==='ALL'||r[1]===SEL.store));
