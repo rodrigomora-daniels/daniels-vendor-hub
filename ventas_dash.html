@@ -54,7 +54,19 @@
   .more{margin-top:10px}
   .btn{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--navy);background:#fff;color:var(--navy);font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
   @media(max-width:560px){.kpi .v{font-size:21px}}
-  @media print{header,.ctl,.more,#c-ctl{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .tab{min-height:42px;padding:0 14px;border-radius:10px;border:2px solid transparent;background:#EEF1F6;color:var(--navy);font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .tab.on{background:var(--navy);color:#fff}
+  .tab:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  input[type=search]{font:inherit;font-size:16px;min-height:46px;padding:0 12px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;width:190px}
+  tr.sh td{background:#EAF0F8;color:var(--navy);font-weight:700;border-top:2px solid var(--navy);text-align:left;cursor:pointer}
+  tr.stt td{font-weight:700;background:#F3F6FB}
+  td.hm{min-width:62px;font-size:12.5px}
+  th.g{text-align:center;border-left:2px solid #fff}
+  td.l{border-left:2px solid #eef1f6}
+  tr[data-s]{cursor:pointer}
+  @page{size:landscape;margin:10mm}
+  @media print{.tabs{display:none!important}table{min-width:0;font-size:11px}th,td{padding:4px 6px}header,.ctl,.more,#c-ctl{display:none!important}body{background:#fff}.card{box-shadow:none;break-inside:avoid}}
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
@@ -65,13 +77,17 @@
   <div id="err" class="err hide" role="alert"></div>
   <div id="app" class="hide" data-no-i18n>
     <div class="card" id="c-ctl">
+      <div class="tabs" id="tabs" role="tablist"></div>
       <div class="ctl">
-        <div><span class="lab" id="l-type"></span><div class="chips" id="types" role="group"></div></div>
+        <div id="g-type"><span class="lab" id="l-type"></span><div class="chips" id="types" role="group"></div></div>
         <div id="pick"></div>
+        <div id="g-yr" class="hide"></div>
         <div><span class="lab" id="l-store"></span><div class="chips" id="stores" role="group"></div></div>
+        <div id="g-q" class="hide"></div>
       </div>
       <div class="note" id="meta"></div>
     </div>
+    <div id="t-dash">
     <div class="card"><div class="kpis" id="kpis"></div></div>
     <div class="card"><h2 id="h-day"></h2><div class="sub" id="s-day"></div><div class="cw" id="ch-day"></div><div class="lg" id="lg-day"></div></div>
     <div class="two">
@@ -81,6 +97,13 @@
     <div class="card"><h2 id="h-trd"></h2><div class="sub" id="s-trd"></div><div class="cw" id="ch-trd"></div><div class="lg" id="lg-trd"></div></div>
     <div class="card"><h2 id="h-tbl"></h2><div class="sub" id="s-tbl"></div><div class="tw"><table id="tbl-sto"></table></div></div>
     <div class="card"><h2 id="h-ppl"></h2><div class="sub" id="s-ppl"></div><div class="tw"><table id="tbl-ppl"></table></div><button class="btn more hide" id="more"></button></div>
+    </div>
+    <div id="t-print" class="hide"><div class="card"><h2 id="h-pr"></h2><div class="sub" id="s-pr"></div><button class="btn" id="b-print"></button><div class="tw" style="margin-top:10px"><table id="tbl-pr"></table></div></div></div>
+    <div id="t-detail" class="hide"><div class="card"><h2 id="h-dt"></h2><div class="sub" id="s-dt"></div><div class="tw"><table id="tbl-dt"></table></div></div></div>
+    <div id="t-disc" class="hide"><div class="card"><h2 id="h-dc"></h2><div class="sub" id="s-dc"></div><div class="cw" id="ch-dc"></div></div><div class="card"><h2 id="h-dc2"></h2><div class="tw"><table id="tbl-dc"></table></div></div></div>
+    <div id="t-month" class="hide"><div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="tw"><table id="tbl-mo"></table></div></div></div>
+    <div id="t-weekly" class="hide"><div class="card"><h2 id="h-wk"></h2><div class="sub" id="s-wk"></div><div class="tw"><table id="tbl-wk"></table></div></div></div>
+    <div id="t-sm" class="hide"><div class="card"><h2 id="h-sm"></h2><div class="sub" id="s-sm"></div><div class="tw"><table id="tbl-sm"></table></div></div></div>
   </div>
   <div id="empty" class="empty hide" data-no-i18n></div>
 </main>
@@ -108,7 +131,7 @@ const md=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])};
 const mdy=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])+'/'+p[0]};
 const monthEnd=s=>{const p=s.split('-').map(Number);return S0(Date.UTC(p[0],p[1],0))};
 // ---- state
-let EST=null, WK=null, SEL={type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL'}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
+let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL'}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
 const IX={f:0,t:1,c:2,nm:3,net:4,me:5,di:6,gp:7,np:8,ins:9,ext:10,fp:11,dl:12,pb:13,pz:14,vn:15};
 
 async function rows(a,b){
@@ -125,13 +148,13 @@ function agg(rs,store){
 }
 const M={ // metric definitions: value + kind
   net:o=>o.net, vn:o=>o.vn, avg:o=>o.vn?o.net/o.vn:0,
-  disc:o=>o.me?o.di/o.me*100:0, gm:o=>o.me?o.gp/o.me*100:0, svc:o=>o.net?(o.ins+o.ext+o.fp)/o.net*100:0,
+  disc:o=>o.net?o.di/o.net*100:0, gm:o=>o.me?o.gp/o.me*100:0, svc:o=>o.net?(o.ins+o.ext+o.fp+o.pb)/o.net*100:0, pbp:o=>o.net?o.pb/o.net*100:0,
   ext:o=>o.net?o.ext/o.net*100:0, fp:o=>o.net?o.fp/o.net*100:0, ins:o=>o.net?o.ins/o.net*100:0, ppu:o=>o.vn?o.pz/o.vn:0
 };
 function dlt(a,b,kind){ // kind 'pct' = relative %, 'pp' = percentage points
-  if(b==null||(kind==='pct'&&!b))return {t:'—',c:'eq'};
+  if(b==null||(kind==='pct'&&!(b>0)))return {t:'—',c:'eq'};
   if(kind==='pp'){const d=a-b;if(Math.abs(d)<0.05)return {t:'0.0 pp',c:'eq'};return {t:(d>0?'▲ +':'▼ ')+d.toFixed(1)+' pp',c:d>0?'up':'dn'}}
-  const x=(a-b)/Math.abs(b)*100; if(Math.abs(x)<0.05)return {t:'0.0%',c:'eq'}; return {t:(x>0?'▲ +':'▼ ')+x.toFixed(1)+'%',c:x>0?'up':'dn'};
+  const x=(a-b)/Math.abs(b)*100; if(Math.abs(x)>999)return {t:'n/m',c:'eq'}; if(Math.abs(x)<0.05)return {t:'0.0%',c:'eq'}; return {t:(x>0?'▲ +':'▼ ')+x.toFixed(1)+'%',c:x>0?'up':'dn'};
 }
 // discount % going up is bad -> invert colours for it
 const flip=d=>({t:d.t,c:d.c==='up'?'dn':d.c==='dn'?'up':'eq'});
@@ -162,15 +185,18 @@ async function load(){
   try{const w=await DH.rpc('vsal_semanas',{p_desde:'2021-01-01'});WK=(w&&w.rows)||[]}catch(x){WK=[]}
   const lastSun=dow(e.hasta)===6?e.hasta:add(monday(e.hasta),-1);
   SEL.week=add(lastSun,-6); SEL.ytdEnd=e.hasta; SEL.month=e.hasta.slice(0,7);
-  SEL.from=add(e.hasta,-13); SEL.to=e.hasta;
+  SEL.from=add(e.hasta,-13); SEL.to=e.hasta; SEL.year=+e.hasta.slice(0,4);
   $('err').classList.add('hide');$('empty').classList.add('hide');$('app').classList.remove('hide');
   render();
 }
 function fail(t){const e=$('err');e.textContent=t;e.classList.remove('hide');$('app').classList.add('hide')}
 
+const TABS=()=>[['dash','Dashboard','Dashboard'],['print','Print me','Print me'],['detail',T('Week / MTD / YTD detail','Detalle semana / MTD / YTD'),'Detail'],['month',T('Month by salesperson','Mes por vendedor'),''],['weekly',T('Weekly by store','Semanal por tienda'),''],['sm',T('Store by month','Tienda por mes'),''],['disc',T('Discounts','Descuentos'),'']];
+function showTab(){['dash','print','detail','month','weekly','sm','disc'].forEach(t=>$('t-'+t).classList.toggle('hide',SEL.tab!==t))}
 async function render(){
   const P=period(); SEL._p=P;
-  controls(P);
+  controls(P); showTab();
+  if(['month','weekly','sm'].includes(SEL.tab)){return renderMatrix()}
   let cur,prev=[],ly;
   try{[cur,ly]=await Promise.all([rows(P.from,P.to),rows(P.ly.from,P.ly.to)]); if(P.prev)prev=await rows(P.prev.from,P.prev.to);}
   catch(x){fail(T('Could not load the data. Try again.','No se pudieron cargar los datos. Intenta de nuevo.'));return}
@@ -178,12 +204,24 @@ async function render(){
   const st=SEL.store, A=agg(cur,st), B=P.prev?agg(prev,st):null, L=agg(ly,st);
   $('meta').innerHTML=esc(T('Comparable days: each day is matched with the same weekday 364 days earlier (retail calendar). ','Días comparables: cada día se compara con el mismo día de la semana 364 días antes (calendario retail). ')+T('Data through ','Datos hasta ')+mdy(EST.hasta)+(EST.carga?' · '+T('last file ','último archivo ')+EST.carga.archivo:''))
     +'<br>'+esc(P.label)+' vs '+(P.prev?esc(pname())+' ('+mdy(P.prev.from)+' – '+mdy(P.prev.to)+')  ·  ':'')+esc(T('Last year ','Año pasado '))+'('+mdy(P.ly.from)+' – '+mdy(P.ly.to)+')'+(L.n?'':' — '+esc(T('no data for last year','sin datos del año pasado')));
-  kpis(A,B,L); dayChart(P,cur,prev,ly,st); storeChart(P,cur,prev,ly); svcChart(P,cur,ly); trend(P,st); storeTable(P,cur,prev,ly); people(P,cur,prev,ly);
+  if(SEL.tab==='dash'){kpis(A,B,L); dayChart(P,cur,prev,ly,st); storeChart(P,cur,prev,ly); svcChart(P,cur,ly); trend(P,st); storeTable(P,cur,prev,ly); people(P,cur,prev,ly);}
+  else if(SEL.tab==='print')printMe(P,cur);
+  else if(SEL.tab==='detail')detail(P,cur,ly);
+  else if(SEL.tab==='disc')discount(P,cur,ly);
 }
 
 function controls(P){
   $('l-type').textContent=T('View','Vista'); $('l-store').textContent=T('Store','Tienda');
-  const TY=[['week',T('Week','Semana')],['month',T('Month','Mes')],['ytd',T('Year to date','Año a la fecha')],['custom',T('Custom','Personalizado')]];
+  $('tabs').innerHTML=TABS().map(t=>`<button class="tab${SEL.tab===t[0]?' on':''}" role="tab" aria-selected="${SEL.tab===t[0]}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{SEL.tab=b.dataset.t;render()});
+  const mat=['month','weekly','sm'].includes(SEL.tab);
+  $('g-type').classList.toggle('hide',mat); $('pick').classList.toggle('hide',mat);
+  $('g-yr').classList.toggle('hide',!mat);
+  if(mat){let o='';for(let y=+EST.hasta.slice(0,4);y>=+EST.desde.slice(0,4);y--)o+=`<option value="${y}"${y===SEL.year?' selected':''}>${y}</option>`;
+    $('g-yr').innerHTML=`<label for="py">${esc(T('Year','Año'))}</label><select id="py">${o}</select>`;$('py').onchange=()=>{SEL.year=+$('py').value;render()}}
+  const showQ=['print','detail','disc','month'].includes(SEL.tab);$('g-q').classList.toggle('hide',!showQ);
+  if(showQ){$('g-q').innerHTML=`<label for="q">${esc(T('Find a salesperson','Buscar vendedor'))}</label><input type="search" id="q" value="${esc(SEL.q)}" placeholder="${esc(T('Name','Nombre'))}">`;$('q').onchange=()=>{SEL.q=$('q').value.trim().toLowerCase();render()}}
+  const TY=[['week',T('Week','Semana')],['month',T('MTD / Month','MTD / Mes')],['ytd',T('Year to date','Año a la fecha')],['custom',T('Custom','Personalizado')]];
   $('types').innerHTML=TY.map(x=>`<button class="chip${SEL.type===x[0]?' on':''}" data-t="${x[0]}" aria-pressed="${SEL.type===x[0]}">${esc(x[1])}</button>`).join('');
   $('types').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{SEL.type=b.dataset.t;render()});
   let h='';
@@ -213,7 +251,7 @@ function controls(P){
 
 function kpis(A,B,L){
   const defs=[['net',T('Net sales (written)','Ventas netas (escritas)'),v=>money(v),'pct',false],['vn',T('Number of sales','Número de ventas'),v=>Math.round(v).toLocaleString('en-US'),'pct',false],['avg',T('Average sale','Venta promedio'),v=>money(v),'pct',false],
-    ['gm',T('Gross margin on merchandise','Margen bruto en mercancía'),pc1,'pp',false],['disc',T('Discounts, % of merchandise','Descuentos, % de mercancía'),pc1,'pp',true],['svc',T('Services, % of net sales','Servicios, % de ventas netas'),pc1,'pp',false]];
+    ['gm',T('Gross margin on merchandise','Margen bruto en mercancía'),pc1,'pp',false],['disc',T('Discounts, % of net sales','Descuentos, % de ventas netas'),pc1,'pp',true],['svc',T('Services, % of net sales','Servicios, % de ventas netas'),pc1,'pp',false]];
   $('kpis').innerHTML=defs.map(d=>{const f=M[d[0]];const v=f(A);
     const dp=B?dlt(v,f(B),d[3]):null, dl=dlt(v,L.n?f(L):null,d[3]); const F=d[4]?flip:(x=>x);
     const line=(lab,x)=>`<div class="d"><i>${esc(lab)}</i><span class="${x.c}">${esc(x.t)}</span></div>`;
@@ -267,11 +305,11 @@ function storeChart(P,cur,prev,ly){
 
 function svcChart(P,cur,ly){
   $('h-svc').textContent=T('Services attached to sales','Servicios agregados a las ventas');
-  $('s-svc').textContent=T('Extended service, finance plan and insurance as % of net sales. Top bar = this period, bottom bar = last year.','Servicio extendido, plan de financiamiento y seguros como % de ventas netas. Barra de arriba = este periodo, abajo = año pasado.');
+  $('s-svc').textContent=T('Extended service, finance plan and profit booster as % of net sales. Top bar = this period, bottom bar = last year.','Servicio extendido, plan de financiamiento y profit booster como % de ventas netas. Barra de arriba = este periodo, abajo = año pasado.');
   const sl=storeList(cur,ly,[]), c=byStore(cur), l=byStore(ly);
   const W=W_('ch-svc'),lw=64,bh=14,gap=14,grp=bh*2+4+gap,H=(sl.length+1)*grp,bw=W-lw-60;
   const all=[['ALL',cur,ly]].concat(sl.map(s=>[s,c[s]||[],l[s]||[]]));
-  const parts=[['ext',T('Extended service','Servicio extendido'),'#1B3A6B'],['fp',T('Finance plan','Plan de financiamiento'),'#C8922A'],['ins',T('Insurance','Seguros'),'#4A8FB8']];
+  const parts=[['ext',T('Extended service','Servicio extendido'),'#1B3A6B'],['fp',T('Finance plan','Plan de financiamiento'),'#C8922A'],['pbp',T('Profit booster','Profit booster'),'#4A8FB8']];
   const mx=Math.max(1,...all.flatMap(a=>[agg(a[1],'ALL'),agg(a[2],'ALL')].map(x=>M.svc(x))));let o='';
   all.forEach((a,i)=>{const y=i*grp;
     o+=`<text x="0" y="${y+bh+4}" font-size="13" font-weight="700" fill="#1E2735">${esc(a[0]==='ALL'?T('All','Todas'):a[0]==='EC'?'E-com':a[0])}</text>`;
@@ -310,8 +348,9 @@ function storeTable(P,cur,prev,ly){
   const sl=storeList(cur,ly,prev), c=byStore(cur), l=byStore(ly), p=byStore(prev);
   const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[T('vs prior','vs ant.')]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %'),T('GM %','MB %'),T('Ext. serv $','Serv. ext. $'),T('Fin. plan $','Plan fin. $'),T('Svc % net','Serv. % neto')]);
   const row=(name,cr,lr,pr,tot)=>{const A=agg(cr,'ALL'),L=agg(lr,'ALL'),B=P.prev?agg(pr,'ALL'):null;
-    return `<tr${tot?' class="tot"':''}><td>${esc(name)}</td><td>${money(A.net)}</td>${cellD(A.net,L.n?L.net:null,'pct')}${P.prev?cellD(A.net,B.n?B.net:null,'pct'):''}<td>${Math.round(A.vn).toLocaleString('en-US')}</td><td>${money(M.avg(A))}</td><td>${pc1(M.disc(A))}</td><td>${pc1(M.gm(A))}</td><td>${money(A.ext)}</td><td>${money(A.fp)}</td><td>${pc1(M.svc(A))}</td></tr>`};
+    return `<tr${tot?' class="tot"':` data-s="${esc(name==='E-commerce'?'EC':name)}"`}><td>${esc(name)}</td><td>${money(A.net)}</td>${cellD(A.net,L.n?L.net:null,'pct')}${P.prev?cellD(A.net,B.n?B.net:null,'pct'):''}<td>${Math.round(A.vn).toLocaleString('en-US')}</td><td>${money(M.avg(A))}</td><td>${pc1(M.disc(A))}</td><td>${pc1(M.gm(A))}</td><td>${money(A.ext)}</td><td>${money(A.fp)}</td><td>${pc1(M.svc(A))}</td></tr>`};
   $('tbl-sto').innerHTML=`<tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`+sl.map(s=>row(s==='EC'?'E-commerce':s,c[s]||[],l[s]||[],p[s]||[],false)).join('')+row('Total',cur,ly,prev,true);
+  $('tbl-sto').querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{SEL.store=SEL.store===tr.dataset.s?'ALL':tr.dataset.s;render()});
 }
 
 function people(P,cur,prev,ly){
@@ -332,6 +371,133 @@ function people(P,cur,prev,ly){
   $('tbl-ppl').querySelectorAll('th.s').forEach(th=>{const f=()=>{const kk=th.dataset.k;if(SORT.k===kk)SORT.d*=-1;else{SORT.k=kk;SORT.d=kk==='nm'?1:-1}people(P,cur,prev,ly)};th.onclick=f;th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
   const mb=$('more');mb.classList.toggle('hide',L.length<=25);mb.textContent=SHOWALL?T('Show top 25','Mostrar los 25 primeros'):T('Show all ','Mostrar todos ')+L.length;mb.onclick=()=>{SHOWALL=!SHOWALL;people(P,cur,prev,ly)};
 }
+
+// ===================== tabs that mirror the Excel pivots =====================
+const SO=['EU','CN','RR','EC'];
+const sname=x=>x==='EC'?T('E-commerce','E-commerce'):x;
+const L_='style="text-align:left"';
+function grp(rs,ls,store){
+  const g={};
+  const put=(arr,w)=>{for(const r of arr){ if(store!=='ALL'&&r[1]!==store)continue; if(SEL.q&&!String(r[3]||'').toLowerCase().includes(SEL.q))continue;
+    const s=r[1], k=String(r[2]).split('|')[0]||r[3]; const G=g[s]=g[s]||{s,m:{},c:[],l:[]}; const o=G.m[k]=G.m[k]||{k,nm:r[3],c:[],l:[]};
+    if(r[3]&&r[3]!=='N N')o.nm=r[3]; o[w].push(r); G[w].push(r);}};
+  put(rs,'c'); put(ls,'l');
+  const keys=Object.keys(g).filter(x=>x!=='??').sort((a,b)=>{const ia=SO.indexOf(a),ib=SO.indexOf(b);return (ia<0?9:ia)-(ib<0?9:ib)||a.localeCompare(b)});
+  return keys.map(s=>{const G=g[s];const sel=Object.values(G.m).map(o=>({k:o.k,nm:o.nm,A:agg(o.c,'ALL'),L:agg(o.l,'ALL')})).filter(o=>Math.abs(o.A.net)>0.5||Math.abs(o.L.net)>0.5||o.A.vn||o.L.vn).sort((a,b)=>b.A.net-a.A.net);
+    return {s,rows:sel,A:agg(G.c,'ALL'),L:agg(G.l,'ALL')}});
+}
+const vcell=(a,b,inv)=>{const d=dlt(a,b||null,'pct');const x=inv?flip(d):d;return `<td class="${x.c}">${esc(x.t)}</td>`};
+const pcell=(a,b,inv)=>{const d=dlt(a,b,'pp');const x=inv?flip(d):d;return `<td class="${x.c}">${esc(x.t)}</td>`};
+
+function printMe(P,cur){
+  $('h-pr').textContent='Print me — '+P.label;
+  $('s-pr').textContent=T('The sheet the managers review: one block per store with a total, same columns as the Infinity report. Use the period, store and name filters above, then print.','La hoja que revisan los gerentes: un bloque por tienda con su total, mismas columnas que el reporte de Infinity. Usa los filtros de periodo, tienda y nombre y luego imprime.');
+  $('b-print').textContent=T('Print this page','Imprimir esta página'); $('b-print').onclick=()=>window.print();
+  const G=grp(cur,[],SEL.store);
+  const C=[[T('Net sales + services','Ventas netas + servicios'),a=>money(a.net)],[T('Merch sales','Mercancía'),a=>money(a.me)],['PB $',a=>money(a.pb)],[T('Discount $','Descuento $'),a=>money(a.di)],[T('Ext. service $','Serv. ext. $'),a=>money(a.ext)],[T('Finance plan $','Plan fin. $'),a=>money(a.fp)],[T('Delivery charge','Cargo de entrega'),a=>money(a.dl)],['# '+T('sales','ventas'),a=>Math.round(a.vn).toLocaleString('en-US')],[T('Avg sale','Venta prom.'),a=>money(M.avg(a))]];
+  const tds=a=>C.map(c=>`<td>${c[1](a)}</td>`).join('');
+  let o=`<tr><th ${L_}>${esc(T('Store / ID','Tienda / ID'))}</th><th ${L_}>${esc(T('Name','Nombre'))}</th>${C.map(c=>`<th>${esc(c[0])}</th>`).join('')}</tr>`;
+  for(const g of G){
+    o+=`<tr class="sh"><td colspan="${C.length+2}">${esc(sname(g.s))}</td></tr>`;
+    for(const r of g.rows)o+=`<tr><td ${L_}>${esc(r.k)}</td><td ${L_}>${esc(r.nm)}</td>${tds(r.A)}</tr>`;
+    o+=`<tr class="stt"><td ${L_} colspan="2">${esc(sname(g.s))} Total</td>${tds(g.A)}</tr>`;
+  }
+  o+=`<tr class="tot"><td ${L_} colspan="2">${esc(T('Grand total','Gran total'))}</td>${tds(agg(cur.filter(r=>(SEL.store==='ALL'||r[1]===SEL.store)&&r[1]!=='??'&&(!SEL.q||String(r[3]||'').toLowerCase().includes(SEL.q))),'ALL'))}</tr>`;
+  $('tbl-pr').innerHTML=o;
+}
+
+function detail(P,cur,ly){
+  const yc=P.to.slice(0,4), yl=P.ly.to.slice(0,4);
+  $('h-dt').textContent=T('Detail by store and salesperson — ','Detalle por tienda y vendedor — ')+P.label;
+  $('s-dt').textContent=T('Same columns as the Week, MTD and YTD sheets: '+yc+' vs '+yl+' (comparable days). Pick Week, MTD / Month or Year to date above to switch sheets. Click a store to filter to it. Discount, extended service, finance plan and profit booster % are of net sales; total services % = extended service + finance plan + profit booster.','Mismas columnas que las hojas Week, MTD y YTD: '+yc+' vs '+yl+' (días comparables). Elige Semana, MTD / Mes o Año a la fecha arriba para cambiar de hoja. Haz clic en una tienda para filtrarla. Descuento, servicio extendido, plan de financiamiento y profit booster % son sobre ventas netas; servicios totales % = servicio extendido + plan de financiamiento + profit booster.');
+  const G=grp(cur,ly,SEL.store);
+  const grpDef=[[T('Net sales + services','Ventas netas + servicios'),3],[T('Discount','Descuento'),4],[T('Extended service','Servicio extendido'),4],[T('Finance plan','Plan de financiamiento'),4],['Profit booster',4],[T('Delivery charge','Cargo de entrega'),3],[T('Total services','Servicios totales'),2]];
+  const sub=[yc,yl,'Var %', yc,yl,'% '+T('net','neto'),'Var %', yc,yl,'%','Var %', yc,yl,'%','Var %', yc,yl,'%','Var %', yc,yl,'Var %', yc+' %','Var pp'];
+  const cells=(A,L)=>{const f=(k)=>[A[k],L[k]];
+    return `<td>${money(A.net)}</td><td>${money(L.net)}</td>${vcell(A.net,L.net)}`+
+    `<td class="l">${money(A.di)}</td><td>${money(L.di)}</td><td>${pc1(M.disc(A))}</td>${vcell(A.di,L.di,true)}`+
+    `<td class="l">${money(A.ext)}</td><td>${money(L.ext)}</td><td>${pc1(M.ext(A))}</td>${vcell(A.ext,L.ext)}`+
+    `<td class="l">${money(A.fp)}</td><td>${money(L.fp)}</td><td>${pc1(M.fp(A))}</td>${vcell(A.fp,L.fp)}`+
+    `<td class="l">${money(A.pb)}</td><td>${money(L.pb)}</td><td>${pc1(M.pbp(A))}</td>${vcell(A.pb,L.pb)}`+
+    `<td class="l">${money(A.dl)}</td><td>${money(L.dl)}</td>${vcell(A.dl,L.dl)}`+
+    `<td class="l">${pc1(M.svc(A))}</td>${pcell(M.svc(A),L.net?M.svc(L):null)}`};
+  let o=`<tr><th ${L_} rowspan="2">${esc(T('Store / salesperson','Tienda / vendedor'))}</th>${grpDef.map(g=>`<th class="g" colspan="${g[1]}">${esc(g[0])}</th>`).join('')}</tr><tr>${sub.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`;
+  const all=agg(cur.filter(r=>(SEL.store==='ALL'||r[1]===SEL.store)&&r[1]!=='??'&&(!SEL.q||String(r[3]||'').toLowerCase().includes(SEL.q))),'ALL'), allL=agg(ly.filter(r=>(SEL.store==='ALL'||r[1]===SEL.store)&&r[1]!=='??'&&(!SEL.q||String(r[3]||'').toLowerCase().includes(SEL.q))),'ALL');
+  for(const g of G){
+    o+=`<tr class="sh" data-s="${esc(g.s)}"><td colspan="${sub.length+1}">${esc(sname(g.s))}${SEL.store===g.s?' ✕':''}</td></tr>`;
+    for(const r of g.rows)o+=`<tr><td ${L_}>${esc(r.nm)}<span class="st">${esc(r.k)}</span></td>${cells(r.A,r.L)}</tr>`;
+    o+=`<tr class="stt"><td ${L_}>${esc(sname(g.s))} Total</td>${cells(g.A,g.L)}</tr>`;
+  }
+  o+=`<tr class="tot"><td ${L_}>${esc(T('Grand total','Gran total'))}</td>${cells(all,allL)}</tr>`;
+  $('tbl-dt').innerHTML=o;
+  $('tbl-dt').querySelectorAll('tr.sh').forEach(tr=>tr.onclick=()=>{SEL.store=SEL.store===tr.dataset.s?'ALL':tr.dataset.s;render()});
+}
+
+function discount(P,cur,ly){
+  $('h-dc').textContent=T('Discounts as % of net sales — ','Descuentos como % de ventas netas — ')+P.label;
+  $('s-dc').textContent=T('Salespeople with at least $3,000 in sales, highest discount rate first. Bar = this period, grey mark = same period last year. Discount % = Discount $ ÷ Net sales.','Vendedores con al menos $3,000 en ventas, de mayor a menor porcentaje de descuento. Barra = este periodo, marca gris = mismo periodo del año pasado. Descuento % = Descuento $ ÷ Ventas netas.');
+  const G=grp(cur,ly,SEL.store);
+  const L=G.flatMap(g=>g.rows.map(r=>({s:g.s,nm:r.nm,A:r.A,Y:r.L}))).filter(x=>x.A.net>=3000).map(x=>({...x,d:M.disc(x.A),dl:x.Y.net>0?M.disc(x.Y):null})).sort((a,b)=>b.d-a.d).slice(0,20);
+  const W=W_('ch-dc'),lw=W<520?120:190,rw=70,bh=20,gap=8,H=Math.max(40,L.length*(bh+gap)),bw=W-lw-rw,mx=Math.max(1,...L.map(x=>Math.max(x.d,x.dl||0)));let o='';
+  const SC={EU:'#1B3A6B',CN:'#C8922A',RR:'#4A8FB8',EC:'#6F9560'};
+  L.forEach((x,i)=>{const y=i*(bh+gap),w=bw*x.d/mx;
+    o+=`<text x="0" y="${y+bh/2+4}" font-size="12.5" fill="#1E2735">${esc((x.nm.length>(W<520?15:26)?x.nm.slice(0,W<520?14:25)+'…':x.nm)+' · '+x.s)}</text><rect x="${lw}" y="${y}" width="${Math.max(w,1).toFixed(1)}" height="${bh}" rx="3" fill="${SC[x.s]||'#1B3A6B'}"><title>${esc(x.nm+': '+pc1(x.d)+' · '+money(x.A.di))}</title></rect>`;
+    if(x.dl!=null){const xx=lw+bw*x.dl/mx;o+=`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${y-3}" y2="${y+bh+3}" stroke="${C.ly}" stroke-width="3"/>`}
+    o+=`<text x="${(lw+Math.max(w,1)+6).toFixed(1)}" y="${y+bh/2+4}" font-size="12.5" font-weight="700" fill="#1E2735">${pc1(x.d)}</text>`});
+  $('ch-dc').innerHTML=L.length?`<svg width="${W}" height="${H}" role="img" aria-label="${esc($('h-dc').textContent)}">${o}</svg>`:`<div class="note">${esc(T('No data for this selection.','Sin datos para esta selección.'))}</div>`;
+  $('h-dc2').textContent=T('Discount table','Tabla de descuentos');
+  const row=(lab,A,Y,cls,s)=>`<tr${cls?` class="${cls}"`:''}${s?` data-s="${esc(s)}"`:''}><td ${L_}>${lab}</td><td>${money(A.net)}</td><td>${money(A.di)}</td><td>${pc1(M.disc(A))}</td><td>${Y.net>0?pc1(M.disc(Y)):'—'}</td>${pcell(M.disc(A),Y.net>0?M.disc(Y):null,true)}</tr>`;
+  let t=`<tr><th ${L_}>${esc(T('Store / salesperson','Tienda / vendedor'))}</th><th>${esc(T('Net sales','Ventas netas'))}</th><th>${esc(T('Discount $','Descuento $'))}</th><th>% ${esc(T('of sale','de la venta'))}</th><th>% ${esc(T('last year','año pasado'))}</th><th>${esc(T('Change','Cambio'))}</th></tr>`;
+  for(const g of G){t+=`<tr class="sh"><td colspan="6">${esc(sname(g.s))}</td></tr>`;for(const r of g.rows)t+=row(esc(r.nm),r.A,r.L);t+=row(esc(sname(g.s))+' Total',g.A,g.L,'stt')}
+  $('tbl-dc').innerHTML=t;
+}
+
+// ---- matrices: salesperson x month, store x week, store x month
+const heat=(v,mx)=>{if(!v)return '';const a=Math.min(.6,Math.abs(v)/mx*.6);return v<0?`style="background:rgba(176,48,48,${a.toFixed(2)})"`:`style="background:rgba(27,58,107,${a.toFixed(2)});${a>.33?'color:#fff':''}"`};
+async function renderMatrix(){
+  const Y=SEL.year; let a,b;
+  if(SEL.tab==='weekly'){a=monday(Y+'-01-04');b=add(monday((Y+1)+'-01-04'),-1)}else{a=Y+'-01-01';b=Y+'-12-31'}
+  if(b>EST.hasta)b=EST.hasta;
+  let rs; try{rs=await rows(a,b)}catch(x){fail(T('Could not load the data. Try again.','No se pudieron cargar los datos. Intenta de nuevo.'));return}
+  CUR={P:SEL._p,cur:rs,prev:[],ly:[]};
+  $('meta').textContent=T('Data through ','Datos hasta ')+mdy(EST.hasta)+' · '+T('Net sales + services, ','Ventas netas + servicios, ')+Y+(SEL.store!=='ALL'?' · '+sname(SEL.store):'');
+  const rsf=rs.filter(r=>r[1]!=='??'&&(SEL.store==='ALL'||r[1]===SEL.store));
+  const mn=[...Array(12)].map((_,i)=>MON[i]);
+  const tot=a=>a.reduce((x,y)=>x+y,0);
+  if(SEL.tab==='month'){
+    $('h-mo').textContent=T('Month by salesperson — ','Mes por vendedor — ')+Y;
+    $('s-mo').textContent=T('Net sales + services by month. Darker = more sales; red = negative. Use the store chips and the name search to slice.','Ventas netas + servicios por mes. Más oscuro = más ventas; rojo = negativo. Usa las tiendas y la búsqueda de nombre para filtrar.');
+    const G={};for(const r of rsf){if(SEL.q&&!String(r[3]||'').toLowerCase().includes(SEL.q))continue;const s=r[1],k=String(r[2]).split('|')[0]||r[3];const g=G[s]=G[s]||{s,m:{},t:Array(12).fill(0)};const o=g.m[k]=g.m[k]||{nm:r[3],v:Array(12).fill(0)};if(r[3]&&r[3]!=='N N')o.nm=r[3];const mi=+r[0].slice(5,7)-1;o.v[mi]+=+r[4];g.t[mi]+=+r[4]}
+    const keys=Object.keys(G).sort((x,y)=>{const i=SO.indexOf(x),j=SO.indexOf(y);return (i<0?9:i)-(j<0?9:j)||x.localeCompare(y)});
+    let mx=1;keys.forEach(s=>Object.values(G[s].m).forEach(o=>o.v.forEach(v=>{mx=Math.max(mx,Math.abs(v))})));
+    let o=`<tr><th ${L_}>${esc(T('Store / salesperson','Tienda / vendedor'))}</th>${mn.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr>`;const gt=Array(12).fill(0);
+    for(const s of keys){const g=G[s];o+=`<tr class="sh"><td colspan="14">${esc(sname(s))}</td></tr>`;
+      for(const x of Object.values(g.m).sort((p,q)=>tot(q.v)-tot(p.v)))o+=`<tr><td ${L_}>${esc(x.nm)}</td>${x.v.map(v=>`<td class="hm" ${heat(v,mx)}>${v?Math.round(v).toLocaleString('en-US'):''}</td>`).join('')}<td><b>${money(tot(x.v))}</b></td></tr>`;
+      o+=`<tr class="stt"><td ${L_}>${esc(sname(s))} Total</td>${g.t.map(v=>`<td>${v?Math.round(v).toLocaleString('en-US'):''}</td>`).join('')}<td>${money(tot(g.t))}</td></tr>`;g.t.forEach((v,i)=>gt[i]+=v)}
+    o+=`<tr class="tot"><td ${L_}>${esc(T('Grand total','Gran total'))}</td>${gt.map(v=>`<td>${v?Math.round(v).toLocaleString('en-US'):''}</td>`).join('')}<td>${money(tot(gt))}</td></tr>`;
+    $('tbl-mo').innerHTML=o;
+  }else if(SEL.tab==='sm'){
+    $('h-sm').textContent=T('Store by month — ','Tienda por mes — ')+Y;
+    $('s-sm').textContent=T('Net sales + services by store and month.','Ventas netas + servicios por tienda y mes.');
+    const G={};for(const r of rsf){const g=G[r[1]]=G[r[1]]||Array(12).fill(0);g[+r[0].slice(5,7)-1]+=+r[4]}
+    const keys=Object.keys(G).sort((x,y)=>{const i=SO.indexOf(x),j=SO.indexOf(y);return (i<0?9:i)-(j<0?9:j)||x.localeCompare(y)});const mx=Math.max(1,...keys.flatMap(k=>G[k].map(Math.abs)));const gt=Array(12).fill(0);
+    let o=`<tr><th ${L_}>${esc(T('Store','Tienda'))}</th>${mn.map(m=>`<th>${m}</th>`).join('')}<th>Total</th></tr>`;
+    keys.forEach(k=>{o+=`<tr><td ${L_}>${esc(sname(k))}</td>${G[k].map(v=>`<td class="hm" ${heat(v,mx)}>${v?Math.round(v).toLocaleString('en-US'):''}</td>`).join('')}<td><b>${money(tot(G[k]))}</b></td></tr>`;G[k].forEach((v,i)=>gt[i]+=v)});
+    o+=`<tr class="tot"><td ${L_}>Total</td>${gt.map(v=>`<td>${v?Math.round(v).toLocaleString('en-US'):''}</td>`).join('')}<td>${money(tot(gt))}</td></tr>`;
+    $('tbl-sm').innerHTML=o;
+  }else{
+    $('h-wk').textContent=T('Weekly performance by store — ','Desempeño semanal por tienda — ')+Y;
+    $('s-wk').textContent=T('Net sales + services by retail week (Mon–Sun). The last week may be partial.','Ventas netas + servicios por semana retail (lun–dom). La última semana puede estar incompleta.');
+    const G={};let maxW=52;for(const r of rsf){const w=isoWeek(r[0]);if(w[0]!==Y)continue;if(w[1]>maxW)maxW=w[1];const g=G[r[1]]=G[r[1]]||Array(54).fill(0);g[w[1]]+=+r[4]}
+    const keys=Object.keys(G).sort((x,y)=>{const i=SO.indexOf(x),j=SO.indexOf(y);return (i<0?9:i)-(j<0?9:j)||x.localeCompare(y)});const mx=Math.max(1,...keys.flatMap(k=>G[k].map(Math.abs)));
+    const ws=[...Array(maxW)].map((_,i)=>i+1);const gt=Array(54).fill(0);
+    let o=`<tr><th ${L_}>${esc(T('Store','Tienda'))}</th>${ws.map(w=>`<th>${w}</th>`).join('')}<th>Total</th></tr>`;
+    keys.forEach(k=>{o+=`<tr><td ${L_}>${esc(sname(k))}</td>${ws.map(w=>`<td class="hm" ${heat(G[k][w],mx)}>${G[k][w]?Math.round(G[k][w]/1000)+'k':''}</td>`).join('')}<td><b>${money(tot(G[k]))}</b></td></tr>`;G[k].forEach((v,i)=>gt[i]+=v)});
+    o+=`<tr class="tot"><td ${L_}>Total</td>${ws.map(w=>`<td>${gt[w]?Math.round(gt[w]/1000)+'k':''}</td>`).join('')}<td>${money(tot(gt))}</td></tr>`;
+    $('tbl-wk').innerHTML=o;
+  }
+}
+
 let rt=null;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{if(CUR)render()},250)});
 (function(){ if(!DH.token()){location.href='index.html';return} load(); })();
 </script>
