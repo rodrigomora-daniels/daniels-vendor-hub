@@ -321,31 +321,63 @@ function svcChart(P,cur,ly){
   $('lg-svc').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${esc(p[1])}</span>`).join('');
 }
 
+let TZ=null; // zoom window {a,b} in weeks, null = full year
 function trend(P,st){
   $('h-trd').textContent=T('Weekly trend, three years','Tendencia semanal, tres años');
-  $('s-trd').textContent=T('Net sales by retail week (Mon–Sun). Only complete weeks. The vertical line is the week you are viewing.','Ventas netas por semana retail (lun–dom). Solo semanas completas. La línea vertical es la semana que estás viendo.');
+  $('s-trd').textContent=T('Net sales by retail week (Mon–Sun), complete weeks only. The vertical axis does not start at $0, so the swings are easier to read. Hover to compare the three years, click or drag to zoom in, double-click to zoom out. The dashed vertical line is the week you are viewing.','Ventas netas por semana retail (lun–dom), solo semanas completas. El eje vertical no empieza en $0 para que se vean mejor las variaciones. Pasa el mouse para comparar los tres años, haz clic o arrastra para acercar, doble clic para alejar. La línea vertical punteada es la semana que estás viendo.');
   const wy=isoWeek(P.to)[0], ys=[wy,wy-1,wy-2]; const m={};
   for(const r of WK){ if(st!=='ALL'&&r[2]!==st)continue; if(+r[4]<7)continue; const k=r[0]+'-'+r[1]; m[k]=(m[k]||0)+(+r[3]); }
-  // a store filter can leave a partial week with 7 days in one store only: fine
-  const W=W_('ch-trd'),H=270,pl=50,pb=30,pt=12,x=w=>pl+(W-pl-8)*(w-1)/52;
+  const host=$('ch-trd'), W=W_('ch-trd'), H=W<520?340:430, pl=62, pr=18, pb=40, pt=22;
+  const w1=TZ?TZ.a:1, w2=TZ?TZ.b:53, x=w=>pl+(W-pl-pr)*(w-w1)/Math.max(1,(w2-w1));
   const pts=ys.map(y=>{const a=[];for(let w=1;w<=53;w++){const v=m[y+'-'+w];if(v!=null)a.push([w,v])}return a});
-  const mx=Math.max(1,...pts.flat().map(p=>p[1])), e=Math.pow(10,Math.floor(Math.log10(mx))), f=mx/e, top=(f<=1?1:f<=2?2:f<=5?5:10)*e;
-  const y=v=>pt+(H-pt-pb)*(1-v/top);let o='';
-  [0,.25,.5,.75,1].forEach(q=>{o+=`<line x1="${pl}" x2="${W}" y1="${y(top*q)}" y2="${y(top*q)}" stroke="#e6ebf2"/><text x="${pl-6}" y="${y(top*q)+4}" text-anchor="end" font-size="11" fill="#5f6b7a">${kfmt(top*q)}</text>`});
-  for(let w=1;w<=53;w+=4)o+=`<text x="${x(w)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#5f6b7a">${T('W','S')}${w}</text>`;
-  const cols=[C.cur,C.prev,C.ly], sw=[3,2.2,2];
-  pts.forEach((a,i)=>{if(a.length<2)return;o+=`<polyline fill="none" stroke="${cols[i]}" stroke-width="${sw[i]}" ${i===2?'stroke-dasharray="5 4"':''} points="${a.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>`;
-    a.forEach(p=>{o+=`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${i===0?2.6:1.8}" fill="${cols[i]}"><title>${esc(ys[i]+' '+T('week ','sem. ')+p[0]+': '+money(p[1]))}</title></circle>`})});
-  // linear trend line (least squares) over the current year's complete weeks; bright yellow with a dark halo so it reads on white
-  const tp=pts[0];let tl='';
+  const vis=pts.flat().filter(p=>p[0]>=w1&&p[0]<=w2).map(p=>p[1]);
+  const mx=Math.max(1,...vis), e=Math.pow(10,Math.floor(Math.log10(mx))), f=mx/e, top=(f<=1?1:f<=1.5?1.5:f<=2?2:f<=3?3:f<=5?5:f<=7.5?7.5:10)*e;
+  const mn=Math.min(...vis), lo=Math.max(0,Math.floor((mn*0.7)/(e/2))*(e/2)), y=v=>pt+(H-pt-pb)*(1-(v-lo)/Math.max(1,top-lo));let o='';
+  o+=`<defs><linearGradient id="gcur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.cur}" stop-opacity=".22"/><stop offset="1" stop-color="${C.cur}" stop-opacity="0"/></linearGradient></defs>`;
+  for(let q=0;q<=6;q++){const v=lo+(top-lo)*q/6;o+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${q?'#e6ebf2':'#cfd6e0'}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="#5f6b7a">${kfmt(v)}</text>`}
+  const step=(w2-w1)>30?4:(w2-w1)>14?2:1;
+  for(let w=Math.ceil(w1);w<=w2;w+=step)o+=`<text x="${x(w)}" y="${H-16}" text-anchor="middle" font-size="12" fill="#5f6b7a">${T('W','S')}${w}</text>`;
+  const cols=[C.cur,C.prev,C.ly], sw=[3,2.4,2];
+  const inw=a=>a.filter(p=>p[0]>=w1&&p[0]<=w2);
+  // soft area under the current year
+  const a0=inw(pts[0]); if(a0.length>1)o+=`<polygon fill="url(#gcur)" class="tr-fade" points="${x(a0[0][0]).toFixed(1)},${y(lo)} ${a0.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')} ${x(a0[a0.length-1][0]).toFixed(1)},${y(lo)}"/>`;
+  pts.forEach((a0,i)=>{const a=inw(a0);if(a.length<2)return;
+    o+=`<polyline fill="none" stroke="${cols[i]}" stroke-width="${sw[i]}" stroke-linejoin="round" stroke-linecap="round" ${i===2?'stroke-dasharray="5 4" class="tr-fade"':'pathLength="1" class="tr-draw"'} points="${a.map(p=>x(p[0]).toFixed(1)+','+y(p[1]).toFixed(1)).join(' ')}"/>`;
+    if(a.length<=30||i===0)a.forEach(p=>{o+=`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="${(i===0?3.2:2.2)+(a.length<=30?1:0)}" fill="${cols[i]}" stroke="#fff" stroke-width="1"/>`})});
+  // thin trend line, current year only
+  const tp=a0.length>=3?a0:pts[0];let tl='';
   if(tp.length>=3){const n=tp.length,sx=tp.reduce((q,p)=>q+p[0],0),sy=tp.reduce((q,p)=>q+p[1],0),sxy=tp.reduce((q,p)=>q+p[0]*p[1],0),sxx=tp.reduce((q,p)=>q+p[0]*p[0],0),den=n*sxx-sx*sx;
-    if(den){const b1=(n*sxy-sx*sy)/den,b0=(sy-b1*sx)/n,w1=tp[0][0],w2=tp[n-1][0],y1=Math.min(top,Math.max(0,b0+b1*w1)),y2=Math.min(top,Math.max(0,b0+b1*w2));
-      const ln=`x1="${x(w1).toFixed(1)}" x2="${x(w2).toFixed(1)}" y1="${y(y1).toFixed(1)}" y2="${y(y2).toFixed(1)}" stroke-linecap="round"`;
-      o+=`<line ${ln} stroke="#1E2735" stroke-width="6" opacity=".55"/><line ${ln} stroke="#FFE500" stroke-width="3.5"><title>${esc(T('Trend '+ys[0]+': ','Tendencia '+ys[0]+': ')+(b1>=0?'+':'−')+money(Math.abs(b1))+T(' per week',' por semana'))}</title></line>`;
-      tl=`<span><i style="background:#FFE500;box-shadow:0 0 0 1.5px #1E2735"></i>${esc(T('Trend ','Tendencia ')+ys[0]+' ('+(b1>=0?'+':'−')+money(Math.abs(b1))+T('/wk','/sem')+')')}</span>`}}
-  const sw_=isoWeek(P.from);if(SEL.type==='week'||P.len<=7){const xx=x(sw_[1]);o+=`<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="#1E2735" stroke-width="1.5" stroke-dasharray="3 3"/>`}
-  $('ch-trd').innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${esc($('h-trd').textContent)}">${o}</svg>`;
+    if(den){const b1=(n*sxy-sx*sy)/den,b0=(sy-b1*sx)/n,t1=tp[0][0],t2=tp[n-1][0],y1=Math.min(top,Math.max(lo,b0+b1*t1)),y2=Math.min(top,Math.max(lo,b0+b1*t2));
+      const ln=`x1="${x(t1).toFixed(1)}" x2="${x(t2).toFixed(1)}" y1="${y(y1).toFixed(1)}" y2="${y(y2).toFixed(1)}" stroke-linecap="round"`;
+      o+=`<line ${ln} stroke="#1E2735" stroke-width="2.6" opacity=".35"/><line ${ln} stroke="#FFE500" stroke-width="1.4"/>`;
+      tl=`<span><i style="background:#FFE500;box-shadow:0 0 0 1.5px #1E2735;height:4px"></i>${esc(T('Trend ','Tendencia ')+ys[0]+' ('+(b1>=0?'+':'−')+money(Math.abs(b1))+T('/wk','/sem')+')')}</span>`}}
+  const sw_=isoWeek(P.from);if((SEL.type==='week'||P.len<=7)&&sw_[1]>=w1&&sw_[1]<=w2){const xx=x(sw_[1]);o+=`<line x1="${xx}" x2="${xx}" y1="${pt}" y2="${H-pb}" stroke="#1E2735" stroke-width="1.5" stroke-dasharray="3 3"/>`}
+  o+=`<g id="tr-hv" style="pointer-events:none"></g><rect id="tr-sel" y="${pt}" height="${H-pt-pb}" fill="#1B3A6B" opacity=".12" style="display:none;pointer-events:none"/><rect id="tr-ov" x="${pl}" y="${pt}" width="${W-pl-pr}" height="${H-pt-pb}" fill="transparent" style="cursor:${TZ?'zoom-out':'zoom-in'}"/>`;
+  host.style.position='relative';
+  host.innerHTML=`<style>.tr-draw{stroke-dasharray:1;stroke-dashoffset:1;animation:trd .9s ease-out forwards}.tr-fade{animation:trf .8s ease-out both}@keyframes trd{to{stroke-dashoffset:0}}@keyframes trf{from{opacity:0}}@media (prefers-reduced-motion:reduce){.tr-draw,.tr-fade{animation:none;stroke-dashoffset:0}}#tr-tip{position:absolute;pointer-events:none;background:#1E2735;color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.25);display:none;white-space:nowrap;z-index:5}#tr-tip b{font-weight:600}#tr-rz{position:absolute;right:6px;top:0;font-size:12px;border:1px solid #cfd6e0;background:#fff;border-radius:14px;padding:3px 10px;cursor:pointer}</style><svg width="${W}" height="${H}" role="img" aria-label="${esc($('h-trd').textContent)}">${o}</svg><div id="tr-tip"></div>${TZ?`<button id="tr-rz">${esc(T('Reset zoom','Quitar zoom'))}</button>`:''}`;
   $('lg-trd').innerHTML=ys.map((v,i)=>`<span><i style="background:${cols[i]}"></i>${v}</span>`).join('')+tl;
+  // ---- interaction: hover tooltip, click / drag to zoom
+  const svg=host.querySelector('svg'), ov=$('tr-ov'), hv=$('tr-hv'), tip=$('tr-tip'), sel=$('tr-sel');
+  const wAt=px=>Math.max(w1,Math.min(w2,Math.round(w1+(px-pl)/(W-pl-pr)*(w2-w1))));
+  const px_=ev=>ev.clientX-svg.getBoundingClientRect().left;
+  let d0=null, moved=false;
+  const show=ev=>{const w=wAt(px_(ev)), vals=ys.map((yy,i)=>m[yy+'-'+w]);
+    let g=`<line x1="${x(w)}" x2="${x(w)}" y1="${pt}" y2="${H-pb}" stroke="#1E2735" stroke-opacity=".35"/>`;
+    vals.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${x(w)}" cy="${y(v)}" r="${i===0?6:4.5}" fill="${cols[i]}" stroke="#fff" stroke-width="2"/>`});hv.innerHTML=g;
+    const yoy=(vals[0]!=null&&vals[2]!=null&&vals[2]>0)?(vals[0]-vals[2])/vals[2]*100:null, yo1=(vals[0]!=null&&vals[1]!=null&&vals[1]>0)?(vals[0]-vals[1])/vals[1]*100:null;
+    const fm=q=>q==null?'':` <span style="color:${q>=0?'#7ee2a8':'#ff9b9b'}">${q>=0?'▲ +':'▼ '}${q.toFixed(1)}%</span>`;
+    tip.innerHTML=`<b>${T('Week ','Semana ')}${w}</b><br>`+ys.map((yy,i)=>`<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${cols[i]};margin-right:6px"></span>${yy}: ${vals[i]!=null?money(vals[i]):'—'}${i===0?fm(yo1)+(yo1!=null?' <span style="opacity:.6">'+T('vs '+ys[1],'vs '+ys[1])+'</span>':''):''}${i===0&&yoy!=null?'<br><span style="margin-left:14px;opacity:.9">'+T('vs '+ys[2]+':','vs '+ys[2]+':')+'</span>'+fm(yoy):''}`).join('<br>');
+    tip.style.display='block';const tw=tip.offsetWidth;let lx=x(w)+14;if(lx+tw>W)lx=x(w)-tw-14;tip.style.left=Math.max(0,lx)+'px';tip.style.top=(pt+6)+'px'};
+  ov.addEventListener('pointermove',ev=>{show(ev);if(d0!=null){const a=px_(ev);if(Math.abs(a-d0)>8)moved=true;if(moved){sel.style.display='';sel.setAttribute('x',Math.min(a,d0));sel.setAttribute('width',Math.abs(a-d0))}}});
+  ov.addEventListener('pointerleave',()=>{hv.innerHTML='';tip.style.display='none'});
+  ov.addEventListener('pointerdown',ev=>{d0=px_(ev);moved=false;try{ov.setPointerCapture(ev.pointerId)}catch(_){}});
+  ov.addEventListener('pointerup',ev=>{if(d0==null)return;const a=px_(ev);sel.style.display='none';
+    if(moved){const A=wAt(Math.min(a,d0)),B=wAt(Math.max(a,d0));if(B-A>=3){TZ={a:A,b:B};trend(P,st)}}
+    else if(!TZ){const w=wAt(a);TZ={a:Math.max(1,w-7),b:Math.min(53,w+7)};trend(P,st)}
+    else{TZ=null;trend(P,st)}
+    d0=null});
+  ov.addEventListener('dblclick',()=>{if(TZ){TZ=null;trend(P,st)}});
+  const rz=$('tr-rz');if(rz)rz.onclick=()=>{TZ=null;trend(P,st)};
 }
 
 function cellD(a,b,kind,inv){const d=dlt(a,b,kind);const x=inv?flip(d):d;return `<td class="${x.c}">${esc(x.t)}</td>`}
