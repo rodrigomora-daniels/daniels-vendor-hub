@@ -11,6 +11,7 @@
    The token lives in sessionStorage (cleared when the tab closes) and is sent as p_token to the
    p_token overloads of the RPCs. The browser never sends an employee id as proof of identity. */
 (function () {
+  var SOFT_RPC = { sal_pendientes: 1, sal_ocr_pendientes: 1, sal_guardar_ocr: 1, sal_guardar_paginas: 1 };
   var SELF_SRC = document.currentScript && document.currentScript.src;
   var SUPABASE_URL = 'https://ecfxeebhtgkbsdeuiueb.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_oRxEOMLizp1kjlsRjWWaxg_muaaMHFt';
@@ -42,6 +43,7 @@
       return res.status === 204 ? null : res.json();
     },
 
+    // background helpers (SAL indexing/OCR): admin-only; a permission error there must never log the user out
     // token RPC: adds p_token automatically; an expired/invalid token clears the session
     rpc: async function (name, params) {
       var token = DH.token();
@@ -50,7 +52,7 @@
       try {
         out = await DH.rest('rpc/' + name, { method: 'POST', body: JSON.stringify(body) });
       } catch (e) {
-        if (e.status === 401 || /PT401|Not authorized/.test(String(e.message))) { DH.expired(); }
+        if (!SOFT_RPC[name] && (e.status === 401 || /PT401|Not authorized/.test(String(e.message)))) { DH.expired(); }
         throw e;
       }
       if (out && !Array.isArray(out) && out.error === 'unauthorized') { DH.expired(); throw new Error('Session expired'); }
@@ -129,11 +131,12 @@
   };
 
   // ---- Private files (Supabase Storage via the workspace-files edge function) ----
+  var SOFT_FN = { 'sal-indexar': 1 };
   var FN = SUPABASE_URL + '/functions/v1/workspace-files';
   async function fn(payload, slug) {
     var res = await fetch(slug ? SUPABASE_URL + '/functions/v1/' + slug : FN, { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY }, body: JSON.stringify(Object.assign({ token: DH.token() }, payload)) });
     var out = null; try { out = await res.json(); } catch (e) {}
-    if (res.status === 401) { DH.expired(); throw new Error('Session expired'); }
+    if (res.status === 401) { if (!(slug && SOFT_FN[slug])) DH.expired(); throw new Error('Session expired'); }
     if (!res.ok || !out || out.error) { var er = new Error((out && out.error) || ('HTTP ' + res.status)); er.code = out && out.error; throw er; }
     return out;
   }
