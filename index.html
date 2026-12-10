@@ -734,6 +734,7 @@ document.addEventListener('DOMContentLoaded',function(){
   <button class="nl" id="nl-reportes" onclick="navigateToTool('reportes')" style="display:none"><span>📊</span>My reports / Mis reportes</button>
   <button class="nl" id="nl-logistica" onclick="navigateToTool('logistica')" style="display:none"><span>🚚</span>Receiving &amp; Deliveries / Recepción y Entregas</button>
   <button class="nl" id="nl-ops" onclick="navigateToTool('ops')" style="display:none"><span>📡</span>Ops Watch / Monitoreo de Operaciones</button>
+  <button class="nl" onclick="navigateToTool('dennis')"><span>🧰</span>Dennis' Resources / Recursos de Dennis</button>
   <button class="nl" id="nl-tickets" onclick="navigateToTool('tickets')"><span>🛠</span>IT Support / Soporte de TI</button>
   <button class="nl" id="nl-credito" onclick="navigateToTool('credito')"><span>💳</span>SAL Credit / SAL Crédito</button>
   <button class="nl" id="nl-inventario" style="display:none" onclick="navigateToTool('inventario')"><span>📦</span>Inventory upload / Cargar inventario</button>
@@ -911,6 +912,11 @@ document.addEventListener('DOMContentLoaded',function(){
           <div class="home-card-icon">📝</div>
           <h3>My notes / Mis notas</h3>
           <p>Private quick notes and follow-ups. / Notas rápidas y seguimientos privados.</p>
+        </div>
+        <div class="home-card" onclick="navigateToTool('dennis')">
+          <div class="home-card-icon">🧰</div>
+          <h3>Dennis' Resources / Recursos de Dennis</h3>
+          <p>Guides and training shared by IT. / Guías y capacitación compartidas por TI.</p>
         </div>
         <div class="home-card" id="card-it" onclick="navigateToTool('tickets')">
           <div class="home-card-icon">🛠</div>
@@ -1637,6 +1643,7 @@ const TOOL_URLS = {
   ops: 'ops.html',
   tickets: 'tickets.html',
   tiinfo: 'ti-info.html',
+  dennis: 'dennis-recursos.html',
   inventario: 'inventario.html', credito: 'credito.html'
 };
 

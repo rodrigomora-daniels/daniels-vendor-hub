@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>Dennis' Resources / Recursos de Dennis</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;display:flex;justify-content:space-between;align-items:center;color:#fff}
+  header h1{font-size:18px} header a{color:var(--lt);font-size:13px;text-decoration:none}
+  main{max-width:820px;margin:0 auto;padding:16px 14px 70px}
+  .card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 0 #dfe5ee,0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:12px}
+  .it{display:flex;gap:12px;align-items:center;cursor:pointer}
+  .it .ic{font-size:26px}.it b{display:block;font-size:15.5px;color:var(--navy)}.it span{font-size:13.5px;color:var(--gray)}
+  .it .ad{margin-left:auto;display:flex;gap:6px}
+  .off{opacity:.55}
+  label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin:10px 0 3px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:9px 11px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
+  textarea{min-height:80px}
+  .btn{border:0;background:var(--navy);color:#fff;border-radius:10px;min-height:44px;padding:0 18px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--navy);border:1px solid #cfd6e2}.btn.sm{min-height:34px;padding:0 10px;font-size:13px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .hide{display:none!important}.errm{color:var(--red);font-size:14px;margin-top:8px}.intro{font-size:14.5px;line-height:1.5;color:#46505f;margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><h1>🧰 Dennis' Resources / Recursos de Dennis</h1><a href="index.html">← Home</a></header>
+<main>
+  <p class="intro">Guides, training decks and how-tos shared by Dennis (IT) for everyone. / Guías, presentaciones de capacitación y tutoriales que comparte Dennis (TI) para todos.</p>
+  <div id="adm" class="hide" style="margin-bottom:12px"><button class="btn" id="add">+ Add / Agregar</button></div>
+  <div id="ed" class="card hide"></div>
+  <div id="list"></div>
+</main>
+<script src="dh-session.js?v=4"></script>
+<script src="dh-viewer.js" defer></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D={items:[],puede:false};
+function icon(i){const m=i.mime||'';if(!i.archivo_id)return '🔗';if(m==='application/pdf')return '📕';if(/powerpoint|presentation/.test(m))return '📙';if(/excel|spreadsheet/.test(m))return '📗';if(/word/.test(m))return '📘';if(/^image/.test(m))return '🖼️';return '📄';}
+function render(){
+  $('adm').classList.toggle('hide',!D.puede);
+  $('list').innerHTML=D.items.length?D.items.map(i=>`<div class="card it ${i.activo?'':'off'}" data-o="${i.id}"><div class="ic">${icon(i)}</div><div><b>${esc(i.titulo)}${i.activo?'':' (hidden / oculto)'}</b><span>${esc(i.descripcion||'')}</span></div>${D.puede?`<div class="ad"><button class="btn alt sm" data-e="${i.id}">✏️</button><button class="btn alt sm" data-t="${i.id}">${i.activo?'🙈':'👁'}</button></div>`:''}</div>`).join(''):'<div class="card" style="color:#6B6B6B">Nothing here yet. / Aún no hay nada.</div>';
+}
+function open_(i){ if(i.archivo_id&&window.DH&&DH.view){DH.view(i.archivo_id,{title:i.titulo});} else if(i.url){location.href='abrir.html?u='+encodeURIComponent(i.url)+'&t='+encodeURIComponent(i.titulo||'');} }
+function form(i){
+  i=i||{};const e=$('ed');e.classList.remove('hide');
+  e.innerHTML=`<label>Title / Título</label><input id="f-t" maxlength="150" value="${esc(i.titulo||'')}"><label>Description / Descripción</label><textarea id="f-d" maxlength="500">${esc(i.descripcion||'')}</textarea><label>Language / Idioma</label><select id="f-i"><option>EN</option><option>ES</option></select><label>File (PDF, PowerPoint, Word, Excel, image) / Archivo</label><input type="file" id="f-f" accept=".pdf,.pptx,.ppt,.docx,.doc,.xlsx,.xls,.png,.jpg,.jpeg,.webp"><label>…or link (SharePoint / Google / YouTube) / …o enlace</label><input id="f-u" value="${esc(i.url||'')}" placeholder="https://"><div class="row"><button class="btn" id="f-s">Save / Guardar</button><button class="btn alt" id="f-c">Cancel / Cancelar</button></div><div id="f-m" class="errm hide"></div>`;
+  $('f-i').value=i.idioma||'EN';
+  $('f-c').onclick=()=>e.classList.add('hide');
+  $('f-s').onclick=async()=>{
+    const m=$('f-m');m.classList.add('hide');$('f-s').disabled=true;
+    try{
+      const file=$('f-f').files[0];
+      let aid=file?await DH.files.upload('recurso',file):(i.archivo_id&&!$('f-u').value.trim()?i.archivo_id:null);
+      const r=await DH.rpc('ti_recurso_guardar',{p_id:i.id||null,p_titulo:$('f-t').value,p_idioma:$('f-i').value,p_descripcion:$('f-d').value,p_url:aid?'':$('f-u').value,p_archivo_id:aid,p_activo:i.id?i.activo:true});
+      if(r&&r.error)throw new Error(r.detalle||r.error);
+      e.classList.add('hide');await load();
+    }catch(x){m.textContent='Could not save: '+(x.message||x)+' / No se pudo guardar';m.classList.remove('hide');}
+    $('f-s').disabled=false;
+  };
+  e.scrollIntoView({behavior:'smooth'});
+}
+$('add').onclick=()=>form();
+$('list').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');
+  if(b&&b.dataset.e){form(D.items.find(x=>x.id===b.dataset.e));return;}
+  if(b&&b.dataset.t){const i=D.items.find(x=>x.id===b.dataset.t);await DH.rpc('ti_recurso_guardar',{p_id:i.id,p_titulo:i.titulo,p_idioma:i.idioma,p_descripcion:i.descripcion||'',p_url:i.archivo_id?'':(i.url||''),p_archivo_id:i.archivo_id||null,p_activo:!i.activo});await load();return;}
+  const c=ev.target.closest('[data-o]'); if(c)open_(D.items.find(x=>x.id===c.dataset.o));
+});
+async function load(){try{D=await DH.rpc('ti_recursos_listar');}catch(e){D={items:[],puede:false};}render();}
+if(!DH.token())location.href='index.html'; else load();
+</script>
+</body>
+</html>
