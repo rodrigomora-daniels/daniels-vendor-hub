@@ -45,6 +45,11 @@
   .vd .vw{font-size:14px;line-height:1.45;margin:0;padding:0;list-style:none}.vd .vw li{padding:3px 0 3px 18px;position:relative}.vd .vw li:before{content:'•';position:absolute;left:4px;font-weight:800}.vd .vw li.pro:before{content:'✓';color:#1E7A3A}
   .vd .vc{font-size:13.5px;margin-top:8px;padding-top:8px;border-top:1px dashed rgba(0,0,0,.2);line-height:1.4}
   .vd .vc.vk{font-size:15px;font-weight:700;border-top:2px solid rgba(0,0,0,.35)}
+  .vd .vt{font-size:18px}.vd .vwhy{font-size:16px;font-weight:700;line-height:1.35;margin:6px 0 8px}
+  .vd .va small{display:block;font-size:11.5px;font-weight:700;opacity:.7;margin-bottom:2px}.vd .va2{font-size:15px;font-weight:700;margin:2px 0 8px}
+  .vd .vh{font-size:12px;font-weight:800;margin:10px 0 3px;opacity:.75}
+  .vd .vck{list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}.vd .vck li{padding:3px 0 3px 24px;position:relative}.vd .vck li:before{content:'☐';position:absolute;left:2px}
+  .vd .vin{list-style:none;margin:0;padding:0;font-size:13.5px}.vd .vin li{padding:3px 0 3px 14px;position:relative;line-height:1.4}.vd .vin li:before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:50%;background:#bbb}.vd .vin li.g:before{background:#2E9E4F}.vd .vin li.y:before{background:#E0A31B}.vd .vin li.r:before{background:#D33A2C}
   .vd .vconf{float:right;font-size:12px;font-weight:700;opacity:.75}
   .sg{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
   .sg span{border-radius:999px;padding:5px 11px;font-size:13px;font-weight:700;border:1px solid}
@@ -150,7 +155,7 @@
 
     <div class="card hide" id="res">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 id="h-res" style="margin:0"></h2><button class="btn" type="button" id="newcase2"></button></div>
-      <div id="rvd"></div>
+      <div id="rvd"></div><div id="rsig"></div>
       <p id="rtop"><span class="badge" id="rbadge"></span> <span class="mut" id="rrule"></span></p>
       <details class="more" id="rmore"><summary id="l-det"></summary>
       <p class="mut" style="margin:4px 0"><span id="rrule2"></span></p>
@@ -203,7 +208,7 @@ const T={
  'attach':'📎 Attach screenshots / Adjuntar capturas','read':'Read screenshots / Leer capturas',
  'go':'3 · Ask SAL / 3 · Consultar a SAL','h-res':'3 · SAL\'s answer / 3 · Respuesta de SAL','h-ctx':'2 · Anything the files do not show? (optional) / 2 · ¿Algo que los archivos no muestran? (opcional)','p-ctx':'Write it like you would tell a coworker. SAL reads it and tells you how it changed the answer. / Escríbelo como se lo dirías a un compañero. SAL lo lee y te dice cómo cambió la respuesta.','rerun':'Update SAL\'s answer with this note / Actualizar la respuesta de SAL con esta nota','h-dec':'Record the final outcome / Registra el resultado final',
  'h-rec':'Records (older than 7 days) / Registros (más de 7 días)','p-rec':'Every case is kept here with all its details for learning and reports. Restricted access. Read-only. / Acceso restringido. Solo lectura.','h-cases':'Recent cases (7 days) / Casos recientes (7 días)','p-cases':'Click a case to see everything: data, SAL\'s answer, notes and decision. After 7 days it moves to Records. / Toca un caso para ver todo: datos, respuesta de SAL, notas y decisión. A los 7 días pasa a Registros.','h-stats':'Agreement with the algorithm (90 days) / Coincidencia con el algoritmo (90 días)',
- 'rlegal':'SAL\'s call follows the Infinity X090 quick guide (Nov 17, 2026). Estimated payments use prescreener APRs and are not an offer. When you decline or change terms, record the real reason; adverse-action notices stay with the approver. / La respuesta de SAL sigue la guía rápida X090 de Infinity (17 nov 2026). Los pagos estimados usan APR del prescreener y no son una oferta. Si niegas o cambias términos, registra el motivo real; los avisos de acción adversa siguen siendo del aprobador.'
+ 'rlegal':'SAL\'s answer follows the Infinity X090 quick guide (Nov 17, 2026). Estimated payments use prescreener APRs and are not an offer. When you decline or change terms, record the real reason; adverse-action notices stay with the approver. / La respuesta de SAL sigue la guía rápida X090 de Infinity (17 nov 2026). Los pagos estimados usan APR del prescreener y no son una oferta. Si niegas o cambias términos, registra el motivo real; los avisos de acción adversa siguen siendo del aprobador.'
 };
 T['h-q']='Need a final decision? / ¿Necesitas decisión final?';T['p-q']='Sends this case to Rodrigo, Maricela, Ted and Dani with a notification. They see the key data and SAL\'s suggestion and answer here. / Envía este caso a Rodrigo, Maricela, Ted y Dani con una notificación. Ven los datos clave y la sugerencia de SAL y responden aquí.';T['l-qk']='Key facts about the customer (optional) / Datos clave del cliente (opcional)';T['qsend']='⚖️ Send for final decision / Enviar a decisión final';
 T['newcase']=T['newcase2']='🔄 Next customer / Siguiente cliente';
@@ -218,26 +223,36 @@ const REC={aprobado:'Approve / Aprobar',aprobado_condiciones:'Approve with condi
 let CUR=null;
 const bi=s=>{s=String(s==null?'':s);const p=s.split(' / ');return tr(p.length===2?p[1]+' / '+p[0]:s);};
 const esc2=t=>String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const VT={g:'Approve / Aprobar',y:'Approve with conditions / Aprobar con condiciones',o:'Stretch the rule / Estirar la regla',r:'Decline / Rechazar'};
-function vtit(v){const t=v.titulo||''; if(/HOLD/.test(t))return 'Hold: fraud alert / Bloqueo: alerta de fraude'; if(/ESCALATE/.test(t))return 'Escalate: second signature / Escalar: segunda firma'; if(/EXTERNAL/.test(t))return 'External or split / Externo o split'; return VT[v.lv];}
+const VT={g:'APPROVE / APROBAR',y:'APPROVE WITH CONDITIONS / APROBAR CON CONDICIONES',o:'STRETCH, ONLY ON THESE CONDITIONS / ESTIRAR, SOLO CON ESTAS CONDICIONES',r:'DECLINE / RECHAZAR'};
+function vtit(v){const t=v.titulo||''; if(/HOLD/.test(t))return 'HOLD: FRAUD ALERT / BLOQUEO: ALERTA DE FRAUDE'; if(/ESCALATE/.test(t))return 'ESCALATE: SECOND SIGNATURE / ESCALAR: SEGUNDA FIRMA'; if(/EXTERNAL/.test(t))return 'EXTERNAL OR SPLIT / EXTERNO O SPLIT'; return VT[v.lv];}
 const VI={g:'🟢',y:'🟡',o:'🟠',r:'🔴'};
 const CF={high:'Confidence: high / Confianza: alta',medium:'Confidence: medium / Confianza: media',low:'Confidence: low / Confianza: baja'};
+const INSK=['Saldo Daniels','Capacidad','Pago /','Daniels','Consultas','Fraude','Util.','Saldos'];
+function sigHtml(r){const v=r.veredicto; if(!(v&&v.senales&&v.senales.length))return ''; return '<div class="sg" data-no-i18n>'+v.senales.map(x=>'<span class="'+x.lv+'" title="'+esc2(bi(x.why))+'">'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</span>').join('')+'</div>';}
 function vdHtml(r){const v=r.veredicto; if(!v)return '';
-  let t=vtit(v);
+  const L=x=>esc2(bi(x)), strip=x=>String(x).charAt(0)==='✓'?String(x).slice(1).trim():String(x);
   const act=/^\$/.test(v.accion||'')?[money(r.dp)+' '+tr('down / enganche'),(r.plazo||'')+' '+tr('mo / meses'),'~'+money(r.pago)+tr('/mo / /mes')].concat(r.stretch&&r.financiado!=null?[tr('max financed / financiado máx.')+' '+money(r.financiado)]:[]).join(' · '):bi(v.accion);
-  return '<div class="vd '+v.lv+'" data-no-i18n><span class="vconf">'+esc2(tr(CF[v.conf]||''))+'</span><div class="vt">'+VI[v.lv]+' '+esc2(tr(t))+'</div><div class="va">'+esc2(act)+'</div>'
-   +(v.porque&&v.porque.length?'<ul class="vw">'+v.porque.map(x=>{const pro=x.charAt(0)==='✓';return '<li'+(pro?' class="pro"':'')+'>'+esc2(bi(pro?x.slice(1).trim():x))+'</li>';}).join('')+'</ul>':'')
-   +(v.callados&&v.callados.length?'<div class="vc"><b>'+esc2(tr('Not stated by the seller / No lo dijo el vendedor'))+':</b> '+esc2(v.callados.join(' · '))+'</div>':'')
-   +(v.condiciones&&v.condiciones.length?'<ul class="vw">'+v.condiciones.map(x=>'<li>'+esc2(bi(x))+'</li>').join('')+'</ul>':'')
-   +(v.cambia&&v.cambia.length?v.cambia.map((x,i)=>'<div class="vc'+(i===0&&v.contra?' vk':'')+'">'+esc2(bi(x))+'</div>').join(''):'')+'</div>'
-   +(v.senales&&v.senales.length?'<div class="sg" data-no-i18n>'+v.senales.map(x=>'<span class="'+x.lv+'" title="'+esc2(bi(x.why))+'">'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</span>').join('')+'</div>':'');}
+  const por=(v.porque||[]).map(strip), why=por[0]||'', rest=por.slice(1);
+  const money1=/^\$/.test(v.accion||'');
+  let h='<div class="vd '+v.lv+'" data-no-i18n><span class="vconf">'+esc2(tr(CF[v.conf]||''))+'</span><div class="vt">'+VI[v.lv]+' '+esc2(tr(vtit(v)))+'</div>';
+  h+=(why?'<div class="vwhy">'+L(why)+'</div>':'');
+  if(money1) h+='<div class="va"><small>'+esc2(tr(v.lv==='o'?'The only structure / La única estructura':'Structure / Estructura'))+'</small>'+esc2(act)+'</div>'; else if(v.accion&&v.lv!=='r') h+='<div class="va2">'+L(v.accion)+'</div>';
+  if(rest.length) h+='<div class="vh">'+esc2(tr('Why / Por qué'))+'</div><ul class="vw">'+rest.map(x=>'<li>'+L(x)+'</li>').join('')+'</ul>';
+  if(v.condiciones&&v.condiciones.length) h+='<div class="vh">'+esc2(tr('Only if ALL of these / Solo si se cumple TODO'))+'</div><ul class="vck">'+v.condiciones.map(x=>'<li>'+L(x)+'</li>').join('')+'</ul>';
+  const seen=por.map(x=>x.split(':')[0]);
+  const ins=(v.senales||[]).filter(x=>INSK.some(k=>String(x.k).indexOf(k)===0)&&!seen.some(t=>t===(String(x.k).split(' / ')[0]+' '+x.v)));
+  if(ins.length) h+='<div class="vh">'+esc2(tr('Beyond Infinity / Más allá de Infinity'))+'</div><ul class="vin">'+ins.map(x=>'<li class="'+x.lv+'"><b>'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</b> '+L(x.why)+'</li>').join('')+'</ul>';
+  if(v.callados&&v.callados.length) h+='<div class="vc"><b>'+esc2(tr('Not stated by the seller / No lo dijo el vendedor'))+':</b> '+esc2(v.callados.join(' · '))+'</div>';
+  if(v.cambia&&v.cambia.length) h+=v.cambia.map((x,i)=>'<div class="vc'+(i===0&&v.contra?' vk':'')+'">'+L(x)+'</div>').join('');
+  h+='</div>';
+  return h;}
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US');
 function showRes(r){
   CUR=r; $('res').classList.remove('hide'); $('rerun').classList.remove('hide');
   const b=$('rbadge'); b.className='badge b-'+r.recomendacion; b.textContent=tr(REC[r.recomendacion]||r.recomendacion);
   $('rrule').textContent=r.regla&&r.regla!=='SIN-REGLA'?('· '+r.regla):''; $('rrule2').textContent=r.regla?(r.regla==='SIN-REGLA'?tr('No automatic rule fits / Ninguna regla automática aplica'):tr('Rule / Regla')+': '+r.regla):'';
-  $('rvd').innerHTML=vdHtml(r); $('rtop').classList.toggle('hide',!!r.veredicto); $('rmore').open=!r.veredicto;
-  $('rkv').classList.toggle('hide',r.recomendacion==='rechazado'); $('rkv').innerHTML=[[money(r.dp),tr('Down payment / Enganche')+(r.dp_pct!=null?' ('+r.dp_pct+'%)':'')],[r.plazo?r.plazo+' '+tr('mo / meses'):'—',tr('Term / Plazo')],[r.pago?'~'+money(r.pago):'—',tr('Est. payment / Pago est.')]].map(x=>`<div><b>${x[0]}</b><span data-no-i18n>${x[1]}</span></div>`).join('');
+  $('rvd').innerHTML=vdHtml(r); $('rtop').classList.toggle('hide',!!r.veredicto); $('rmore').open=!r.veredicto; $('rsig').innerHTML=sigHtml(r);
+  $('rkv').classList.toggle('hide',r.recomendacion==='rechazado'||!!r.veredicto); $('rkv').innerHTML=[[money(r.dp),tr('Down payment / Enganche')+(r.dp_pct!=null?' ('+r.dp_pct+'%)':'')],[r.plazo?r.plazo+' '+tr('mo / meses'):'—',tr('Term / Plazo')],[r.pago?'~'+money(r.pago):'—',tr('Est. payment / Pago est.')]].map(x=>`<div><b>${x[0]}</b><span data-no-i18n>${x[1]}</span></div>`).join('');
   if(INF&&(INF.dp||INF.plazo||INF.rule)){ r.__inf=INF; }
   const s=$('rsug'); if(r.sugerencia&&!r.veredicto){s.classList.remove('hide');s.textContent=bi(r.sugerencia.texto);}else s.classList.add('hide');
   const inf=r.__inf?`<div class="sug" data-no-i18n>Infinity: ${[r.__inf.rule,r.__inf.dp!=null?'DP '+money(r.__inf.dp):'',r.__inf.plazo?r.__inf.plazo+' '+tr('mo / meses'):''].filter(Boolean).join(' · ')}</div>`:'';
@@ -507,7 +522,7 @@ const $=id=>document.getElementById(id);
 const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>(n==null||n===''||isNaN(+n))?'—':'$'+Number(n).toLocaleString('en-US');
-const REC={aprobado:'Approve / Aprobar',aprobado_condiciones:'Approve with conditions / Aprobar con condiciones',escalado:'Needs judgment / Requiere criterio',externo:'External or split / Externo o split',rechazado:'Decline / Rechazar'};
+const REC={aprobado:'Approve / Aprobar',aprobado_condiciones:'Approve with conditions / Aprobar con condiciones',escalado:'ESCALATE: SECOND SIGNATURE / ESCALAR: SEGUNDA FIRMA',externo:'External or split / Externo o split',rechazado:'Decline / Rechazar'};
 const OUT={aprobado:'🟢 Approved / Aprobado',aprobado_condiciones:'🟡 Approved with condition / Aprobado con condición',rechazado:'🔴 Not approved / No aprobado',externo:'↗ Routed external / Enviado a externo'};
 const PR={furniture:'Furniture / Muebles',mattress:'Mattress / Colchón',appliances:'Appliances / Electrodomésticos',electronics:'Electronics / Electrónicos',seasonal:'Seasonal / Estacionales',iphone:'iPhone / Apple'};
 const MO={sin_oferta:'Infinity gave no offer / Infinity no dio oferta',dp_bajo:'Customer wants lower down payment / Cliente quiere menos enganche',monto:'Amount over cap / Monto sobre el tope',atraso:'Late history / Historial de atrasos',gerente:'Manager request / Pedido de gerencia',otro:'Other / Otro'};
@@ -589,7 +604,7 @@ function pendCard(q){const d=q.datos||{},r=q.resultado||{},pr=primary(q);
    +'<div class="sub">'+esc(tr(PR[d.producto]||d.producto||''))+(d.motivo?' · '+esc(tr(MO[d.motivo]||d.motivo)):'')+'</div></div><div class="sub" style="text-align:right">'+esc(q.por||'')+'<br>'+esc(ago(q.creado))+'</div></div>'
    +'<div class="dp">'+esc(tr('Customer offers / Cliente ofrece'))+' <b>'+money(d.dp||0)+'</b> '+esc(tr('down / de enganche'))+(r.dp!=null?' · '+esc(tr('System requires / El sistema pide'))+' <b>'+money(r.dp)+'</b>':'')+(d.plazo?' · '+esc(d.plazo)+' '+esc(tr('mo / meses')):'')+'</div>'
    +chips(d)+(q.claves?'<div class="facts">'+esc(q.claves)+'</div>':'')+digest(q)+salBox(r,d)
-   +(pr?'<button class="btn prim '+pr.c+'" data-act="prim" data-id="'+q.id+'">'+esc(pr.t)+'</button>':'<p class="sub" style="margin-top:6px">'+esc(tr('SAL needs your judgment on this one. / SAL necesita tu criterio en este caso.'))+'</p>')
+   +(pr?'<button class="btn prim '+pr.c+'" data-act="prim" data-id="'+q.id+'">'+esc(pr.t)+'</button>':'<p class="sub" style="margin-top:6px">'+esc(tr('SAL says: escalate. Needs an EXC note and a second signature. / SAL dice: escalar. Requiere nota EXC y segunda firma.'))+'</p>')
    +'<div class="row">'+(hard?'':'<button class="btn alt" data-act="open" data-m="approve" data-id="'+q.id+'">🟢 '+esc(tr('Approve / Aprobar'))+'</button><button class="btn alt" data-act="open" data-m="cond" data-id="'+q.id+'">🟡 '+esc(tr('Condition / Condición'))+'</button>')
    +'<button class="btn alt" data-act="open" data-m="decline" data-id="'+q.id+'">🔴 '+esc(tr('Don\'t approve / No aprobar'))+'</button><button class="btn alt" data-act="open" data-m="info" data-id="'+q.id+'">❓ '+esc(tr('Need info / Falta información'))+'</button></div>'
    +(hard?'<div class="warn">'+esc(tr('Hard rule HR-09: $0 down payment is not allowed below 600 FICO. To approve, use a condition with a down payment. / Regla dura HR-09: no se permite enganche $0 con FICO menor a 600. Para aprobar, usa una condición con enganche.'))+'</div>':'')
@@ -605,7 +620,7 @@ function render(force){
   $('cq-intro').textContent=D.decisor?tr('Cases waiting for a final decision. The first person to decide closes it for everyone. / Casos esperando decisión final. Quien decide primero lo cierra para todos.'):tr('Your cases sent for a final decision. / Tus casos enviados a decisión final.');
   $('cq').classList.toggle('hide',!D.decisor&&!D.items.length); $('cq-h').textContent=tr('⚖️ Final decision queue / Cola de decisión final')+(p.length?' ('+p.length+')':'');
   $('cq-pend').innerHTML=p.length?p.map(D.decisor?pendCard:q=>statusCard(q)).join(''):'<div class="cqi"><p class="empty">'+esc(tr('Nothing waiting. 🎉 / Nada pendiente. 🎉'))+'</p></div>';
-  $('cq-hdone').textContent=tr('Recently decided (2 days) / Decididos recientemente (2 días)'); $('cq-hdone').classList.toggle('hide',!dn.length);
+  $('cq-hdone').textContent=tr('Recently decided (7 days) / Decididos recientemente (7 días)'); $('cq-hdone').classList.toggle('hide',!dn.length);
   $('cq-done').innerHTML=dn.map(doneCard).join('');
 }
 function statusCard(q){const d=q.datos||{};return '<div class="cqi pend" data-q="'+q.id+'"><div class="big" style="font-size:16px">FICO '+esc(d.fico||'—')+' · '+money(d.monto)+'</div>'+(q.info_pendiente?'':'<div class="sub">'+esc(tr('Waiting for a decision… sent / Esperando decisión… enviado'))+' '+esc(ago(q.creado))+'</div>')+digest(q).replace(/<div class="warn">.*?<\/div>/,'')+(q.info_pendiente?respForm(q):'')+'<p class="errm hide" id="m-'+q.id+'" role="alert"></p></div>';}
