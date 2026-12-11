@@ -47,6 +47,7 @@
   .vd .vc.vk{font-size:15px;font-weight:700;border-top:2px solid rgba(0,0,0,.35)}
   .vd .vt{font-size:18px}.vd .vwhy{font-size:16px;font-weight:700;line-height:1.35;margin:6px 0 8px}
   .vd .va small{display:block;font-size:11.5px;font-weight:700;opacity:.7;margin-bottom:2px}.vd .va2{font-size:15px;font-weight:700;margin:2px 0 8px}
+  .vinf{border-radius:10px;background:#EEF3FB;border:1px solid #C9D7EE;padding:9px 12px;margin:-4px 0 12px;font-size:13.5px;line-height:1.4}.vinf.ok{background:#E7F6EA;border-color:#9AD3A8}
   .vd .vh{font-size:12px;font-weight:800;margin:10px 0 3px;opacity:.75}
   .vd .vck{list-style:none;margin:0;padding:0;font-size:14px;font-weight:600}.vd .vck li{padding:3px 0 3px 24px;position:relative}.vd .vck li:before{content:'☐';position:absolute;left:2px}
   .vd .vin{list-style:none;margin:0;padding:0;font-size:13.5px}.vd .vin li{padding:3px 0 3px 14px;position:relative;line-height:1.4}.vd .vin li:before{content:'';position:absolute;left:0;top:9px;width:8px;height:8px;border-radius:50%;background:#bbb}.vd .vin li.g:before{background:#2E9E4F}.vd .vin li.y:before{background:#E0A31B}.vd .vin li.r:before{background:#D33A2C}
@@ -229,6 +230,15 @@ const VI={g:'🟢',y:'🟡',o:'🟠',r:'🔴'};
 const CF={high:'Confidence: high / Confianza: alta',medium:'Confidence: medium / Confianza: media',low:'Confidence: low / Confianza: baja'};
 const INSK=['Saldo Daniels','Capacidad','Pago /','Daniels','Consultas','Fraude','Util.','Saldos'];
 function sigHtml(r){const v=r.veredicto; if(!(v&&v.senales&&v.senales.length))return ''; return '<div class="sg" data-no-i18n>'+v.senales.map(x=>'<span class="'+x.lv+'" title="'+esc2(bi(x.why))+'">'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</span>').join('')+'</div>';}
+function infNote(r,inf){const v=r.veredicto; if(!v)return ''; const hard=/REGLA DURA|HR-/.test(v.titulo||'')||(r.hard&&r.hard.id);
+  const nums=inf?[inf.dp!=null&&inf.dp!==''?money(inf.dp)+' '+tr('down / enganche'):'',inf.plazo?inf.plazo+' '+tr('mo / meses'):''].filter(Boolean).join(' · '):'';
+  const pre=inf?(tr('Infinity shows / Infinity muestra')+(nums?' '+nums:'')+'. '):'';
+  let t='';
+  if(v.lv==='g'||v.lv==='y') return inf?'<div class="vinf ok" data-no-i18n>'+esc2(pre+tr('SAL agrees: same answer, no conflict. / SAL coincide: misma respuesta, sin conflicto.'))+'</div>':'';
+  if(v.lv==='o') t=tr('That number is the starting point; SAL\'s structure above is stricter because the risk is higher. Use SAL\'s. / Ese número es el punto de partida; la estructura de SAL arriba es más estricta porque el riesgo es mayor. Usa la de SAL.');
+  else if(hard) t=tr('A range or payment on the Infinity screen is a calculator output, not an approval. This is a hard rule: it does not apply here, even with more down payment. / Un rango o pago en la pantalla de Infinity es un cálculo, no una aprobación. Es regla dura: no aplica aquí, ni con más enganche.');
+  else t=tr('A range or payment on the Infinity screen is a calculator output, not an approval. SAL says no for the reasons above. That Infinity number would only apply if management authorizes an exception (EXC note + second signature). / Un rango o pago en la pantalla de Infinity es un cálculo, no una aprobación. SAL dice que no por las razones de arriba. Ese número de Infinity solo aplicaría si gerencia autoriza una excepción (nota EXC + segunda firma).');
+  return '<div class="vinf" data-no-i18n><b>'+esc2(tr('Infinity vs SAL / Infinity vs SAL'))+'</b> '+esc2(pre+t)+'</div>';}
 function vdHtml(r){const v=r.veredicto; if(!v)return '';
   const L=x=>esc2(bi(x)), strip=x=>String(x).charAt(0)==='✓'?String(x).slice(1).trim():String(x);
   const act=/^\$/.test(v.accion||'')?[money(r.dp)+' '+tr('down / enganche'),(r.plazo||'')+' '+tr('mo / meses'),'~'+money(r.pago)+tr('/mo / /mes')].concat(r.stretch&&r.financiado!=null?[tr('max financed / financiado máx.')+' '+money(r.financiado)]:[]).join(' · '):bi(v.accion);
@@ -244,7 +254,7 @@ function vdHtml(r){const v=r.veredicto; if(!v)return '';
   if(ins.length) h+='<div class="vh">'+esc2(tr('Beyond Infinity / Más allá de Infinity'))+'</div><ul class="vin">'+ins.map(x=>'<li class="'+x.lv+'"><b>'+esc2(String(x.k).split(' / ')[tr('x / y')==='x'?0:1]||x.k)+' '+esc2(/ \/ /.test(x.v)&&!/\$/.test(x.v)?bi(x.v):x.v)+'</b> '+L(x.why)+'</li>').join('')+'</ul>';
   if(v.callados&&v.callados.length) h+='<div class="vc"><b>'+esc2(tr('Not stated by the seller / No lo dijo el vendedor'))+':</b> '+esc2(v.callados.join(' · '))+'</div>';
   if(v.cambia&&v.cambia.length) h+=v.cambia.map((x,i)=>'<div class="vc'+(i===0&&v.contra?' vk':'')+'">'+L(x)+'</div>').join('');
-  h+='</div>';
+  h+='</div>'; h+=infNote(r,r.__inf||INF||null);
   return h;}
 const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US');
 function showRes(r){
@@ -562,7 +572,7 @@ function salBox(r,d){const rec=r.recomendacion||'escalado';
   if(v){const TT={g:'Approve / Aprobar',y:'Approve with conditions / Aprobar con condiciones',o:'Stretch the rule / Estirar la regla',r:'Decline / Rechazar'};const CL={g:'#E7F6EA',y:'#FFF6DD',o:'#FFEBD6',r:'#FDE7E5'};
     const bx=vtit(v);
     return '<div class="sal" style="background:'+CL[v.lv]+'"><b>'+({g:'🟢',y:'🟡',o:'🟠',r:'🔴'}[v.lv])+' SAL: '+esc(tr(bx))+'</b>'+(kv?'<p><b>'+esc(kv)+'</b></p>':'')
-      +((v.porque||[]).length?'<p>'+v.porque.slice(0,3).map(x=>esc(x.charAt(0)==='✓'?bi(x.slice(1).trim()):bi(x))).join('<br>')+'</p>':'')+'</div>';}
+      +((v.lv==='r'||v.lv==='o')?'<p class="sub">'+esc(tr('Infinity\'s range or payment is a calculator, not an approval. / El rango o pago de Infinity es un cálculo, no una aprobación.'))+'</p>':'')+((v.porque||[]).length?'<p>'+v.porque.slice(0,3).map(x=>esc(x.charAt(0)==='✓'?bi(x.slice(1).trim()):bi(x))).join('<br>')+'</p>':'')+'</div>';}
   return '<div class="sal"><span class="badge b-'+esc(rec)+'">'+esc(tr('SAL: / SAL: '))+esc(tr(REC[rec]||rec))+'</span> <span class="sub">'+esc(r.regla?'· '+r.regla:'')+'</span>'
     +(kv?'<p><b>'+esc(kv)+'</b></p>':'')+(r.sugerencia&&r.sugerencia.texto?'<p>'+esc(bi(r.sugerencia.texto))+'</p>':'')+warns
     +(codes?'<details class="codes"><summary>'+esc(tr('Reason codes / Códigos de razón'))+'</summary><ul>'+codes+'</ul></details>':'')+'</div>';}
