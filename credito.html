@@ -177,6 +177,12 @@
     <div class="card" id="casescard">
       <h2 id="h-cases"></h2><p class="mut" id="p-cases"></p><div id="cases"></div>
     </div>
+    <div class="card hide" id="reccard">
+      <h2 id="h-rec"></h2><p class="mut" id="p-rec"></p>
+      <div id="recstats" style="margin:8px 0"></div>
+      <input id="recq" placeholder="Search by reference, rule, decision or person / Buscar por referencia, regla, decisión o persona" style="width:100%;margin:6px 0">
+      <div id="recs"></div><button class="btn alt hide" id="recmore" type="button" style="margin-top:8px">More / Más</button>
+    </div>
     <div class="card" id="statscard"><h2 id="h-stats"></h2><div id="stats" class="mut"></div></div>
   </div>
 </main>
@@ -186,7 +192,7 @@ const $=id=>document.getElementById(id);
 const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
 const T={
  'h-form':'New case / Caso nuevo',
- 'p-priv':'Do not type names, SSN or addresses. Raw cases are deleted after 7 days; only an anonymous record (no name) is kept 90 days for statistics. / No escribas nombres, SSN ni direcciones. Los casos se borran a los 7 días; solo queda un registro anónimo 90 días para estadística.',
+ 'p-priv':'Do not type names, SSN or addresses. Cases stay open for 7 days; after that they move to Records, where the details are kept so SAL and the X090 model can learn from them. / No escribas nombres, SSN ni direcciones. Los casos quedan abiertos 7 días; después pasan a Registros, donde se guardan los detalles para que SAL y el modelo X090 aprendan.',
  'l-fico':'FICO','l-score':'Infinity risk score / Score de riesgo Infinity','l-monto':'Purchase amount with tax ($) / Monto de compra con impuesto ($)','l-prod':'Product / Producto',
  'l-dp':'Down payment the customer offers ($) / Enganche que ofrece el cliente ($)','l-plazo':'Requested term (months) / Plazo pedido (meses)','l-late':'Max days late in history / Máx. días de atraso en historial',
  'l-motivo':'Why is this an exception? / ¿Por qué es excepción?',
@@ -196,7 +202,7 @@ const T={
  's-txt':'Tip: if you can select and copy the text of the TRW or Infinity screen, just paste it with Ctrl+V — that is the most accurate. Also accepts PDF. / Tip: si puedes seleccionar y copiar el texto de la pantalla del TRW o Infinity, pégalo con Ctrl+V — es lo más exacto. También acepta PDF.',
  'attach':'📎 Attach screenshots / Adjuntar capturas','read':'Read screenshots / Leer capturas',
  'go':'3 · Ask SAL / 3 · Consultar a SAL','h-res':'3 · SAL\'s answer / 3 · Respuesta de SAL','h-ctx':'2 · Anything the files do not show? (optional) / 2 · ¿Algo que los archivos no muestran? (opcional)','p-ctx':'Write it like you would tell a coworker. SAL reads it and tells you how it changed the answer. / Escríbelo como se lo dirías a un compañero. SAL lo lee y te dice cómo cambió la respuesta.','rerun':'Update SAL\'s answer with this note / Actualizar la respuesta de SAL con esta nota','h-dec':'Record the final outcome / Registra el resultado final',
- 'h-cases':'Recent cases (7 days) / Casos recientes (7 días)','p-cases':'Visible to all credit approvers. / Visible para todos los aprobadores de crédito.','h-stats':'Agreement with the algorithm (90 days) / Coincidencia con el algoritmo (90 días)',
+ 'h-rec':'Records (older than 7 days) / Registros (más de 7 días)','p-rec':'Every case is kept here with all its details for learning and reports. Only final decision makers can see this. Read-only. / Cada caso se guarda aquí con todos sus detalles para aprendizaje y reportes. Solo lo ven quienes toman la decisión final. Solo lectura.','h-cases':'Recent cases (7 days) / Casos recientes (7 días)','p-cases':'Click a case to see everything: data, SAL\'s answer, notes and decision. After 7 days it moves to Records. / Toca un caso para ver todo: datos, respuesta de SAL, notas y decisión. A los 7 días pasa a Registros.','h-stats':'Agreement with the algorithm (90 days) / Coincidencia con el algoritmo (90 días)',
  'rlegal':'SAL\'s call follows the Infinity X090 quick guide (Nov 17, 2026). Estimated payments use prescreener APRs and are not an offer. When you decline or change terms, record the real reason; adverse-action notices stay with the approver. / La respuesta de SAL sigue la guía rápida X090 de Infinity (17 nov 2026). Los pagos estimados usan APR del prescreener y no son una oferta. Si niegas o cambias términos, registra el motivo real; los avisos de acción adversa siguen siendo del aprobador.'
 };
 T['h-q']='Need a final decision? / ¿Necesitas decisión final?';T['p-q']='Sends this case to Rodrigo, Maricela, Ted and Dani with a notification. They see the key data and SAL\'s suggestion and answer here. / Envía este caso a Rodrigo, Maricela, Ted y Dani con una notificación. Ven los datos clave y la sugerencia de SAL y responden aquí.';T['l-qk']='Key facts about the customer (optional) / Datos clave del cliente (opcional)';T['qsend']='⚖️ Send for final decision / Enviar a decisión final';
@@ -433,20 +439,64 @@ $('qsend').addEventListener('click',async()=>{
     $('qsend').classList.add('hide'); qPoll(); QT=setInterval(qPoll,12000);
   }catch(x){ m.className='err'; m.textContent=(x&&x.code==='PT403')?tr('No access. / Sin acceso.'):tr('Could not send. Try again. / No se pudo enviar. Intenta de nuevo.'); $('qsend').disabled=false; }
 });
+const LBL={fico:'FICO',score:'Infinity score',monto:'Amount / Monto',producto:'Product / Producto',dp:'Down payment / Enganche',plazo:'Term / Plazo',late:'Max days late / Atraso máx.',motivo:'Exception reason / Motivo',ref:'Reference / Referencia',nota:'Note / Nota',saldod:'Balance owed to Daniels / Saldo con Daniels',ingreso:'Monthly income / Ingreso',deudas:'Monthly debts / Deudas'};
+const kv=o=>Object.keys(o||{}).filter(k=>o[k]!==''&&o[k]!==null&&o[k]!==false&&o[k]!==undefined&&typeof o[k]!=='object'&&!/^(imgs?|images?|ptext|texto)$/i.test(k)).map(k=>`<div><span class="mut">${esc2(LBL[k]||k)}:</span> ${esc2(String(o[k]))}</div>`).join('');
+function caseDetail(x){
+  const dd=x.datos||{},rs=x.resultado||{},co=x.cola||{};
+  const nested=(o)=>{try{const t=JSON.stringify(o,null,1);return t&&t!=='{}'?`<details style="margin-top:6px"><summary class="mut" style="cursor:pointer">${tr('Full SAL output / Respuesta completa de SAL')}</summary><pre style="white-space:pre-wrap;font-size:12px;max-height:260px;overflow:auto">${esc2(t)}</pre></details>`:'';}catch(e){return '';}};
+  const msgs=(co.msgs||[]).map(m=>`<div style="margin-top:4px"><b>${esc2(m.de||'')}</b> <span class="mut">${new Date(m.creado).toLocaleString()} · ${esc2(m.tipo||'')}</span>${m.nota?'<div>'+esc2(m.nota)+'</div>':''}${(m.items||[]).map(i=>'<div class="mut">• '+esc2(i.q||i.k||'')+(i.a?' → '+esc2(i.a):'')+'</div>').join('')}</div>`).join('');
+  return `<div class="cdet" style="margin:6px 0 10px;padding:10px;border:1px solid #d6dbe6;border-radius:10px;background:#fafbfd" data-no-i18n>
+   <b>${tr('Case data / Datos del caso')}</b>${kv(dd)}
+   <b style="display:block;margin-top:8px">${tr('SAL\'s answer / Respuesta de SAL')}</b>${kv({regla:rs.regla,recomendacion:tr(REC[rs.recomendacion]||rs.recomendacion||''),titulo:rs.titulo,dp_pct:rs.dp_pct,plazo:rs.plazo})}${nested(rs)}
+   <b style="display:block;margin-top:8px">${tr('Decision / Decisión')}</b>${x.decision?`<div>${tr(REC[x.decision]||x.decision)}${co.decidio||x.decisor?' · '+esc2(co.decidio||x.decisor):''}</div>`:'<div class="mut">—</div>'}${x.decision_nota?'<div>'+esc2(x.decision_nota)+'</div>':''}${co.razon?'<div><span class="mut">'+tr('Reason / Motivo')+':</span> '+esc2(co.razon)+'</div>':''}${co.dp_nuevo!=null?'<div><span class="mut">'+tr('New down payment / Nuevo enganche')+':</span> '+money(co.dp_nuevo)+'</div>':''}
+   ${msgs?`<b style="display:block;margin-top:8px">${tr('Thread / Conversación')}</b>${msgs}`:''}</div>`;
+}
+async function loadRecStats(){
+  try{ const o=await DH.rpc('credito_registros_stats'); if(!o)return;
+    const pc=(a,b)=>b?Math.round(100*a/b)+'%':'—';
+    const tbl=(title,rows,cols)=>rows&&rows.length?`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${tr(title)}</b></summary><div style="overflow:auto"><table style="border-collapse:collapse;font-size:13px;margin-top:4px"><tr>${cols.map(c=>`<th style="text-align:left;padding:3px 8px;border-bottom:1px solid #d6dbe6">${tr(c[0])}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td style="padding:3px 8px;border-bottom:1px solid #eef1f6">${esc2(String(c[1](r)))}</td>`).join('')}</tr>`).join('')}</table></div></details>`:'';
+    const K=['Group / Grupo',r=>r.k], N=['Cases / Casos',r=>r.n], AG=['Agreed / Coinciden',r=>(r.decididos?r.coinciden+'/'+r.decididos+' ('+pc(r.coinciden,r.decididos)+')':'—')];
+    $('recstats').innerHTML=`<p data-no-i18n><b>${o.total||0}</b> ${tr('cases analyzed since / casos analizados desde')} ${o.desde?new Date(o.desde).toLocaleDateString():'—'} · ${tr('human decision matched SAL / decisión humana coincidió con SAL')}: <b>${pc(o.coinciden,o.decididos)}</b> (${o.coinciden||0}/${o.decididos||0})</p>`
+     +tbl('By month / Por mes',o.por_mes,[K,N,['Approve / Aprobar',r=>r.aprobar],['Conditions / Condiciones',r=>r.condiciones],['Escalate / Escalar',r=>r.escalar],['Decline / Rechazar',r=>r.rechazar],AG])
+     +tbl('By FICO band / Por banda FICO',o.por_fico,[K,N,['Approve / Aprobar',r=>r.aprobar],['Decline / Rechazar',r=>r.rechazar],AG])
+     +tbl('By amount / Por monto',o.por_monto,[K,N,['Approve / Aprobar',r=>r.aprobar],['Decline / Rechazar',r=>r.rechazar]])
+     +tbl('By rule / Por regla',o.por_regla,[K,N,AG])
+     +tbl('By product / Por producto',o.por_producto,[K,N])
+     +tbl('Exception reason / Motivo de excepción',o.por_motivo,[K,N])
+     +tbl('Human decline reasons / Motivos de rechazo humano',o.rechazos_razon,[K,N])
+     +tbl('Where humans disagreed with SAL (SAL → human) / Dónde los humanos no coincidieron con SAL (SAL → humano)',o.desacuerdos,[K,N]);
+  }catch(e){}
+}
+let CASES=[],RECQ='',RECOFF=0;
 async function loadList(){
-  try{ const o=await DH.rpc('credito_listar'); const c=o.casos||[];
-    $('cases').innerHTML=c.length?c.map(x=>{const dd=x.datos||{},rs=x.resultado||{};
-      return `<div class="case" data-no-i18n><b>${new Date(x.creado).toLocaleString()}</b> · ${(x.por||'').split(' ')[0]} · FICO ${dd.fico||'—'}/${dd.score||'—'} · ${money(dd.monto)} · ${rs.regla||'—'} → <b>${tr(REC[rs.recomendacion]||'')}</b>${x.decision?' · '+tr('decided / decidió')+': '+tr(REC[x.decision]||x.decision):''}${dd.ref?' · '+String(dd.ref).replace(/</g,'&lt;'):''}</div>`;}).join(''):`<p class="mut">${tr('No cases yet. / Aún no hay casos.')}</p>`;
+  try{ const o=await DH.rpc('credito_listar'); const c=CASES=o.casos||[];
+    $('cases').innerHTML=c.length?c.map((x,i)=>{const dd=x.datos||{},rs=x.resultado||{};
+      return `<div class="case" data-i="${i}" style="cursor:pointer" data-no-i18n><b>${new Date(x.creado).toLocaleString()}</b> · ${(x.por||'').split(' ')[0]} · FICO ${dd.fico||'—'}/${dd.score||'—'} · ${money(dd.monto)} · ${rs.regla||'—'} → <b>${tr(REC[rs.recomendacion]||'')}</b>${x.decision?' · '+tr('decided / decidió')+': '+tr(REC[x.decision]||x.decision):''}${dd.ref?' · '+String(dd.ref).replace(/</g,'&lt;'):''} <span class="mut">▾</span></div><div class="cslot"></div>`;}).join(''):`<p class="mut">${tr('No cases yet. / Aún no hay casos.')}</p>`;
     const s=o.stats||{}; const dec=s.decididos||0;
     $('stats').innerHTML=dec?`<p data-no-i18n>${s.acuerdo} / ${dec} (${Math.round(100*s.acuerdo/dec)}%) ${tr('human decisions matched SAL / decisiones humanas coincidieron con SAL')}</p>`:`<p>${tr('Not enough decisions yet. / Aún no hay suficientes decisiones.')}</p>`;
   }catch(e){}
 }
+$('cases').addEventListener('click',e=>{const r=e.target.closest('.case'); if(!r)return; const sl=r.nextElementSibling; if(!sl)return; sl.innerHTML=sl.innerHTML?'':caseDetail(CASES[+r.dataset.i]);});
+async function loadRecs(reset){
+  if(reset){RECOFF=0;$('recs').innerHTML='';}
+  try{ const o=await DH.rpc('credito_registros_listar',{p_q:RECQ,p_offset:RECOFF}); const it=o.items||[];
+    const html=it.map(x=>`<div class="case" data-r="${x.id}" style="cursor:pointer" data-no-i18n><b>${new Date(x.creado).toLocaleDateString()}</b> · ${(x.solicitante||'').split(' ')[0]} · FICO ${x.fico||'—'}/${x.score||'—'} · ${money(x.monto)} · ${esc2(x.regla||'—')} → <b>${tr(REC[x.recomendacion]||'')}</b>${x.decision?' · '+tr(REC[x.decision]||x.decision):''}${x.ref?' · '+esc2(x.ref):''} <span class="mut">▾</span></div><div class="cslot"></div>`).join('');
+    $('recs').insertAdjacentHTML('beforeend',html); RECOFF+=it.length;
+    if(reset&&!it.length)$('recs').innerHTML=`<p class="mut">${tr('Nothing in Records yet. / Aún no hay registros.')}</p>`;
+    $('recmore').classList.toggle('hide',RECOFF>=(o.total||0));
+  }catch(e){}
+}
+$('recs').addEventListener('click',async e=>{const r=e.target.closest('.case'); if(!r)return; const sl=r.nextElementSibling; if(!sl)return; if(sl.innerHTML){sl.innerHTML='';return;}
+  try{ const x=await DH.rpc('credito_registro_ver',{p_id:r.dataset.r}); sl.innerHTML=caseDetail(Object.assign({},x,{por:x.solicitante})); }catch(er){}});
+$('recmore').addEventListener('click',()=>loadRecs(false));
+let _rt=null; $('recq').addEventListener('input',e=>{clearTimeout(_rt);_rt=setTimeout(()=>{RECQ=e.target.value.trim();loadRecs(true);},350);});
 (async function init(){
   let st=null,ok=false; try{ st=await DH.rpc('credito_cola_estado'); }catch(e){} try{ ok=(await DH.rpc('credito_puede'))===true; }catch(e){}
   const dec=!!(st&&st.decisor);
   if(!ok&&!dec){ $('deny').classList.remove('hide'); $('denyt').textContent=tr('This section is only for credit approvers. / Esta sección es solo para aprobadores de crédito.'); return; }
   $('app').classList.remove('hide');
-  if(ok) loadList(); else ['newcard','res','casescard','statscard'].forEach(i=>$(i).classList.add('hide'));
+  if(dec){ $('reccard').classList.remove('hide'); loadRecs(true); loadRecStats(); }
+  if(ok) loadList(); else ['newcard','res','casescard','reccard','statscard'].forEach(i=>$(i).classList.add('hide'));
   if(window.CQ) window.CQ.start();
 })();
 </script>
