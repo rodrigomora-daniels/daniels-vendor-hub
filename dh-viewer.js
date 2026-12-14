@@ -23,7 +23,7 @@
       '#dhv .txt{max-width:820px;margin:0 auto;text-align:left;background:#fff;color:#1F2937;border-radius:10px;padding:16px 18px}' +
       '#dhv .txt h4{margin:14px 0 6px;color:#12284A}#dhv .txt pre{white-space:pre-wrap;word-break:break-word;font:14px/1.5 "Segoe UI",Arial,sans-serif;margin:0}' +
       '#dhv .note{max-width:820px;margin:0 auto 10px;font-size:13px;color:#C9D6EA;text-align:left}' +
-      '#dhv .wm{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.3;mix-blend-mode:multiply}' +
+      '#dhv .wm{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.16;mix-blend-mode:multiply}' +
       '#dhv .shade{position:absolute;inset:0;z-index:5;background:#0E1A2E;display:none;align-items:center;justify-content:center;text-align:center;padding:24px;font-weight:700}#dhv.hide .shade{display:flex}#dhv.hide .body{visibility:hidden}' +
       '#dhv.vo .body,#dhv.vo .body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
       '@media print{body > *:not(#dhv){display:none!important}#dhv.vo{display:none!important}}';

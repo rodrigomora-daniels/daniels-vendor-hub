@@ -24,7 +24,7 @@
     var l1 = '\u00A9 DANROS LLC dba Daniels Home Center \u00B7 CONFIDENTIAL \u00B7 DO NOT COPY OR SHARE';
     var l2 = ('Viewed by ' + who() + ' \u00B7 ' + stamp() + ' \u00B7 Access is logged / Acceso registrado').replace(/[<>&"]/g, '');
     var f = 'font-family="Segoe UI,Arial,sans-serif" fill="#C0392B"';
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260"><g transform="rotate(-24 320 130)"><text x="10" y="120" ' + f + ' font-size="17" font-weight="800" fill-opacity="0.13">' + l1 + '</text><text x="10" y="144" ' + f + ' font-size="11.5" font-weight="600" fill-opacity="0.12">' + l2 + '</text></g></svg>';
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="260"><g transform="rotate(-24 320 130)"><text x="10" y="120" ' + f + ' font-size="17" font-weight="800" fill-opacity="0.07">' + l1 + '</text><text x="10" y="144" ' + f + ' font-size="11.5" font-weight="600" fill-opacity="0.065">' + l2 + '</text></g></svg>';
     el.style.backgroundImage = 'url("data:image/svg+xml;utf8,' + encodeURIComponent(svg) + '")';
   }
   function ok(t) { return t && t.closest && t.closest('input,textarea,select'); }
