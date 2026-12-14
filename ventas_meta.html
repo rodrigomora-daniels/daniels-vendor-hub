@@ -290,6 +290,7 @@ function pShift(dir){
   s.preset='';PN.sel=null;pPaint();pGo();
 }
 function topPaint(){
+  const hrc=document.getElementById('hr');if(hrc&&PN.opc&&!PN.opc.error)hrc.classList.toggle('hide',!['today','win','',undefined].includes(PN.s.preset)); // hour-by-hour is a single-day view: hide it for week/month/year ranges
   const el=document.getElementById('topsl-c');if(!el)return;const cur=PN.s.preset;
   const B=[['today','Day vs goal'],['wtd','Week to date vs goal'],['mtd','Month to date vs goal'],['ytd','Year to date vs goal']];
   el.innerHTML=B.map(b=>`<button type="button" class="chip${cur===b[0]?' on':''}" aria-pressed="${cur===b[0]}" onclick="pPreset('${b[0]}')">${b[1]}</button>`).join('');
