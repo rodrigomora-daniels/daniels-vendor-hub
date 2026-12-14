@@ -360,14 +360,15 @@ function dayChart(P,cur,prev,ly,st0){
   const c=bucket(cur,P.from), l=bucket(ly,P.ly.from), p=P.prev?bucket(prev,P.prev.from):null;
   const series=[[T('Last year','Año pasado'),l,C.ly]].concat(p?[[pname(),p,C.prev]]:[]).concat([[T('This period','Este periodo'),c,C.cur]]);
   const W=W_('ch-day'),H=isFS('ch-day')?Math.max(380,innerHeight-300):270,pl=52,pb=44,pt=14,gw=(W-pl)/nb,bw=Math.min(36,gw*0.8/series.length);
-  const mx=Math.max(1,...series.flatMap(s=>s[1]));const nice=(v)=>{const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e};const top=nice(mx);
+  const mx=Math.max(1,...series.flatMap(s=>s[1]));const nice=(v)=>{const e=Math.pow(10,Math.floor(Math.log10(v)));const f=v/e;return (f<=1?1:f<=2?2:f<=5?5:10)*e};const top=nice(mx*1.18);
   let o='';
   [0,.25,.5,.75,1].forEach(q=>{const y=pt+(H-pt-pb)*(1-q);o+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="#e6ebf2"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#5f6b7a">${fa(u,top*q,top)}</text>`});
   for(let i=0;i<nb;i++){
     const x0=pl+i*gw+(gw-bw*series.length)/2;
     series.forEach((s,j)=>{const v=s[1][i],h=(H-pt-pb)*v/top,x=x0+j*bw,y=H-pb-h;
       o+=`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${Math.max(h,0).toFixed(1)}" rx="2" fill="${s[2]}"><title>${esc(s[0]+': '+fv(u,v))}</title></rect>`;
-      if(s[2]===C.cur&&bw>=22&&gw>=60)o+=`<text x="${(x+bw/2-1).toFixed(1)}" y="${(y-4).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#1E2735">${u==='$'?kfmt(v):fv(u,v)}</text>`});
+      if(v>0&&bw>=13){const tx=(x+bw/2-1).toFixed(1),lab=u==='$'?kfmt(v):fv(u,v),vert=bw<34||series.length>2&&bw<40;
+        o+=vert?`<text transform="translate(${(+tx+4).toFixed(1)},${(y-4).toFixed(1)}) rotate(-90)" font-size="11.5" font-weight="${s[2]===C.cur?700:500}" fill="#1E2735">${lab}</text>`:`<text x="${tx}" y="${(y-4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="${s[2]===C.cur?700:500}" fill="#1E2735">${lab}</text>`}});
     const d=add(P.from,i*bs);const lab=bs===1?WD()[dow(d)]:T('W','S')+isoWeek(d)[1];const sub=bs===1?md(d):md(d);
     o+=`<text x="${(pl+i*gw+gw/2).toFixed(1)}" y="${H-24}" text-anchor="middle" font-size="12" font-weight="700" fill="#1E2735">${esc(lab)}</text><text x="${(pl+i*gw+gw/2).toFixed(1)}" y="${H-9}" text-anchor="middle" font-size="11" fill="#5f6b7a">${esc(sub)}</text>`;
   }
