@@ -584,6 +584,7 @@ function discount(P,cur,ly){
   const row=(lab,A,Y,cls,s)=>`<tr${cls?` class="${cls}"`:''}${s?` data-s="${esc(s)}"`:''}><td ${L_}>${lab}</td><td>${money(A.net)}</td><td>${money(A.di)}</td><td>${pc1(M.disc(A))}</td><td>${Y.net>0?pc1(M.disc(Y)):'—'}</td>${pcell(M.disc(A),Y.net>0?M.disc(Y):null,true)}</tr>`;
   let t=`<tr><th ${L_}>${esc(T('Store / salesperson','Tienda / vendedor'))}</th><th>${esc(T('Net sales','Ventas netas'))}</th><th>${esc(T('Discount $','Descuento $'))}</th><th>% ${esc(T('of sale','de la venta'))}</th><th>% ${esc(T('last year','año pasado'))}</th><th>${esc(T('Change','Cambio'))}</th></tr>`;
   for(const g of G){t+=`<tr class="sh"><td colspan="6">${esc(sname(g.s))}</td></tr>`;for(const r of g.rows)t+=row(esc(r.nm),r.A,r.L);t+=row(esc(sname(g.s))+' Total',g.A,g.L,'stt')}
+  if(G.length>1){const fl=r=>r[1]!=='??'&&(!SEL.q||String(r[3]||'').toLowerCase().includes(SEL.q));t+=row(esc(T('Grand total','Gran total')),agg(cur.filter(fl),'ALL'),agg(ly.filter(fl),'ALL'),'tot')}
   $('tbl-dc').innerHTML=t;
 }
 
