@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Sales by weekday</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#5f6b7a;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink);font-size:16px}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff}
+  header h1{font:700 20px Georgia,'Times New Roman',serif}
+  header p{font-size:14px;opacity:.85;margin-top:2px}
+  main{max-width:1180px;margin:0 auto;padding:14px 12px 80px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line),0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:14px}
+  .card h2{font:700 18px Georgia,serif;color:var(--navy);margin-bottom:6px}
+  .sub{font-size:15px;color:var(--gray);line-height:1.5;margin-bottom:10px;text-align:justify}
+  .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+  .hide{display:none!important}
+  .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1.5px solid #cfd6e2;background:#fff;color:var(--navy);border-radius:999px;min-height:42px;padding:0 16px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--navy);color:#fff;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+  .kp>div{background:#F6F8FB;border-radius:12px;padding:12px 14px}
+  .kp b{display:block;font:700 24px Georgia,serif;color:var(--navy)}
+  .kp span{font-size:14px;color:var(--gray)}
+  .tw{overflow:auto;max-width:100%;max-height:75vh;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
+  th{background:#D6E4F7;color:var(--navy);text-align:right;padding:9px 11px;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:3}
+  td{padding:8px 11px;text-align:right;border-bottom:1px solid #eef1f6;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #e1e6ee}
+  th:first-child{background:#D6E4F7;z-index:4}
+  tr.tot td{font-weight:700;border-top:2px solid var(--navy);background:#FAFBFD}
+  tr.sh td{background:#EEF3FB;font-weight:700;color:var(--navy);text-align:left}
+  td.est{color:var(--gray);font-style:italic}
+  .up{color:var(--green);font-weight:700}.dn{color:var(--red);font-weight:700}
+  .bar{display:flex;align-items:center;gap:8px;font-size:15px;margin:5px 0}
+  .bar span.l{width:58px;font-weight:700}
+  .bar div{flex:1;background:#eef1f6;border-radius:6px;height:22px;position:relative}
+  .bar i{display:block;height:100%;border-radius:6px;background:var(--navy)}
+  .bar em{width:140px;font-style:normal;text-align:right}
+  .meth p,.meth li{font-size:16px;line-height:1.6;text-align:justify;margin-bottom:10px}
+  .meth h3{font:700 17px Georgia,serif;color:var(--navy);margin:14px 0 6px}
+  .meth ul,.meth ol{padding-left:22px}
+  .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
+  label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px}
+  select,input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
+  @media print{header .no-print,.tabs,.chips,.btn{display:none!important}}
+  .seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
+  td.hi{background:#fff4dc;font-weight:700}
+  @media(max-width:600px){table{font-size:14.5px}}
+</style>
+<meta name="dh-i18n" content="off">
+<script src="dh-chrome.js" defer></script>
+<script src="dh-secure.js" defer></script>
+</head>
+<body>
+<header><h1>Sales by weekday</h1><p>Share of net sales by day of the week, by store — to plan how many salespeople each day needs.</p></header>
+<main>
+  <div id="err" class="err hide" role="alert"></div>
+  <div id="app" class="hide">
+    <div class="card">
+      <div class="ctl">
+        <div><label for="s-y">Year</label><select id="s-y"></select></div>
+        <div><label for="s-m">Month</label><select id="s-m"></select></div>
+        <div><label for="s-w">Week</label><select id="s-w"></select></div>
+        <div><label for="s-n">Shifts to schedule per week</label><input id="s-n" type="number" min="0" step="1" inputmode="numeric" placeholder="e.g. 30"></div>
+      </div>
+      <div class="chips" style="margin-top:12px" id="chips"></div>
+    </div>
+    <div class="card"><h2 id="h-ch"></h2><p class="sub" id="s-ch"></p><div id="ch"></div></div>
+    <div class="card"><h2>Share of net sales by weekday</h2><p class="sub">Each store column adds up to 100%. The highlighted cell is that store's busiest day. “Suggested shifts” spreads the number you type above across the days, using the store selected in the chart.</p><div class="tw"><table id="t-sh"></table></div></div>
+    <div class="card"><h2>Average sales per day</h2><p class="sub">Net sales on that weekday divided by the number of days of that weekday that had sales. Days with no sales (closed days, such as Christmas) are not counted.</p><div class="tw"><table id="t-av"></table></div></div>
+    <div class="card"><h2>Net sales by weekday</h2><div class="tw"><table id="t-sd"></table></div></div>
+    <div class="card meth"><h3>How to read this</h3><ul><li>Pick a year, then optionally a month or a week. Leave Month and Week on “All” for the full year.</li><li>Weeks are Monday–Sunday and numbered like the other sales reports.</li><li>“+ WH” adds the warehouse and employee sales. Hidden by default.</li><li>“vs last year” compares with the same month or week of the previous year.</li><li>The current, unfinished day is left out so it does not skew the picture.</li></ul></div>
+  </div>
+</main>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(Number(n||0))).toLocaleString('en-US');
+const pc=v=>(v*100).toFixed(1)+'%';
+const WD=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const ST0=['EU','CN','RR','EC'], SN={EU:'Euclid / Anaheim',CN:'Chino',RR:'Cerritos',EC:'E-commerce',WH:'Warehouse'};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2])};
+const addd=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const monday=s=>{const d=pd(s);const w=(d.getDay()+6)%7;d.setDate(d.getDate()-w);return iso(d)};
+const wk1=y=>monday(y+'-01-04');
+const weeksIn=y=>Math.round((pd(wk1(y+1))-pd(wk1(y)))/604800000);
+let EST=null,SEL={y:null,m:0,w:0,wh:false,ly:false,st:'ALL',n:0},CACHE={};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+async function year(y){
+  if(CACHE[y])return CACHE[y];
+  const r=await DH.rpcR('vsal_rango',{p_desde:y+'-01-01',p_hasta:y+'-12-31'});
+  if(!r||r.error)throw new Error(r&&r.error||'x');
+  const day={};
+  for(const x of r.rows){const k=x[0]+'|'+x[1];day[k]=(day[k]||0)+(+x[4]||0)}
+  return CACHE[y]=day;
+}
+function inSel(f,y){
+  if(SEL.w){const a=addd(wk1(y),7*(SEL.w-1));return f>=a&&f<=addd(a,6)}
+  if(SEL.m)return +f.slice(5,7)===SEL.m;
+  return true;
+}
+function calc(day,y){
+  const today=iso(new Date()),stores=ST0.concat(SEL.wh?['WH']:[]);
+  const A={};stores.concat(['ALL']).forEach(s=>A[s]=WD.map(()=>({sum:0,n:0})));
+  const tot={};
+  for(const k in day){const [f,s]=k.split('|');if(f.slice(0,4)!==String(y)||f>=today||!inSel(f,y)||!stores.includes(s))continue;
+    const w=(pd(f).getDay()+6)%7,v=day[k];
+    if(v>0){A[s][w].sum+=v;A[s][w].n++}
+    tot[f]=(tot[f]||0)+v;A.ALL[w].sum+=v}
+  for(const f in tot){if(tot[f]>0)A.ALL[(pd(f).getDay()+6)%7].n++}
+  return {A,stores};
+}
+function share(a){const t=a.reduce((x,c)=>x+c.sum,0);return a.map(c=>t?c.sum/t:0)}
+async function render(){
+  const y=SEL.y;let day,dly=null;
+  try{day=await year(y);if(SEL.ly)dly=await year(y-1)}catch(e){$('err').textContent='Could not load. Try again.';$('err').classList.remove('hide');return}
+  $('err').classList.add('hide');
+  const C=calc(day,y),L=dly?calc(dly,y-1):null,A=C.A,cols=['ALL'].concat(C.stores);
+  const lab=SEL.w?'Week '+SEL.w+', '+y:SEL.m?MON[SEL.m-1]+' '+y:'Full year '+y;
+  const sel=SEL.st;
+  const sh=A[sel].map?share(A[sel]):[];
+  const shL=L?share(L.A[sel]):null;
+  $('h-ch').textContent=(sel==='ALL'?'All stores':SN[sel])+' — share of net sales by weekday';
+  $('s-ch').textContent=lab+(SEL.ly?' · bars = this period, gold marks = same period last year':'')+'.';
+  // chart
+  const W=Math.min(1100,Math.max(300,($('ch').clientWidth||320))),H=250,pl=8,pb=34,bw=(W-pl*2)/7,mx=Math.max(.01,...sh,...(shL||[0]));
+  let o='';const best=sh.indexOf(Math.max(...sh));
+  sh.forEach((v,i)=>{const h=(H-pb-26)*v/mx,x=pl+i*bw+bw*.14,w=bw*.72,y0=H-pb-h;
+    o+=`<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${i===best?'#C8922A':'#1B3A6B'}"/>`;
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y0-6).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#1E2735">${pc(v)}</text>`;
+    if(shL){const yy=H-pb-(H-pb-26)*shL[i]/mx;o+=`<line x1="${x-4}" x2="${x+w+4}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#C0392B" stroke-width="3"/>`}
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="${W<520?13.5:15}" fill="#5f6b7a">${W<520?WD[i].slice(0,3):WD[i]}</text>`});
+  $('ch').innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Share of net sales by weekday">${o}</svg>`+(SEL.ly?'<div class="sub" style="margin:4px 0 0">Red marks = same period last year.</div>':'');
+  // share table
+  const SHR={};cols.forEach(s=>SHR[s]=share(A[s]));
+  const nm=s=>s==='ALL'?'All stores':SN[s];
+  const N=SEL.n||0,sf=SHR[sel];
+  let t='<tr><th>Day</th>'+cols.map(s=>`<th>${esc(nm(s))}</th>`).join('')+(N?`<th>Suggested shifts (${esc(nm(sel))})</th>`:'')+'</tr>';
+  WD.forEach((d,i)=>{t+=`<tr><td>${d}</td>`+cols.map(s=>`<td${SHR[s][i]===Math.max(...SHR[s])&&SHR[s][i]>0?' class="hi"':''}>${pc(SHR[s][i])}</td>`).join('')+(N?`<td>${(sf[i]*N).toFixed(1)}</td>`:'')+'</tr>'});
+  t+='<tr class="tot"><td>Total</td>'+cols.map(s=>`<td>${pc(SHR[s].reduce((a,b)=>a+b,0))}</td>`).join('')+(N?`<td>${N}</td>`:'')+'</tr>';
+  $('t-sh').innerHTML=t;
+  // avg table
+  t='<tr><th>Day</th>'+cols.map(s=>`<th>${esc(nm(s))}</th>`).join('')+'<th># days</th></tr>';
+  WD.forEach((d,i)=>{t+=`<tr><td>${d}</td>`+cols.map(s=>{const c=A[s][i];return `<td>${c.n?money(c.sum/c.n):'—'}</td>`}).join('')+`<td>${A.ALL[i].n}</td></tr>`});
+  const tn=A.ALL.reduce((a,c)=>a+c.n,0);
+  t+='<tr class="tot"><td>All days</td>'+cols.map(s=>{const n=A[s].reduce((a,c)=>a+c.n,0),su=A[s].reduce((a,c)=>a+c.sum,0);return `<td>${n?money(su/n):'—'}</td>`}).join('')+`<td>${tn}</td></tr>`;
+  $('t-av').innerHTML=t;
+  // $ table
+  t='<tr><th>Day</th>'+cols.map(s=>`<th>${esc(nm(s))}</th>`).join('')+'</tr>';
+  WD.forEach((d,i)=>{t+=`<tr><td>${d}</td>`+cols.map(s=>`<td>${money(A[s][i].sum)}</td>`).join('')+'</tr>'});
+  t+='<tr class="tot"><td>Total</td>'+cols.map(s=>`<td>${money(A[s].reduce((a,c)=>a+c.sum,0))}</td>`).join('')+'</tr>';
+  $('t-sd').innerHTML=t;
+  // chips
+  $('chips').innerHTML=['ALL'].concat(C.stores).map(s=>`<button class="chip${sel===s?' on':''}" data-s="${s}">${s==='ALL'?'All stores':esc(SN[s])}</button>`).join('')
+    +`<button class="chip${SEL.wh?' on':''}" id="b-wh">${SEL.wh?'WH included':'+ WH'}</button><button class="chip${SEL.ly?' on':''}" id="b-ly">${SEL.ly?'vs last year ✓':'+ vs last year'}</button>`;
+  $('chips').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{SEL.st=b.dataset.s;render()});
+  $('b-wh').onclick=()=>{SEL.wh=!SEL.wh;if(!SEL.wh&&SEL.st==='WH')SEL.st='ALL';render()};
+  $('b-ly').onclick=()=>{SEL.ly=!SEL.ly;render()};
+}
+function fillWeeks(){
+  const n=weeksIn(SEL.y);$('s-w').innerHTML='<option value="0">All</option>'+Array.from({length:n},(_,i)=>{const a=addd(wk1(SEL.y),7*i);return `<option value="${i+1}">Week ${i+1} (${a.slice(5).replace('-','/')})</option>`}).join('');$('s-w').value=SEL.w;
+}
+(async function(){
+  if(!DH.token()){location.href='index.html';return}
+  try{EST=await DH.rpcR('vsal_estado',{})}catch(e){EST=null}
+  if(!EST||EST.error){$('err').textContent=EST&&EST.error==='forbidden'?'You do not have access to this report.':'Could not load. Try again.';$('err').classList.remove('hide');return}
+  const hasta=(EST.hasta||iso(new Date())),yh=+hasta.slice(0,4),yd=+String(EST.desde||'2021').slice(0,4)||2021;
+  SEL.y=yh;$('s-y').innerHTML=Array.from({length:yh-yd+1},(_,i)=>yh-i).map(y=>`<option>${y}</option>`).join('');
+  $('s-m').innerHTML='<option value="0">All</option>'+MON.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('');
+  fillWeeks();
+  $('s-y').onchange=()=>{SEL.y=+$('s-y').value;SEL.w=0;fillWeeks();render()};
+  $('s-m').onchange=()=>{SEL.m=+$('s-m').value;SEL.w=0;$('s-w').value=0;render()};
+  $('s-w').onchange=()=>{SEL.w=+$('s-w').value;if(SEL.w){SEL.m=0;$('s-m').value=0}render()};
+  $('s-n').oninput=()=>{SEL.n=Math.max(0,+$('s-n').value||0);render()};
+  $('app').classList.remove('hide');
+  window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(render,150)});
+  render();
+})();
+</script>
+</body>
+</html>
