@@ -197,7 +197,7 @@ const M={ // metric definitions: value + kind
   disc:o=>o.net?o.di/o.net*100:0, gm:o=>o.me?o.gp/o.me*100:0, svc:o=>o.net?(o.ins+o.ext+o.fp+o.pb)/o.net*100:0, pbp:o=>o.net?o.pb/o.net*100:0,
   ext:o=>o.net?o.ext/o.net*100:0, fp:o=>o.net?o.fp/o.net*100:0, ins:o=>o.net?o.ins/o.net*100:0, ppu:o=>o.vn?o.pz/o.vn:0
 };
-const MEAS=[['net','Net sales','Ventas netas',o=>o.net,'$'],['vn','# sales','# ventas',o=>o.vn,'n'],['avg','Avg sale','Venta prom.',M.avg,'$'],['disc','Discount %','Descuento %',M.disc,'%'],['gm','GM %','MB %',M.gm,'%'],['svc','Services % net','Servicios % neto',M.svc,'%'],['ext','Ext. service $','Serv. ext. $',o=>o.ext,'$'],['fp','Finance plan $','Plan fin. $',o=>o.fp,'$'],['pb','PB $','PB $',o=>o.pb,'$'],['di','Discount $','Descuento $',o=>o.di,'$'],['ppu','Pieces / sale','Piezas / venta',M.ppu,'n2']];
+const MEAS=[['net','Net sales','Ventas netas',o=>o.net,'$'],['vn','# sales','# ventas',o=>o.vn,'n'],['avg','Avg sale','Venta prom.',M.avg,'$'],['disc','Discount %','Descuento %',M.disc,'%'],['gm','GM %','MB %',M.gm,'%'],['svc','Services % net','Servicios % neto',M.svc,'%'],['ext','Ext. service $','Serv. ext. $',o=>o.ext,'$'],['fp','Furniture protection $','Prot. muebles $',o=>o.fp,'$'],['pb','PB $','PB $',o=>o.pb,'$'],['di','Discount $','Descuento $',o=>o.di,'$'],['ppu','Pieces / sale','Piezas / venta',M.ppu,'n2']];
 const CH={day:{m:'net',s:null,wh:null},sto:{m:'net',wh:null},trd:{s:null,wh:null}}; let LASTST=null;
 // WH = warehouse / employee sales (often at cost): hidden by default everywhere, never deleted; each chart can opt in
 const gf=rs=>SEL.wh?rs:rs.filter(r=>r[1]!=='WH');
@@ -399,11 +399,11 @@ function storeChart(P,cur,prev,ly){
 
 function svcChart(P,cur,ly){
   $('h-svc').textContent=T('Services attached to sales','Servicios agregados a las ventas');
-  $('s-svc').textContent=T('Extended service, finance plan and profit booster as % of net sales. Top bar = this period, bottom bar = last year. Each color shows its own % of net sales; the number at the end is the total.','Servicio extendido, plan de financiamiento y profit booster como % de ventas netas. Barra de arriba = este periodo, abajo = año pasado.');
+  $('s-svc').textContent=T('Extended service, furniture protection and profit booster as % of net sales. Top bar = this period, bottom bar = last year. Each color shows its own % of net sales; the number at the end is the total.','Servicio extendido, protección de muebles y profit booster como % de ventas netas. Barra de arriba = este periodo, abajo = año pasado.');
   const sl=storeList(cur,ly,[]), c=byStore(cur), l=byStore(ly);
   const W=W_('ch-svc'),lw=64,bh=19,gap=14,grp=bh*2+4+gap,H=(sl.length+1)*grp,bw=W-lw-60;
   const all=[['ALL',cur,ly]].concat(sl.map(s=>[s,c[s]||[],l[s]||[]]));
-  const parts=[['ext',T('Extended service','Servicio extendido'),'#1B3A6B'],['fp',T('Finance plan','Plan de financiamiento'),'#C8922A'],['pbp',T('Profit booster','Profit booster'),'#4A8FB8']];
+  const parts=[['ext',T('Extended service','Servicio extendido'),'#1B3A6B'],['fp',T('Furniture protection','Protección de muebles'),'#C8922A'],['pbp',T('Profit booster','Profit booster'),'#4A8FB8']];
   const mx=Math.max(1,...all.flatMap(a=>[agg(a[1],'ALL'),agg(a[2],'ALL')].map(x=>M.svc(x))));let o='';
   all.forEach((a,i)=>{const y=i*grp;
     o+=`<text x="0" y="${y+bh+4}" font-size="13" font-weight="700" fill="#1E2735">${esc(a[0]==='ALL'?T('All','Todas'):a[0]==='EC'?'E-com':a[0])}</text>`;
@@ -481,7 +481,7 @@ function storeTable(P,cur,prev,ly){
   $('h-tbl').textContent=T('Store scorecard','Resumen por tienda');
   $('s-tbl').textContent=T('Same numbers the managers review on Mondays. Changes are against last year (comparable days)'+(P.prev?' and the prior period.':'.'),'Los mismos números que se revisan los lunes con los gerentes. Los cambios son contra el año pasado (días comparables)'+(P.prev?' y el periodo anterior.':'.'));
   const sl=storeList(cur,ly,prev), c=byStore(cur), l=byStore(ly), p=byStore(prev);
-  const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[T('vs prior','vs ant.')]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %'),T('GM %','MB %'),T('Ext. serv $','Serv. ext. $'),T('Fin. plan $','Plan fin. $'),T('Svc % net','Serv. % neto')]);
+  const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[T('vs prior','vs ant.')]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %'),T('GM %','MB %'),T('Ext. serv $','Serv. ext. $'),T('Furn. prot. $','Prot. muebles $'),T('Svc % net','Serv. % neto')]);
   const row=(name,cr,lr,pr,tot)=>{const A=agg(cr,'ALL'),L=agg(lr,'ALL'),B=P.prev?agg(pr,'ALL'):null;
     return `<tr${tot?' class="tot"':` data-s="${esc(name==='E-commerce'?'EC':name)}"`}><td>${esc(name)}</td><td>${money(A.net)}</td>${cellD(A.net,L.n?L.net:null,'pct')}${P.prev?cellD(A.net,B.n?B.net:null,'pct'):''}<td>${Math.round(A.vn).toLocaleString('en-US')}</td><td>${money(M.avg(A))}</td><td>${pc1(M.disc(A))}</td><td>${pc1(M.gm(A))}</td><td>${money(A.ext)}</td><td>${money(A.fp)}</td><td>${pc1(M.svc(A))}</td></tr>`};
   $('tbl-sto').innerHTML=`<tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`+sl.map(s=>row(s==='EC'?'E-commerce':s,c[s]||[],l[s]||[],p[s]||[],false)).join('')+row('Total',cur,ly,prev,true);
@@ -498,7 +498,7 @@ function people(P,cur,prev,ly){
     return {k:o.k,nm:o.nm,stores,A,B,Y,net:A.net,vn:A.vn,avg:M.avg(A),disc:M.disc(A),gm:M.gm(A),ext:A.ext,fp:A.fp,svc:M.svc(A),vly:Y&&Y.net>0?(A.net-Y.net)/Y.net:-9e9,vpr:B&&B.net>0?(A.net-B.net)/B.net:-9e9}});
   L=L.filter(x=>Math.abs(x.net)>0.5||x.vn);
   const k=SORT.k;L.sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):(a[k]-b[k]))*SORT.d);
-  const cols=[['nm',T('Salesperson','Vendedor')],['net',T('Net sales','Ventas netas')],['vly',T('vs LY','vs AA')]].concat(P.prev?[['vpr',T('vs prior','vs ant.')]]:[]).concat([['vn','# sales'],['avg',T('Avg sale','Venta prom.')],['disc',T('Disc %','Desc. %')],['gm',T('GM %','MB %')],['ext',T('Ext. serv $','Serv. ext. $')],['fp',T('Fin. plan $','Plan fin. $')],['svc',T('Svc % net','Serv. % neto')]]);
+  const cols=[['nm',T('Salesperson','Vendedor')],['net',T('Net sales','Ventas netas')],['vly',T('vs LY','vs AA')]].concat(P.prev?[['vpr',T('vs prior','vs ant.')]]:[]).concat([['vn','# sales'],['avg',T('Avg sale','Venta prom.')],['disc',T('Disc %','Desc. %')],['gm',T('GM %','MB %')],['ext',T('Ext. serv $','Serv. ext. $')],['fp',T('Furn. prot. $','Prot. muebles $')],['svc',T('Svc % net','Serv. % neto')]]);
   const lim=SHOWALL?L.length:25, mx=Math.max(1,...L.map(x=>x.net));
   const dl=(v,has)=>{if(v<-1e9)return `<td class="eq">${esc(T('new','nuevo'))}</td>`;const x=v*100;if(Math.abs(x)>999)return `<td class="eq">n/m</td>`;return `<td class="${x>0.05?'up':x<-0.05?'dn':'eq'}">${x>0.05?'▲ +':x<-0.05?'▼ ':''}${x.toFixed(1)}%</td>`};
   $('tbl-ppl').innerHTML=`<tr>${cols.map(c=>`<th class="s" tabindex="0" data-k="${c[0]}" aria-sort="${SORT.k===c[0]?(SORT.d>0?'ascending':'descending'):'none'}">${esc(c[1])}${SORT.k===c[0]?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
@@ -529,7 +529,7 @@ function printMe(P,cur){
   $('s-pr').textContent=T('The sheet the managers review: one block per store with a total, same columns as the Infinity report. Use the period, store and name filters above, then print.','La hoja que revisan los gerentes: un bloque por tienda con su total, mismas columnas que el reporte de Infinity. Usa los filtros de periodo, tienda y nombre y luego imprime.');
 
   const G=grp(cur,[],SEL.store);
-  const C=[[T('Net sales + services','Ventas netas + servicios'),a=>money(a.net)],[T('Merch sales','Mercancía'),a=>money(a.me)],['PB $',a=>money(a.pb)],[T('Discount $','Descuento $'),a=>money(a.di)],[T('Ext. service $','Serv. ext. $'),a=>money(a.ext)],[T('Finance plan $','Plan fin. $'),a=>money(a.fp)],[T('Delivery charge','Cargo de entrega'),a=>money(a.dl)],['# '+T('sales','ventas'),a=>Math.round(a.vn).toLocaleString('en-US')],[T('Avg sale','Venta prom.'),a=>money(M.avg(a))]];
+  const C=[[T('Net sales + services','Ventas netas + servicios'),a=>money(a.net)],[T('Merch sales','Mercancía'),a=>money(a.me)],['PB $',a=>money(a.pb)],[T('Discount $','Descuento $'),a=>money(a.di)],[T('Ext. service $','Serv. ext. $'),a=>money(a.ext)],[T('Furniture protection $','Prot. muebles $'),a=>money(a.fp)],[T('Delivery charge','Cargo de entrega'),a=>money(a.dl)],['# '+T('sales','ventas'),a=>Math.round(a.vn).toLocaleString('en-US')],[T('Avg sale','Venta prom.'),a=>money(M.avg(a))]];
   const tds=a=>C.map(c=>`<td>${c[1](a)}</td>`).join('');
   let o=`<tr><th ${L_}>${esc(T('Store / ID','Tienda / ID'))}</th><th ${L_}>${esc(T('Name','Nombre'))}</th>${C.map(c=>`<th>${esc(c[0])}</th>`).join('')}</tr>`;
   for(const g of G){
@@ -544,9 +544,9 @@ function printMe(P,cur){
 function detail(P,cur,ly){
   const yc=P.to.slice(0,4), yl=P.ly.to.slice(0,4);
   $('h-dt').textContent=T('Detail by store and salesperson — ','Detalle por tienda y vendedor — ')+P.label;
-  $('s-dt').textContent=T('Same columns as the Week, MTD and YTD sheets: '+yc+' vs '+yl+' (comparable days). Pick Week, MTD / Month or Year to date above to switch sheets. Click a store to filter to it. Discount, extended service, finance plan and profit booster % are of net sales; total services % = extended service + finance plan + profit booster.','Mismas columnas que las hojas Week, MTD y YTD: '+yc+' vs '+yl+' (días comparables). Elige Semana, MTD / Mes o Año a la fecha arriba para cambiar de hoja. Haz clic en una tienda para filtrarla. Descuento, servicio extendido, plan de financiamiento y profit booster % son sobre ventas netas; servicios totales % = servicio extendido + plan de financiamiento + profit booster.');
+  $('s-dt').textContent=T('Same columns as the Week, MTD and YTD sheets: '+yc+' vs '+yl+' (comparable days). Pick Week, MTD / Month or Year to date above to switch sheets. Click a store to filter to it. Discount, extended service, furniture protection and profit booster % are of net sales; total services % = extended service + furniture protection + profit booster.','Mismas columnas que las hojas Week, MTD y YTD: '+yc+' vs '+yl+' (días comparables). Elige Semana, MTD / Mes o Año a la fecha arriba para cambiar de hoja. Haz clic en una tienda para filtrarla. Descuento, servicio extendido, protección de muebles y profit booster % son sobre ventas netas; servicios totales % = servicio extendido + protección de muebles + profit booster.');
   const G=grp(cur,ly,SEL.store);
-  const grpDef=[[T('Net sales + services','Ventas netas + servicios'),3],[T('Discount','Descuento'),4],[T('Extended service','Servicio extendido'),4],[T('Finance plan','Plan de financiamiento'),4],['Profit booster',4],[T('Delivery charge','Cargo de entrega'),3],[T('Total services','Servicios totales'),2]];
+  const grpDef=[[T('Net sales + services','Ventas netas + servicios'),3],[T('Discount','Descuento'),4],[T('Extended service','Servicio extendido'),4],[T('Furniture protection','Protección de muebles'),4],['Profit booster',4],[T('Delivery charge','Cargo de entrega'),3],[T('Total services','Servicios totales'),2]];
   const sub=[yc,yl,'Var %', yc,yl,'% '+T('net','neto'),'Var %', yc,yl,'%','Var %', yc,yl,'%','Var %', yc,yl,'%','Var %', yc,yl,'Var %', yc+' %','Var pp'];
   const cells=(A,L)=>{const f=(k)=>[A[k],L[k]];
     return `<td>${money(A.net)}</td><td>${money(L.net)}</td>${vcell(A.net,L.net)}`+
