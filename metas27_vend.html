@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Active sellers for goals</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--ink:#1E2735;--gray:#5f6b7a;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink);font-size:16px}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff}
+  header h1{font:700 20px Georgia,serif}
+  main{max-width:980px;margin:0 auto;padding:14px 12px 80px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line),0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:14px}
+  .card h2{font:700 18px Georgia,serif;color:var(--navy);margin-bottom:6px}
+  .sub{font-size:15px;color:var(--gray);line-height:1.5;margin-bottom:10px;text-align:justify}
+  .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+  .hide{display:none!important}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1.5px solid #cfd6e2;background:#fff;color:var(--navy);border-radius:999px;min-height:42px;padding:0 16px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--navy);color:#fff;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
+  .btn.sm{min-height:38px;padding:0 12px;font-size:14px}
+  .tw{overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:15px;min-width:700px}
+  th{background:#D6E4F7;color:var(--navy);text-align:left;padding:9px 11px;font-weight:700;white-space:nowrap}
+  td{padding:8px 11px;border-bottom:1px solid #eef1f6;white-space:nowrap}
+  tr.off td{color:#8a93a1}
+  .ok{color:var(--green);font-weight:700}.no{color:var(--red);font-weight:700}.pd{color:#9a6b00;font-weight:700}
+  .modal{position:fixed;inset:0;background:rgba(18,40,74,.55);display:flex;align-items:center;justify-content:center;padding:14px;z-index:50}
+  .modal>div{background:#fff;border-radius:14px;padding:16px;max-width:460px;width:100%}
+  label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin:10px 0 4px}
+  select,input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
+</style>
+<meta name="dh-i18n" content="off">
+<script src="dh-chrome.js" defer></script>
+<script src="dh-secure.js" defer></script>
+</head>
+<body>
+<header><h1>Active sellers for goals</h1></header>
+<main>
+  <div id="err" class="err hide" role="alert"></div>
+  <div id="app" class="hide">
+    <div class="card"><h2>How it works</h2>
+      <div class="sub">Goals per salesperson are the store goal divided by the store's <b>active</b> sellers. The system detects active sellers by itself from the sales reports. Use this list only when reality differs: a vacation, a return, a new hire who already works full time, or someone who left. Every change is logged with your name, and the Corporate team cross-checks it.</div>
+      <div id="pend" class="sub hide"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="card"><div class="tw"><table id="tb"></table></div></div>
+    <div class="card"><h2>Recent changes</h2><div class="tw"><table id="lg"></table></div></div>
+  </div>
+  <div id="md" class="modal hide"><div id="mb"></div></div>
+</main>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(Number(n||0))).toLocaleString('en-US');
+const SN={EU:'Euclid',CN:'Chino',RR:'Cerritos'};
+let R=null, ST='ALL';
+async function load(){
+  let r;try{r=await DH.rpcR('metas27_vend_lista')}catch(e){r=null}
+  if(!r||r.error){$('err').textContent=r&&r.error==='forbidden'?'You do not have access to this page.':'Could not load. Try again.';$('err').classList.remove('hide');return}
+  R=r;if(!r.todas)ST=r.tienda;$('err').classList.add('hide');$('app').classList.remove('hide');paint();
+}
+function status(v){
+  if(v.oid)return `<span class="${v.oa?'ok':'no'}">${v.oa?'Active (manual)':'Not active (manual)'}</span><br><small>${esc(v.op||'')}${v.od||v.oh?' · '+esc(v.od||'…')+' → '+esc(v.oh||'open'):''}${v.oc?' · confirmed':''}</small>`;
+  return `<span class="${v.a?'ok':'no'}">${v.a?'Active (automatic)':'Not counted (automatic)'}</span>`;
+}
+function paint(){
+  const stores=R.todas?['EU','CN','RR']:[R.tienda];
+  $('chips').innerHTML=(R.todas?['ALL'].concat(stores):stores).map(s=>`<button class="chip${ST===s?' on':''}" data-s="${s}">${s==='ALL'?'All stores':SN[s]}</button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('[data-s]');if(b){ST=b.dataset.s;paint()}};
+  const rows=R.vend.filter(v=>ST==='ALL'||v.t===ST);
+  const nA={};rows.forEach(v=>{if(v.a)nA[v.t]=(nA[v.t]||0)+1});
+  let o=`<tr><th>Seller</th><th>Store</th><th>Last sale</th><th>Net, last 60 days</th><th>Status</th><th></th></tr>`;
+  rows.forEach(v=>{o+=`<tr class="${v.a?'':'off'}"><td>${esc(v.n||v.c)} <small>(${esc(v.c)})</small></td><td>${SN[v.t]}</td><td>${esc(v.u||'')}</td><td>${money(v.nv)}</td><td>${status(v)}</td><td><button class="btn sm alt" data-e="${esc(v.t+'|'+v.c)}">Change</button></td></tr>`});
+  o+=`<tr><td colspan="6"><b>Active now:</b> ${stores.filter(s=>ST==='ALL'||s===ST).map(s=>SN[s]+' '+(nA[s]||0)).join(' · ')}</td></tr>`;
+  $('tb').innerHTML=o;
+  $('tb').onclick=e=>{const b=e.target.closest('[data-e]');if(b)edit(b.dataset.e)};
+  const pend=R.cambios.filter(c=>!c.conf&&!c.anul);
+  const pd=$('pend');pd.classList.toggle('hide',!pend.length);pd.innerHTML=pend.length?`<b>${pend.length}</b> manual change${pend.length>1?'s':''} waiting for confirmation by Corporate.`:'';
+  let l=`<tr><th>When</th><th>Store</th><th>Seller</th><th>Change</th><th>Dates</th><th>By</th><th>Review</th>${R.todas?'<th></th>':''}</tr>`;
+  R.cambios.forEach(c=>{l+=`<tr class="${c.anul?'off':''}"><td>${esc(String(c.en).slice(0,16).replace('T',' '))}</td><td>${SN[c.t]}</td><td>${esc(c.c)}</td><td>${c.a?'Set active':'Set not active'}${c.anul?' (replaced)':''}${c.nota?' — '+esc(c.nota):''}</td><td>${esc(c.d||'…')} → ${esc(c.h||'open')}</td><td>${esc(c.por||'')}</td><td class="${c.conf?'ok':'pd'}">${c.anul?'':c.conf?'Confirmed by '+esc(c.conf):'Pending'}</td>${R.todas?`<td>${!c.conf&&!c.anul?`<button class="btn sm" data-c="${c.id}">Confirm</button>`:''}</td>`:''}</tr>`});
+  if(!R.cambios.length)l+='<tr><td colspan="8">No manual changes yet.</td></tr>';
+  $('lg').innerHTML=l;
+  $('lg').onclick=async e=>{const b=e.target.closest('[data-c]');if(!b)return;b.disabled=true;try{await DH.rpc('metas27_vend_confirmar',{p_id:+b.dataset.c});await load()}catch(x){alert('Could not confirm.')}};
+}
+function edit(k){
+  const [t,c]=k.split('|'),v=R.vend.find(x=>x.t===t&&x.c===c);
+  $('mb').innerHTML=`<h2 style="font:700 18px Georgia,serif;color:var(--navy)">${esc(v.n||c)} — ${SN[t]}</h2>
+   <label for="m-a">This seller counts as</label><select id="m-a"><option value="1"${v.a?' selected':''}>Active</option><option value="0"${!v.a?' selected':''}>Not active (vacation, left, other)</option><option value="auto">Back to automatic</option></select>
+   <label for="m-d">From (optional)</label><input id="m-d" type="date" value="${esc(v.od||'')}">
+   <label for="m-h">Until (optional — leave empty if open)</label><input id="m-h" type="date" value="${esc(v.oh||'')}">
+   <label for="m-n">Reason (short)</label><input id="m-n" maxlength="120" value="${esc(v.on||'')}" placeholder="e.g. vacation, new hire full time">
+   <div class="chips" style="margin-top:14px"><button class="btn" id="m-s">Save</button><button class="btn alt" id="m-x">Cancel</button></div>`;
+  $('md').classList.remove('hide');
+  $('m-x').onclick=()=>$('md').classList.add('hide');
+  $('m-s').onclick=async()=>{const a=$('m-a').value;$('m-s').disabled=true;try{
+    const r=await DH.rpc('metas27_vend_set',{p_tienda:t,p_codigo:c,p_activo:a==='auto'?null:a==='1',p_desde:$('m-d').value||null,p_hasta:$('m-h').value||null,p_nota:$('m-n').value||null});
+    if(r&&r.error)throw new Error(r.error);$('md').classList.add('hide');await load()}catch(e){alert('Could not save.');$('m-s').disabled=false}};
+}
+(async function(){if(!DH.token()){location.href='index.html';return}await load()})();
+</script>
+</body>
+</html>
