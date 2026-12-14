@@ -91,7 +91,7 @@ function dlDaily(){csv('Daniels_2027_daily_goals.csv',[['date','weekday','store_
 function dlWeekly(){const w=agg(r=>monday(r.f)),ks=Object.keys(w).sort();csv('Daniels_2027_weekly_goals.csv',[['week_start_monday','iso_year','iso_week'].concat(ST.map(t=>SN[t]+'_goal_usd')).concat(['total_goal_usd'])].concat(ks.map(k=>{const iw=isoWk(k);return [k,iw[0],iw[1]].concat(ST.map(t=>w[k].v[t]||0)).concat([w[k].tot])})))}
 function dlMonthly(){const w=agg(r=>r.f.slice(0,7)),ks=Object.keys(w).sort();csv('Daniels_2027_monthly_goals.csv',[['month'].concat(ST.map(t=>SN[t]+'_goal_usd')).concat(['total_goal_usd','share_of_year_pct'])].concat(ks.map(k=>[k].concat(ST.map(t=>w[k].v[t]||0)).concat([w[k].tot,(w[k].tot/sum(Object.values(w),'tot')*100).toFixed(2)]))))}
 function dlSellers(){const rows=[['store','code','name','first_sale','last_sale','net_last_60d','days_with_sales_60d','active','active_from']].concat(R.vend.map(v=>[SN[v.t],v.c,v.n,v.p,v.u,v.nv,v.dv,v.a?'yes':'no',v.d]));csv('Daniels_2027_sellers.csv',rows)}
-function dlSellerGoals(){const w=agg(r=>r.f.slice(0,7)),ks=Object.keys(w).sort();const rows=[['month','store','active_sellers','store_goal_usd','goal_per_seller_usd','policy_minimum_usd']];ks.forEach(k=>['EU','CN','RR'].forEach(t=>{const n=nAct(t),g=w[k].v[t]||0;rows.push([k,SN[t],n,g,n?Math.max(piso(),Math.round(g/n)):'',piso()])}));csv('Daniels_2027_seller_goals_by_month.csv',rows)}
+function dlSellerGoals(){const w=agg(r=>r.f.slice(0,7)),ks=Object.keys(w).sort();const rows=[['month','store','active_sellers','store_goal_usd','goal_per_seller_usd']];ks.forEach(k=>['EU','CN','RR'].forEach(t=>{const n=nAct(t),g=w[k].v[t]||0;rows.push([k,SN[t],n,g,n?Math.round(g/n):''])}));csv('Daniels_2027_seller_goals_by_month.csv',rows)}
 
 function render(){
   document.querySelectorAll('#tabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
@@ -122,7 +122,7 @@ function ctlPanel(){
   const aj=Object.fromEntries(R.ajuste.map(a=>[a.tienda,a]));
   return `<div class="card"><h2>Controls <span style="font-size:13px;color:var(--gray)">(Super Admin only)</span></h2><div class="sub">Change only if the board decides so. Goals recalculate immediately for everyone with access.</div>
   <div class="ctl"><div><label for="c-mode">Base for 2027</label><select id="c-mode"><option value="ly"${R.cfg.base_mode==='ly'?' selected':''}>Last year (2026) is the goal</option><option value="max"${R.cfg.base_mode==='max'?' selected':''}>Higher of 2025 and 2026, per day</option></select></div>
-  <div><label for="c-piso">Seller monthly minimum ($)</label><input id="c-piso" type="number" value="${esc(R.cfg.piso_mes)}"></div><div><label for="c-min">Min. sales to count as active, last 60 days ($)</label><input id="c-min" type="number" value="${esc(R.cfg.act_min_neto)}"></div></div>
+  <div><label for="c-min">Min. sales to count as active, last 60 days ($)</label><input id="c-min" type="number" value="${esc(R.cfg.act_min_neto)}"></div></div>
   <div class="ctl" style="margin-top:10px">${ST.map(t=>`<div><label>${SN[t]} uplift %</label><input id="u-${t}" type="number" step="0.1" value="${aj[t]?aj[t].uplift_pct:0}"><label style="margin-top:6px">${SN[t]} annual override ($)</label><input id="o-${t}" type="number" value="${aj[t]&&aj[t].anual_override?aj[t].anual_override:''}"></div>`).join('')}</div>
   <div class="chips" style="margin-top:12px"><button class="btn" id="c-save">Save controls</button></div></div>`;
 }
@@ -146,13 +146,13 @@ function vDay(){
   return o+`</table></div></div>`;
 }
 function vSel(){
-  const m=agg(r=>r.f.slice(0,7)),ks=Object.keys(m).sort(),P=piso();
-  let o=`<div class="card"><h2>Goal per salesperson</h2><div class="sub">The store goal drives. Each store's goal is split among its <b>active</b> sellers, so with fewer sellers each one carries more, and with more sellers each still has at least the policy minimum of ${money(P)} a month. Sellers are counted automatically; nothing here depends on the schedule module.</div>
+  const m=agg(r=>r.f.slice(0,7)),ks=Object.keys(m).sort();
+  let o=`<div class="card"><h2>Goal per salesperson</h2><div class="sub">The store goal drives. Each store's goal is split among its <b>active</b> sellers, so with fewer sellers each one carries more and with more sellers each carries less. The seller goals always add up exactly to the store goal; there is no separate fixed monthly minimum. Sellers are counted automatically; nothing here depends on the schedule module.</div>
   <div class="tw"><table><tr><th>Store</th><th>Active sellers</th><th>Annual goal</th><th>Avg. goal per seller / month</th><th>Avg. goal per seller / working day</th></tr>`;
-  ['EU','CN','RR'].forEach(t=>{const n=nAct(t),g=ks.reduce((a,k)=>a+(m[k].v[t]||0),0);o+=`<tr><td>${SN[t]}</td><td>${n}</td><td>${money(g)}</td><td>${n?money(Math.max(P,g/12/n)):'—'}</td><td>${n?money(Math.max(P,g/12/n)/26):'—'}</td></tr>`});
+  ['EU','CN','RR'].forEach(t=>{const n=nAct(t),g=ks.reduce((a,k)=>a+(m[k].v[t]||0),0);o+=`<tr><td>${SN[t]}</td><td>${n}</td><td>${money(g)}</td><td>${n?money((g/12/n)):'—'}</td><td>${n?money((g/12/n)/26):'—'}</td></tr>`});
   o+=`</table></div><div class="sub" style="margin-top:8px">Working days per seller are taken as 26 a month for this average (most sellers work about 38 hours a week with days off). The day-to-day meter prorates each day's store goal by the sellers actually on the floor.</div></div>`;
   o+=`<div class="card"><h2>Goal per seller, month by month</h2><div class="tw"><table><tr><th>Month</th>${['EU','CN','RR'].map(t=>`<th>${SN[t]}</th>`).join('')}</tr>`;
-  ks.forEach(k=>{o+=`<tr><td>${MN[+k.slice(5)-1]}</td>${['EU','CN','RR'].map(t=>{const n=nAct(t),g=m[k].v[t]||0;return `<td>${n?money(Math.max(P,g/n)):'—'}</td>`}).join('')}</tr>`});
+  ks.forEach(k=>{o+=`<tr><td>${MN[+k.slice(5)-1]}</td>${['EU','CN','RR'].map(t=>{const n=nAct(t),g=m[k].v[t]||0;return `<td>${n?money((g/n)):'—'}</td>`}).join('')}</tr>`});
   o+=`</table></div></div>`;
   o+=`<div class="card"><h2>Seller registry (from the sales reports)</h2><div class="sub">A salesperson is <b>active</b> when they have at least ${esc(R.cfg.min_tenure_dias)} days since their first sale (onboarding), sold on at least ${esc(R.cfg.act_min_dias)} days in the last ${esc(R.cfg.act_ventana_dias)} days, and wrote at least ${money(+R.cfg.act_min_neto)} net in that window. A person who sells in two stores counts in the store where they sold the most. The list refreshes with every report. Store managers, Ted, Misael or Rodrigo can switch a seller on or off (vacations, returns, new hires) from <b>Manage active sellers</b>; manual changes override the automatic detection, can carry an end date, are logged, and are cross-checked by Corporate.</div>${dl([['s','Download sellers (CSV)'],['sg','Download seller goals (CSV)']])}<div class="chips"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="metas27_vend.html">Manage active sellers${R.pend?' ('+R.pend+' pending review)':''}</a></div><div class="tw"><table><tr><th>Seller</th><th>Store</th><th>First sale</th><th>Active from</th><th>Last sale</th><th>Net, last 60 days</th><th>Days with sales</th><th>Status</th></tr>`;
   R.vend.forEach(v=>{o+=`<tr><td>${esc(v.n||v.c)} <small>(${esc(v.c)})</small></td><td>${SN[v.t]}</td><td>${esc(v.p)}</td><td>${esc(v.d)}</td><td>${esc(v.u)}</td><td>${money(v.nv)}</td><td>${v.dv}</td><td class="${v.a?'up':''}">${v.ov?(v.a?'Active (manual)':'Not active (manual)')+(v.oc?'':' · pending review'):(v.a?'Active (automatic)':'Not counted')}</td></tr>`});
@@ -170,7 +170,7 @@ function vMet(){
 <h3>4. E-commerce</h3>
 <p>E-commerce is its own line with its own goal. It is never divided among salespeople and never double counted with Euclid.</p>
 <h3>5. Goal per salesperson</h3>
-<p>The store goal is divided among the store's <b>active</b> sellers. Active is calculated automatically from the weekly sales report: at least ${esc(R.cfg.min_tenure_dias)} days since the first sale (one month of onboarding, counted from the first recorded sale), regular selling in the last ${esc(R.cfg.act_ventana_dias)} days, and a minimum of net sales in that window. When a seller leaves or a new one finishes onboarding, the split recalculates by itself, and store managers or Corporate can override a seller on or off when reality differs (vacation, return); the store goal does not change, only the proration. The policy minimum of ${money(piso())} per seller per month is never lowered, and understaffing does not raise that minimum; it only raises each seller's share of the store goal.</p>
+<p>The store goal is divided among the store's <b>active</b> sellers. Active is calculated automatically from the weekly sales report: at least ${esc(R.cfg.min_tenure_dias)} days since the first sale (one month of onboarding, counted from the first recorded sale), regular selling in the last ${esc(R.cfg.act_ventana_dias)} days, and a minimum of net sales in that window. When a seller leaves or a new one finishes onboarding, the split recalculates by itself, and store managers or Corporate can override a seller on or off when reality differs (vacation, return); the store goal does not change, only the proration. There is no fixed monthly minimum per seller in 2027: the proration replaces it. Seller goals always add up exactly to the store goal, so understaffing raises each seller's share and extra sellers lower it.</p>
 <h3>6. Recalculation and data</h3>
 <p>Everything is computed from the same written-sales data as the Weekly Sales Dashboard (net sales plus services, by store, e-commerce separate, warehouse excluded). The numbers refresh every time a report arrives. This view is only for the people who have been given access; it can be downloaded as CSV.</p>
 <h3>7. Decision points for the board</h3>
@@ -182,7 +182,7 @@ function bindCtl(){
   document.querySelectorAll('#view [data-dl]').forEach(b=>b.onclick=()=>({d:dlDaily,w:dlWeekly,m:dlMonthly,s:dlSellers,sg:dlSellerGoals})[b.dataset.dl]());
   const sv=$('c-save');if(sv)sv.onclick=async()=>{sv.disabled=true;try{
     const set=async(k,v)=>{const r=await DH.rpc('metas27_cfg_set',{p_k:k,p_v:String(v)});if(r&&r.error)throw new Error(r.error)};
-    await set('base_mode',$('c-mode').value);await set('piso_mes',$('c-piso').value||70000);await set('act_min_neto',$('c-min').value||25000);
+    await set('base_mode',$('c-mode').value);await set('act_min_neto',$('c-min').value||25000);
     for(const t of ST){const r=await DH.rpc('metas27_ajuste_set',{p_tienda:t,p_uplift:+$('u-'+t).value||0,p_override:+$('o-'+t).value||0});if(r&&r.error)throw new Error(r.error)}
     await load();}catch(e){alert('Could not save.')}sv.disabled=false};
 }
