@@ -43,7 +43,12 @@
   svg{display:block}
   .lg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13px}
   .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-  .tw{overflow-x:auto}
+  .tw{overflow:auto;max-width:100%;-webkit-overflow-scrolling:touch;max-height:80vh}
+  .tw th:first-child,.tw td:first-child{position:sticky;left:0;z-index:2;background:#fff;box-shadow:1px 0 0 #e1e6ee}
+  .tw th{position:sticky;top:0;z-index:3}
+  .tw th:first-child{z-index:4;background:#D6E4F7}
+  .tw tr.tot td:first-child,.tw tr.stt td:first-child{background:#FAFBFD}
+  .cw{max-width:100%}
   table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
   th{background:#D6E4F7;color:var(--navy);text-align:right;padding:8px 10px;font-weight:700;white-space:nowrap}
   th.s{cursor:pointer}
@@ -414,7 +419,8 @@ function trend(P,st0){
   $('h-trd').textContent=T('Weekly trend, three years','Tendencia semanal, tres años');
   $('s-trd').textContent=T('Net sales by retail week (Mon–Sun), complete weeks only. The vertical axis does not start at $0, so the swings are easier to read. Hover to compare the three years, click or drag to zoom in, double-click to zoom out. The dashed vertical line is the week you are viewing.','Ventas netas por semana retail (lun–dom), solo semanas completas. El eje vertical no empieza en $0 para que se vean mejor las variaciones. Pasa el mouse para comparar los tres años, haz clic o arrastra para acercar, doble clic para alejar. La línea vertical punteada es la semana que estás viendo.');
   const wy=isoWeek(P.to)[0], ys=[wy,wy-1,wy-2]; const m={};
-  for(const r of WK){ if(st!=='ALL'&&r[2]!==st)continue; if(r[2]==='WH'&&!whInc('trd'))continue; if(+r[4]<7)continue; const k=r[0]+'-'+r[1]; m[k]=(m[k]||0)+(+r[3]); }
+  const wd={};for(const r of WK){const k=r[0]+'-'+r[1];wd[k]=Math.max(wd[k]||0,+r[4])} // a week is complete if ANY store has 7 days (not each store)
+  for(const r of WK){ if(st!=='ALL'&&r[2]!==st)continue; if(r[2]==='WH'&&!whInc('trd'))continue; const k=r[0]+'-'+r[1]; if(wd[k]<7)continue; m[k]=(m[k]||0)+(+r[3]); }
   const host=$('ch-trd'), W=W_('ch-trd'), H=isFS('ch-trd')?Math.max(380,innerHeight-300):(W<520?340:430), pl=62, pr=30, pb=40, pt=22;
   const w1=TZ?TZ.a:1, w2=TZ?TZ.b:53, x=w=>pl+(W-pl-pr)*(w-w1)/Math.max(1,(w2-w1));
   const pts=ys.map(y=>{const a=[];for(let w=1;w<=53;w++){const v=m[y+'-'+w];if(v!=null)a.push([w,v])}return a});
@@ -494,7 +500,7 @@ function people(P,cur,prev,ly){
   const lim=SHOWALL?L.length:25, mx=Math.max(1,...L.map(x=>x.net));
   const dl=(v,has)=>{if(v<-1e9)return `<td class="eq">${esc(T('new','nuevo'))}</td>`;const x=v*100;if(Math.abs(x)>999)return `<td class="eq">n/m</td>`;return `<td class="${x>0.05?'up':x<-0.05?'dn':'eq'}">${x>0.05?'▲ +':x<-0.05?'▼ ':''}${x.toFixed(1)}%</td>`};
   $('tbl-ppl').innerHTML=`<tr>${cols.map(c=>`<th class="s" tabindex="0" data-k="${c[0]}" aria-sort="${SORT.k===c[0]?(SORT.d>0?'ascending':'descending'):'none'}">${esc(c[1])}${SORT.k===c[0]?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
-    L.slice(0,lim).map(x=>`<tr><td class="nm">${esc(x.nm)}${x.stores.slice(0,2).map(s=>`<span class="st">${esc(s)}</span>`).join('')}</td><td><span style="display:inline-block;vertical-align:middle;height:8px;width:${Math.max(2,Math.round(70*x.net/mx))}px;background:${C.cur};border-radius:2px;margin-right:8px"></span>${money(x.net)}</td>${dl(x.vly)}${P.prev?dl(x.vpr):''}<td>${Math.round(x.vn).toLocaleString('en-US')}</td><td>${money(x.avg)}</td><td>${pc1(x.disc)}</td><td>${pc1(x.gm)}</td><td>${money(x.ext)}</td><td>${money(x.fp)}</td><td>${pc1(x.svc)}</td></tr>`).join('');
+    L.slice(0,lim).map(x=>`<tr><td class="nm">${esc(x.nm)}${x.stores.slice(0,2).map(s=>`<span class="st">${esc(s)}</span>`).join('')}</td><td><span style="display:inline-block;vertical-align:middle;height:8px;width:${Math.max(2,Math.round(70*x.net/mx))}px;background:${C.cur};border-radius:2px;margin-right:8px"></span>${money(x.net)}</td>${dl(x.vly)}${P.prev?dl(x.vpr):''}<td>${Math.round(x.vn).toLocaleString('en-US')}</td><td>${money(x.avg)}</td><td>${pc1(x.disc)}</td><td>${pc1(x.gm)}</td><td>${money(x.ext)}</td><td>${money(x.fp)}</td><td>${pc1(x.svc)}</td></tr>`).join('')+(()=>{const rs=L.map(x=>x.A);const T0=agg(cur.filter(r=>(SEL.store==='ALL'||r[1]===SEL.store)),'ALL');return `<tr class="tot"><td>${esc(T('Total','Total'))} (${L.length})</td><td>${money(T0.net)}</td><td></td>${P.prev?'<td></td>':''}<td>${Math.round(T0.vn).toLocaleString('en-US')}</td><td>${money(M.avg(T0))}</td><td>${pc1(M.disc(T0))}</td><td>${pc1(M.gm(T0))}</td><td>${money(T0.ext)}</td><td>${money(T0.fp)}</td><td>${pc1(M.svc(T0))}</td></tr>`})();
   $('tbl-ppl').querySelectorAll('th.s').forEach(th=>{const f=()=>{const kk=th.dataset.k;if(SORT.k===kk)SORT.d*=-1;else{SORT.k=kk;SORT.d=kk==='nm'?1:-1}people(P,cur,prev,ly)};th.onclick=f;th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
   const mb=$('more');mb.classList.toggle('hide',L.length<=25);mb.textContent=SHOWALL?T('Show top 25','Mostrar los 25 primeros'):T('Show all ','Mostrar todos ')+L.length;mb.onclick=()=>{SHOWALL=!SHOWALL;people(P,cur,prev,ly)};
 }

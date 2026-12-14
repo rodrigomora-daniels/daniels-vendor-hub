@@ -94,6 +94,7 @@
 <header><h1>Sales vs goal / Ventas vs meta</h1></header>
 <main>
   <div id="err" class="err hide" role="alert"></div>
+  <div class="card hide" id="topsl" data-no-i18n style="position:sticky;top:0;z-index:20"><div class="chips" id="topsl-c"></div></div>
   <div class="card hide" id="hr"><h2>Hour by hour / Hora por hora</h2><div id="hr-out" data-no-i18n></div></div>
   <div class="card hide" id="pn"><h2>History and forecast / Historial y pronóstico</h2><div id="pn-ctl" class="xc" data-no-i18n></div><div id="pn-out"><div class="pr-only" id="pn-pt"></div><div id="pn-kpi" class="kpis" data-no-i18n></div><div id="pn-main" data-no-i18n></div><div id="pn-tbl" data-no-i18n></div></div></div>
   <div class="card hide" id="hist" data-no-i18n></div>
@@ -269,6 +270,9 @@ function pPreset(p){
   if(p==='win'){s.desde=addDays(hy,-14);s.hasta=addDays(hy,14);s.grupo='dia'}
   else if(p==='bf'){const th=(()=>{const f=new Date(Date.UTC(Y,10,1,12));f.setUTCDate(1+((4-f.getUTCDay()+7)%7)+21);return isoD(f)})();s.desde=th;s.hasta=addDays(th,4);s.grupo='dia'}
   else if(p==='today'){s.desde=hy;s.hasta=hy;s.grupo='tienda'}
+  else if(p==='wtd'){s.desde=wk();s.hasta=hy;s.grupo='dia'}
+  else if(p==='mtd'){s.desde=Y+'-'+z2(M+1)+'-01';s.hasta=hy;s.grupo='dia'}
+  else if(p==='ytd'){s.desde=Y+'-01-01';s.hasta=hy;s.grupo='mes'}
   else if(p==='week'){s.desde=wk();s.hasta=addDays(wk(),6);s.grupo='dia'}
   else if(p==='month'){s.desde=Y+'-'+z2(M+1)+'-01';s.hasta=eom(Y,M);s.grupo='dia'}
   else if(p==='next30'){s.desde=hy;s.hasta=addDays(hy,30);s.grupo='dia'}
@@ -285,11 +289,17 @@ function pShift(dir){
   else{s.desde=addDays(s.desde,dir*n);s.hasta=addDays(s.hasta,dir*n)}
   s.preset='';PN.sel=null;pPaint();pGo();
 }
+function topPaint(){
+  const el=document.getElementById('topsl-c');if(!el)return;const cur=PN.s.preset;
+  const B=[['today','Day vs goal'],['wtd','Week to date vs goal'],['mtd','Month to date vs goal'],['ytd','Year to date vs goal']];
+  el.innerHTML=B.map(b=>`<button type="button" class="chip${cur===b[0]?' on':''}" aria-pressed="${cur===b[0]}" onclick="pPreset('${b[0]}')">${b[1]}</button>`).join('');
+}
 function pPaint(){
+  topPaint();
   const o=PN.opc||{}, s=PN.s, L=LANG(), ch=(on,fn,t)=>`<button type="button" class="chip${on?' on':''}" onclick="${fn}" aria-pressed="${on}">${esc(t)}</button>`;
   const yrs=[]; if(o.min){for(let y=+(PN.hoy||o.max||'2026').slice(0,4)+1;y>=+o.min.slice(0,4);y--)yrs.push(y)}
   const G=[['dia',T('Day','Día')],['semana',T('Week','Semana')],['mes',T('Month','Mes')],['anio',T('Year','Año')],['dow',T('Weekday','Día de la semana')],['tienda',T('Store','Tienda')],['vendedor',T('Seller','Vendedor')]];
-  const P=[['win',T('Around today','Alrededor de hoy')],['bf',T('Thanksgiving 5 days (Thu–Mon) vs LY','5 días de Thanksgiving (jue–lun) vs LY')],['today',T('Today','Hoy')],['week',T('This week','Esta semana')],['month',T('This month','Este mes')],['next30',T('Next 30 days','Próx. 30 días')],['l30',T('Last 30 days','Últ. 30 días')],['year',T('This year','Este año')],['ly',T('Last year','Año pasado')],['ny',T('Next year','Próximo año')],['all',T('All time','Todo')]];
+  const P=[['wtd',T('Week to date','Semana a la fecha')],['mtd',T('Month to date','Mes a la fecha')],['ytd',T('Year to date','Año a la fecha')],['win',T('Around today','Alrededor de hoy')],['bf',T('Thanksgiving 5 days (Thu–Mon) vs LY','5 días de Thanksgiving (jue–lun) vs LY')],['today',T('Today','Hoy')],['week',T('This week','Esta semana')],['month',T('This month','Este mes')],['next30',T('Next 30 days','Próx. 30 días')],['l30',T('Last 30 days','Últ. 30 días')],['year',T('This year','Este año')],['ly',T('Last year','Año pasado')],['ny',T('Next year','Próximo año')],['all',T('All time','Todo')]];
   const vs=(o.vendedores||[]).filter(v=>!s.tiendas.size||s.tiendas.has(v.t)); const byT={}; vs.forEach(v=>{(byT[v.t]=byT[v.t]||[]).push(v)});
   const stores=(o.tiendas||[]).filter(t=>t!=='WH'||true);
   $('pn-ctl').innerHTML=`
@@ -362,7 +372,7 @@ async function pnLoad(){try{PN.opc=await DH.rpcR('ventas_reporte_opc')}catch(e){
 async function pnInit(){
   try{PN.opc=await DH.rpcR('ventas_reporte_opc')}catch(e){PN.opc=null}
   if(!PN.opc||PN.opc.error){show(T('You do not have access to this report.','No tienes acceso a este reporte.'));return}
-  $('pn').classList.remove('hide'); $('hr').classList.remove('hide');
+  $('pn').classList.remove('hide'); $('hr').classList.remove('hide'); $('topsl').classList.remove('hide'); $('hr').parentNode.insertBefore($('pn'),$('hr'));
   await hFetch(); PN.hoy=PN.hr?PN.hr.hoy:new Date().toISOString().slice(0,10);
   pPreset('win'); histPaint();
   setInterval(()=>{if(!document.hidden&&(!PN.hfecha||PN.hfecha===PN.hoy))hFetch()},300000);

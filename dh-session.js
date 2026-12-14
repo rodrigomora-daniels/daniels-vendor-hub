@@ -160,6 +160,17 @@
     open: function (id) { return fn({ action: 'open', id: id }); },
     // downscale big photos so flyers load fast on tablets (PDFs and small images pass through)
     prepare: async function (file) {
+      // any other picture format (GIF, BMP, HEIC, AVIF, "image/jpg", no type...) -> JPEG so almost anything can be attached
+      var isImgExt = /\.(gif|bmp|heic|heif|avif|jfif|tiff?|jpe?g|png|webp)$/i.test(file.name || '');
+      if ((/^image\//.test(file.type) || (!file.type && isImgExt)) && !/^image\/(jpeg|png|webp)$/.test(file.type)) {
+        try {
+          var b0 = await createImageBitmap(file);
+          var c0 = document.createElement('canvas'); c0.width = b0.width; c0.height = b0.height;
+          c0.getContext('2d').drawImage(b0, 0, 0);
+          var bl0 = await new Promise(function (ok) { c0.toBlob(ok, 'image/jpeg', 0.9); });
+          if (bl0) file = new File([bl0], (file.name || 'image').replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' });
+        } catch (e) {}
+      }
       if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 400 * 1024) return file;
       try {
         var bmp = await createImageBitmap(file);
@@ -178,6 +189,7 @@
         var ext = (file.name.split('.').pop() || '').toLowerCase();
         if (OFFICE[ext] && file.type !== OFFICE[ext]) file = new File([file], file.name, { type: OFFICE[ext] });
       }
+      file = await DH.files.prepare(file);
       var okType = /^(application\/pdf|image\/(jpeg|png|webp))$/.test(file.type) || (scope === 'promo' && file.type === 'video/mp4') || ((scope === 'recurso' || scope === 'promo' || scope === 'expediente') && Object.keys(OFFICE).some(function (k) { return OFFICE[k] === file.type; }));
       if (!okType) throw new Error((scope === 'recurso' || scope === 'expediente') ? 'Only PDF, images, Word, Excel or PowerPoint. / Solo PDF, imágenes, Word, Excel o PowerPoint.' : 'Only PDF, images, Excel, Word, PowerPoint or MP4. / Solo PDF, imágenes, Excel, Word, PowerPoint o MP4.');
       file = await DH.files.prepare(file);

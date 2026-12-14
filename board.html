@@ -94,7 +94,7 @@ const T=(en,es)=>LANG()==='es'?es:en;
 const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
 let S=null, OFF=0, BUSY=false, DLG=false;
 
-const SRC_ES={'Billboard':'Espectacular','Daniels Website':'Sitio web de Daniels','Existing Client':'Cliente existente','Facebook':'Facebook','Google Search':'Búsqueda en Google','Instagram':'Instagram','Other':'Otro','Payments':'Pagos','Referred by Family Member':'Referido por familiar','Referred by Friend':'Referido por amigo','TV Commercial':'Comercial de TV','Text Campaign':'Campaña de texto','Walked By / Passing Location':'Pasó por la tienda','Wrap Flyer':'Volante'};
+const SRC_ES={'Billboard':'Espectacular','Daniels Website':'Sitio web de Daniels','Existing Client':'Cliente existente','Facebook':'Facebook','Google Search':'Búsqueda en Google','Instagram':'Instagram','Other':'Otro','Payments':'Pagos','Referral':'Referido','Referred by Family Member':'Referido','Referred by Friend':'Referido','TV Commercial':'Comercial de TV','Text Campaign':'Campaña de texto','Walked By / Passing Location':'Pasó por la tienda','Wrap Flyer':'Volante'};
 const srcL=s=>LANG()==='es'?(SRC_ES[s]||s):s;
 const MOT={break:['Break','Descanso'],lunch:['Lunch','Lunch'],admin:['Admin','Administrativo'],otro:['Other','Otro'],cliente:['With customer','Con cliente'],be_back:['With be-back','Con be-back'],pago:['Payment','Pago'],proveedor:['Vendor','Proveedor']};
 const motL=m=>MOT[m]?T(MOT[m][0],MOT[m][1]):'';

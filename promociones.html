@@ -190,7 +190,8 @@ function edit(id){
    <label>Section / Sección</label><input id="f-sec" list="secs" value="${esc(p.seccion||'')}" placeholder="Pick or type / Elige o escribe"><datalist id="secs">${SECS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
    <label>Notes (optional) / Notas (opcional)</label><input id="f-d" value="${esc(p.descripcion||'')}">
    <label>File: image, PDF, Excel, Word, PowerPoint or MP4 (up to 50 MB) / Archivo: imagen, PDF, Excel, Word, PowerPoint o MP4 (hasta 50 MB) ${id?'(leave empty to keep the current one / déjalo vacío para conservar el actual)':''}</label>
-   <input id="f-f" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,.xlsx,.xls,.docx,.doc,.pptx,.ppt,video/mp4">
+   <div id="dz" tabindex="0" style="border:2px dashed #9fb1cc;border-radius:12px;padding:16px;text-align:center;background:#f6f9fd;color:#12284a;font-size:15px;line-height:1.5">Drag a file here, <b>paste with Ctrl+V</b> (screenshots, copied images), or choose a file below. Any picture format, PDF, Word, Excel, PowerPoint or MP4.<div id="dz-name" style="margin-top:6px;font-weight:700;color:#0a7a3d"></div></div>
+   <input id="f-f" type="file" accept="image/*,application/pdf,.pdf,.xlsx,.xls,.docx,.doc,.pptx,.ppt,video/mp4">
    <div class="row"><div><label>Starts / Inicia</label><input id="f-s" type="date" value="${esc(p.vigente_desde||'')}"></div>
    <div><label>Ends (optional) / Termina (opcional)</label><input id="f-e" type="date" value="${esc(p.vigente_hasta||'')}"></div></div>
    <label>Who sees it / Quién lo ve</label>
@@ -198,6 +199,7 @@ function edit(id){
    ${ROLES.map(x=>`<label style="font-weight:400"><input type="checkbox" class="f-r" value="${x}" ${roles.includes(x)?'checked':''}> ${x}</label>`).join('')}</div>
    <label style="font-weight:400"><input type="checkbox" id="f-a" ${p.activo?'checked':''}> Visible</label>
    <div style="margin-top:12px"><button class="btn" id="f-save" onclick="save('${id||''}')">Save / Guardar</button> <button class="btn ghost" onclick="$('edit').classList.add('hide')">Cancel</button></div>`;
+  initDrop();
   e.scrollIntoView({behavior:'smooth'});
 }
 async function readFlyers(){
@@ -209,6 +211,28 @@ async function readFlyers(){
   }catch(e){st.textContent='Could not read flyers. / No se pudieron leer los flyers.';}
   b.disabled=false;
 }
+function setFile(f){
+  if(!f)return;
+  try{const dt=new DataTransfer();dt.items.add(f);$('f-f').files=dt.files;}catch(e){err('Could not attach that file.');return;}
+  const n=$('dz-name');if(n)n.textContent='✓ '+(f.name||'pasted image')+' ('+Math.max(1,Math.round(f.size/1024))+' KB)';
+  if(!$('f-t').value.trim()&&f.name&&!/^image\.\w+$/i.test(f.name))$('f-t').value=f.name.replace(/\.\w+$/,'').replace(/[_-]+/g,' ');
+}
+function initDrop(){
+  const dz=$('dz');if(!dz)return;
+  $('f-f').onchange=()=>setFile($('f-f').files[0]);
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.background='#e4eefb'}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.style.background='#f6f9fd'}));
+  dz.addEventListener('drop',e=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];if(f)setFile(f)});
+  dz.addEventListener('click',()=>$('f-f').click());
+}
+document.addEventListener('paste',e=>{
+  if($('edit').classList.contains('hide')||!$('dz'))return;
+  const cd=e.clipboardData;if(!cd)return;
+  let f=null;for(const it of cd.items||[]){if(it.kind==='file'){f=it.getAsFile();if(f)break}}
+  if(f){e.preventDefault();setFile(f);return}
+  const t=cd.getData('text');
+  if(t&&document.activeElement&&!/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){e.preventDefault();$('f-d').value=(($('f-d').value?$('f-d').value+' ':'')+t.trim()).slice(0,500)}
+});
 async function save(id){
   const btn=$('f-save'), file=$('f-f').files[0], cur=id?D.items.find(x=>x.id===id):null;
   if(!id&&!file){err('Choose a file. / Elige un archivo.');return;}
