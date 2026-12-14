@@ -397,17 +397,17 @@ function storeChart(P,cur,prev,ly){
 
 function svcChart(P,cur,ly){
   $('h-svc').textContent=T('Services attached to sales','Servicios agregados a las ventas');
-  $('s-svc').textContent=T('Extended service, finance plan and profit booster as % of net sales. Top bar = this period, bottom bar = last year.','Servicio extendido, plan de financiamiento y profit booster como % de ventas netas. Barra de arriba = este periodo, abajo = año pasado.');
+  $('s-svc').textContent=T('Extended service, finance plan and profit booster as % of net sales. Top bar = this period, bottom bar = last year. Each color shows its own % of net sales; the number at the end is the total.','Servicio extendido, plan de financiamiento y profit booster como % de ventas netas. Barra de arriba = este periodo, abajo = año pasado.');
   const sl=storeList(cur,ly,[]), c=byStore(cur), l=byStore(ly);
-  const W=W_('ch-svc'),lw=64,bh=14,gap=14,grp=bh*2+4+gap,H=(sl.length+1)*grp,bw=W-lw-60;
+  const W=W_('ch-svc'),lw=64,bh=19,gap=14,grp=bh*2+4+gap,H=(sl.length+1)*grp,bw=W-lw-60;
   const all=[['ALL',cur,ly]].concat(sl.map(s=>[s,c[s]||[],l[s]||[]]));
   const parts=[['ext',T('Extended service','Servicio extendido'),'#1B3A6B'],['fp',T('Finance plan','Plan de financiamiento'),'#C8922A'],['pbp',T('Profit booster','Profit booster'),'#4A8FB8']];
   const mx=Math.max(1,...all.flatMap(a=>[agg(a[1],'ALL'),agg(a[2],'ALL')].map(x=>M.svc(x))));let o='';
   all.forEach((a,i)=>{const y=i*grp;
     o+=`<text x="0" y="${y+bh+4}" font-size="13" font-weight="700" fill="#1E2735">${esc(a[0]==='ALL'?T('All','Todas'):a[0]==='EC'?'E-com':a[0])}</text>`;
     [[a[1],0,1],[a[2],bh+4,.55]].forEach(r=>{const g=agg(r[0],'ALL');let x=lw;
-      parts.forEach(pp=>{const v=M[pp[0]](g),w=bw*v/mx;o+=`<rect x="${x.toFixed(1)}" y="${y+r[1]}" width="${Math.max(w,0).toFixed(1)}" height="${bh}" fill="${pp[2]}" opacity="${r[2]}"><title>${esc(pp[1]+': '+pc1(v))}</title></rect>`;x+=w});
-      o+=`<text x="${(x+6).toFixed(1)}" y="${y+r[1]+bh-3}" font-size="11.5" font-weight="${r[2]===1?700:400}" fill="#1E2735">${pc1(M.svc(g))}</text>`});
+      parts.forEach(pp=>{const v=M[pp[0]](g),w=bw*v/mx;o+=`<rect x="${x.toFixed(1)}" y="${y+r[1]}" width="${Math.max(w,0).toFixed(1)}" height="${bh}" fill="${pp[2]}" opacity="${r[2]}"><title>${esc(pp[1]+': '+pc1(v))}</title></rect>`+(w>=38?`<text x="${(x+w/2).toFixed(1)}" y="${y+r[1]+bh-5}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">${pc1(v)}</text>`:'');x+=w});
+      o+=`<text x="${(x+6).toFixed(1)}" y="${y+r[1]+bh-5}" font-size="12.5" font-weight="${r[2]===1?700:400}" fill="#1E2735">${pc1(M.svc(g))}</text>`});
   });
   $('ch-svc').innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="${esc($('h-svc').textContent)}">${o}</svg>`;
   $('lg-svc').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${esc(p[1])}</span>`).join('');
