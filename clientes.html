@@ -121,7 +121,7 @@ async function load(){
   const args={p_desde:$('f-d1').value||null,p_hasta:$('f-d2').value||null,p_tienda:$('f-t').value||null,p_fuente:$('f-s').value||null,p_emp:$('f-e').value||null};
   $('b-apply').disabled=true;
   try{
-    const r=await DH.rpc('clientes_reporte',args);
+    const r=await DH.rpcR('clientes_reporte',args);
     if(!r||r.error){showErr(tr('You do not have access to this report. / No tienes acceso a este reporte.'));return}
     R=r; R.filtros={tienda:args.p_tienda,fuente:args.p_fuente,emp:args.p_emp};
     $('f-d1').value=r.desde; $('f-d2').value=r.hasta;
@@ -242,7 +242,7 @@ $('b-xls').onclick=async()=>{
   const b=$('b-xls');b.disabled=true;
   try{
     if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/xlsx.mini.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-    const f=R.filtros; const rows=await DH.rpc('clientes_filas',{p_desde:R.desde,p_hasta:R.hasta,p_tienda:f.tienda||null,p_fuente:f.fuente||null,p_emp:f.emp||null});
+    const f=R.filtros; const rows=await DH.rpcR('clientes_filas',{p_desde:R.desde,p_hasta:R.hasta,p_tienda:f.tienda||null,p_fuente:f.fuente||null,p_emp:f.emp||null});
     if(!rows||rows.error)throw new Error('x');
     const s=stats(R), wb=XLSX.utils.book_new();
     const sum=[['Customer counter / Contador de clientes'],['From / Desde',R.desde],['To / Hasta',R.hasta],['Total',R.total],['Previous period / Periodo anterior',R.total_previo],['Average per day / Promedio por día',+s.avg.toFixed(2)],[],['Reason / Motivo','Customers / Clientes','%']].concat(R.por_fuente.map(x=>[x.fuente,x.n,R.total?+(x.n/R.total).toFixed(3):0]));

@@ -113,7 +113,7 @@ function mapOf(mix){const m={};((mix&&mix.metodos)||[]).forEach(x=>m[x.k]=x);ret
 
 async function load(id){
   let r;
-  try{r=await DH.rpc('pagos_reporte',id?{p_id:id}:{});}catch(e){fail(T('Could not load the report. Try again.','No se pudo cargar el reporte. Intenta de nuevo.'));return}
+  try{r=await DH.rpcR('pagos_reporte',id?{p_id:id}:{});}catch(e){fail(T('Could not load the report. Try again.','No se pudo cargar el reporte. Intenta de nuevo.'));return}
   if(r&&r.error==='forbidden'){fail(T('This report is private.','Este reporte es privado.'));return}
   if(!r||r.vacio){$('app').classList.add('hide');const e=$('empty');e.textContent=T('No payment method report has been loaded yet. The first one will appear here after it arrives in the reports folder.','Todavía no se ha cargado ningún reporte de métodos de pago. El primero aparecerá aquí cuando llegue a la carpeta de reportes.');e.classList.remove('hide');return}
   D=r; $('empty').classList.add('hide'); $('err').classList.add('hide'); $('app').classList.remove('hide');

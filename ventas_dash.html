@@ -183,7 +183,7 @@ const IX={f:0,t:1,c:2,nm:3,net:4,me:5,di:6,gp:7,np:8,ins:9,ext:10,fp:11,dl:12,pb
 async function rows(a,b){
   const k=a+'|'+b; if(CACHE[k])return CACHE[k];
   if(b<EST.desde||a>EST.hasta){return CACHE[k]=[]}
-  const r=await DH.rpc('vsal_rango',{p_desde:a,p_hasta:b});
+  const r=await DH.rpcR('vsal_rango',{p_desde:a,p_hasta:b});
   if(r&&r.error)throw new Error(r.error); return CACHE[k]=(r&&r.rows)||[];
 }
 function agg(rs,store){
@@ -249,11 +249,11 @@ const lyname=()=>T('Same period last year (comparable days)','Mismo periodo del 
 
 async function load(){
   let e;
-  try{e=await DH.rpc('vsal_estado',{});}catch(x){fail(T('Could not load the dashboard. Try again.','No se pudo cargar el dashboard. Intenta de nuevo.'));return}
+  try{e=await DH.rpcR('vsal_estado',{});}catch(x){fail(T('Could not load the dashboard. Try again.','No se pudo cargar el dashboard. Intenta de nuevo.'));return}
   if(e&&e.error==='forbidden'){fail(T('This report is private.','Este reporte es privado.'));return}
   if(!e||!e.filas||!e.hasta){$('app').classList.add('hide');const m=$('empty');m.textContent=T('No sales data has been loaded yet. It will appear here after the weekly report arrives in the reports folder.','Todavía no hay datos de ventas. Aparecerán aquí cuando llegue el reporte semanal a la carpeta de reportes.');m.classList.remove('hide');return}
   EST=e;
-  try{const w=await DH.rpc('vsal_semanas',{p_desde:'2021-01-01'});WK=(w&&w.rows)||[]}catch(x){WK=[]}
+  try{const w=await DH.rpcR('vsal_semanas',{p_desde:'2021-01-01'});WK=(w&&w.rows)||[]}catch(x){WK=[]}
   const lastSun=dow(e.hasta)===6?e.hasta:add(monday(e.hasta),-1);
   SEL.week=add(lastSun,-6); SEL.ytdEnd=e.hasta; SEL.month=e.hasta.slice(0,7);
   SEL.from=add(e.hasta,-13); SEL.to=e.hasta; SEL.year=+e.hasta.slice(0,4);

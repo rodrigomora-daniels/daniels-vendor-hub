@@ -61,7 +61,7 @@ const roleL=r=>ROLES[r]?T(ROLES[r][0],ROLES[r][1]):r;
 const show=t=>{const e=$('err');if(!t){e.classList.add('hide');return}e.textContent=t;e.classList.remove('hide')};
 
 async function load(){
-  try{ D=await DH.rpc('reportes_mis',{}); render(); }
+  try{ D=await DH.rpcR('reportes_mis',{}); render(); }
   catch(e){ show(T('Could not load your reports. Try again.','No se pudieron cargar tus reportes. Intenta de nuevo.')); }
 }
 function render(){

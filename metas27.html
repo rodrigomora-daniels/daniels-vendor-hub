@@ -187,7 +187,7 @@ function bindCtl(){
     await load();}catch(e){alert('Could not save.')}sv.disabled=false};
 }
 async function load(){
-  let r;try{r=await DH.rpc('metas27_reporte')}catch(e){r=null}
+  let r;try{r=await DH.rpcR('metas27_reporte')}catch(e){r=null}
   if(!r||r.error){$('err').textContent=r&&r.error==='forbidden'?'You do not have access to this report.':'Could not load. Try again.';$('err').classList.remove('hide');$('app').classList.add('hide');return}
   R=r;DAYS=r.dias.map(x=>({f:x[0],t:x[1],m:+x[2],b:+x[3],l:+x[4],e:!!x[5]}));
   $('err').classList.add('hide');$('app').classList.remove('hide');render();
