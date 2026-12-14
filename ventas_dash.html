@@ -147,7 +147,8 @@
     <div id="t-detail" class="hide"><div class="card"><h2 id="h-dt"></h2><div class="sub" id="s-dt"></div><div class="tw"><table id="tbl-dt"></table></div></div></div>
     <div id="t-disc" class="hide"><div class="card"><h2 id="h-dc"></h2><div class="sub" id="s-dc"></div><div class="cw" id="ch-dc"></div></div><div class="card"><h2 id="h-dc2"></h2><div class="tw"><table id="tbl-dc"></table></div></div></div>
     <div id="t-month" class="hide"><div class="card"><h2 id="h-mo"></h2><div class="sub" id="s-mo"></div><div class="tw"><table id="tbl-mo"></table></div></div></div>
-    <div id="t-weekly" class="hide"><div class="card"><h2 id="h-wk"></h2><div class="sub" id="s-wk"></div><div class="tw"><table id="tbl-wk"></table></div></div></div>
+    <div id="t-weekly" class="hide"><div class="card"><h2 id="h-wk"></h2><div class="sub" id="s-wk"></div><div class="tw"><table id="tbl-wk"></table></div></div>
+      <div class="card"><h2 id="h-wk2"></h2><div class="sub" id="s-wk2"></div><div class="tw"><table id="tbl-wk2"></table></div><div class="tw" style="margin-top:14px"><table id="tbl-wk3"></table></div></div></div>
     <div id="t-sm" class="hide"><div class="card"><h2 id="h-sm"></h2><div class="sub" id="s-sm"></div><div class="tw"><table id="tbl-sm"></table></div></div></div>
   </div>
   <div id="empty" class="empty hide" data-no-i18n></div>
@@ -629,6 +630,28 @@ async function renderMatrix(){
     keys.forEach(k=>{o+=`<tr><td ${L_}>${esc(sname(k))}</td>${ws.map(w=>`<td class="hm" ${heat(G[k][w],mx)}>${G[k][w]?Math.round(G[k][w]/1000)+'k':''}</td>`).join('')}<td><b>${money(tot(G[k]))}</b></td></tr>`;G[k].forEach((v,i)=>gt[i]+=v)});
     o+=`<tr class="tot"><td ${L_}>Total</td>${ws.map(w=>`<td>${gt[w]?Math.round(gt[w]/1000)+'k':''}</td>`).join('')}<td>${money(tot(gt))}</td></tr>`;
     $('tbl-wk').innerHTML=o;
+    // ---- year-to-date comparison against the two previous years (same retail weeks) ----
+    const wdn={};for(const r of WK){const k=r[0]+'-'+r[1];wdn[k]=Math.max(wdn[k]||0,+r[4])}
+    let lastW=maxW;if((wdn[Y+'-'+maxW]||0)<7)lastW=maxW-1;   // compare complete weeks only
+    const W2=[...Array(Math.max(0,lastW))].map((_,i)=>i+1), yrs=[Y,Y-1,Y-2];
+    const incl=r=>(SEL.store==='ALL'||r[2]===SEL.store)&&(r[2]!=='??')&&(r[2]!=='WH'||SEL.wh);
+    const by={};for(const y of yrs)by[y]={};
+    const st={};
+    for(const r of WK){if(!by[r[0]]||!incl(r)||r[1]>lastW)continue;by[r[0]][r[1]]=(by[r[0]][r[1]]||0)+ +r[3];const q=st[r[2]]=st[r[2]]||{};q[r[0]]=(q[r[0]]||0)+ +r[3]}
+    const ytd=y=>W2.reduce((a,w)=>a+(by[y][w]||0),0);
+    const pc=(a,b)=>b>0?((a/b-1)*100):null, tag=v=>v==null?'<td class="eq">—</td>':`<td class="${v>=0?'up':'dn'}">${v>=0?'▲ +':'▼ '}${v.toFixed(1)}%</td>`;
+    $('h-wk2').textContent=T('Year to date vs prior years — weeks 1–'+lastW,'Acumulado del año vs años anteriores — semanas 1–'+lastW);
+    $('s-wk2').textContent=T('Same retail weeks in each year (Mon–Sun, complete weeks only), for the stores and WH setting selected above. Top table: week by week; bottom table: year-to-date by store.','Mismas semanas retail en cada año (lun–dom, solo semanas completas), con la tienda y WH seleccionados arriba. Tabla de arriba: semana por semana; tabla de abajo: acumulado por tienda.');
+    let o2=`<tr><th ${L_}>${esc(T('Year','Año'))}</th>${W2.map(w=>`<th>${w}</th>`).join('')}<th>YTD</th></tr>`;
+    const mx2=Math.max(1,...yrs.flatMap(y=>W2.map(w=>by[y][w]||0)));
+    yrs.forEach(y=>{o2+=`<tr><td ${L_}><b>${y}</b></td>${W2.map(w=>`<td class="hm" ${heat(by[y][w]||0,mx2)}>${by[y][w]?Math.round(by[y][w]/1000)+'k':''}</td>`).join('')}<td><b>${money(ytd(y))}</b></td></tr>`});
+    [[Y-1],[Y-2]].forEach(([y])=>{o2+=`<tr class="stt"><td ${L_}>${Y} vs ${y}</td>${W2.map(w=>tag(pc(by[Y][w]||0,by[y][w]||0))).join('')}${tag(pc(ytd(Y),ytd(y)))}</tr>`});
+    $('tbl-wk2').innerHTML=o2;
+    const sk=Object.keys(st).filter(k=>k!=='WH'||SEL.wh).sort((x,y)=>{const i=SO.indexOf(x),j=SO.indexOf(y);return (i<0?9:i)-(j<0?9:j)||x.localeCompare(y)});
+    let o3=`<tr><th ${L_}>${esc(T('Store (YTD)','Tienda (acumulado)'))}</th><th>${Y}</th><th>${Y-1}</th><th>${esc(T('vs','vs'))} ${Y-1}</th><th>${Y-2}</th><th>${esc(T('vs','vs'))} ${Y-2}</th></tr>`;
+    sk.forEach(k=>{const q=st[k];o3+=`<tr><td ${L_}>${esc(sname(k))}</td><td><b>${money(q[Y]||0)}</b></td><td>${money(q[Y-1]||0)}</td>${tag(pc(q[Y]||0,q[Y-1]||0))}<td>${money(q[Y-2]||0)}</td>${tag(pc(q[Y]||0,q[Y-2]||0))}</tr>`});
+    o3+=`<tr class="tot"><td ${L_}>Total</td><td>${money(ytd(Y))}</td><td>${money(ytd(Y-1))}</td>${tag(pc(ytd(Y),ytd(Y-1)))}<td>${money(ytd(Y-2))}</td>${tag(pc(ytd(Y),ytd(Y-2)))}</tr>`;
+    $('tbl-wk3').innerHTML=o3;
   }
 }
 
