@@ -177,7 +177,7 @@ const md=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])};
 const mdy=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])+'/'+p[0]};
 const monthEnd=s=>{const p=s.split('-').map(Number);return S0(Date.UTC(p[0],p[1],0))};
 // ---- state
-let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL',wh:false}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
+let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL',wh:false,gm:false}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
 const IX={f:0,t:1,c:2,nm:3,net:4,me:5,di:6,gp:7,np:8,ins:9,ext:10,fp:11,dl:12,pb:13,pz:14,vn:15};
 
 async function rows(a,b){
@@ -203,7 +203,7 @@ const CH={day:{m:'net',s:null,wh:null},sto:{m:'net',wh:null},trd:{s:null,wh:null
 const gf=rs=>SEL.wh?rs:rs.filter(r=>r[1]!=='WH');
 const whInc=k=>CH[k]&&CH[k].wh!=null?CH[k].wh:SEL.wh;
 const wf=(k,rs)=>whInc(k)?rs:rs.filter(r=>r[1]!=='WH');
-const gm_=k=>MEAS.find(x=>x[0]===k)||MEAS[0];
+const gm_=k=>(k==='gm'&&!SEL.gm)?MEAS[0]:(MEAS.find(x=>x[0]===k)||MEAS[0]);
 const fv=(u,v)=>u==='$'?money(v):u==='%'?pc1(v):u==='n2'?Number(v||0).toFixed(2):Math.round(v||0).toLocaleString('en-US');
 const fa=(u,v,top)=>u==='$'?kfmt(v):u==='%'?v.toFixed(top<10?1:0)+'%':u==='n2'?v.toFixed(1):(v>=1e3?Math.round(v/1e3)+'k':Math.round(v)+'');
 const isFS=id=>!!$(id).closest('.card.fs');
@@ -212,7 +212,7 @@ const REDRAW={day:()=>dayChart(CUR.P,CUR.raw.cur,CUR.raw.prev,CUR.raw.ly,SEL.sto
 function toolbar(key,opts){
   const el=$('tb-'+key), cfg=CH[key]; if(!el||!CUR)return;
   const stores=['ALL'].concat(storeList(...[CUR.raw.cur,CUR.raw.ly,CUR.raw.prev].map(x=>wf(key,x)))), eff=cfg.s==null?SEL.store:cfg.s, card=el.closest('.card');
-  el.innerHTML=(opts.meas?`<select aria-label="${esc(T('Measure','Medida'))}">${MEAS.map(m=>`<option value="${m[0]}"${cfg.m===m[0]?' selected':''}>${esc(T(m[1],m[2]))}</option>`).join('')}</select>`:'')
+  el.innerHTML=(opts.meas?`<select aria-label="${esc(T('Measure','Medida'))}">${MEAS.filter(m=>SEL.gm||m[0]!=='gm').map(m=>`<option value="${m[0]}"${cfg.m===m[0]?' selected':''}>${esc(T(m[1],m[2]))}</option>`).join('')}</select>`:'')
    +(opts.store?stores.map(x=>`<button class="mc${eff===x?' on':''}" data-s="${x}">${esc(x==='ALL'?T('All stores','Todas'):x==='EC'?'E-com':x)}</button>`).join(''):'')
    +(opts.wh!==false?`<button class="mc${whInc(key)?' on':''}" data-wh="1" title="${esc(T('WH = warehouse / employee sales, often at cost. Hidden by default.','WH = ventas de bodega / empleados, muchas veces a costo. Ocultas por defecto.'))}">${esc(whInc(key)?T('WH included','WH incluido'):T('+ WH','+ WH'))}</button>`:'')
    +`<button class="xp" aria-pressed="${card.classList.contains('fs')}">${esc(card.classList.contains('fs')?T('✕ Close','✕ Cerrar'):T('⤢ Expand','⤢ Expandir'))}</button>`;
@@ -335,7 +335,9 @@ function controls(P){
   const SN={EC:T('E-commerce','E-commerce')};
   $('stores').innerHTML=['ALL'].concat(order).map(s=>`<button class="chip${SEL.store===s?' on':''}" data-s="${s}" aria-pressed="${SEL.store===s}">${esc(s==='ALL'?T('All','Todas'):(SN[s]||s))}</button>`).join('');
   $('stores').insertAdjacentHTML('beforeend',`<button class="chip${SEL.wh?' on':''}" id="whg" aria-pressed="${SEL.wh}" title="${esc(T('WH = warehouse / employee sales, often at cost. Hidden by default.','WH = ventas de bodega / empleados, muchas veces a costo. Ocultas por defecto.'))}">${esc(SEL.wh?T('WH included','WH incluido'):T('+ WH','+ WH'))}</button>`);
+  $('stores').insertAdjacentHTML('beforeend',`<button class="chip${SEL.gm?' on':''}" id="gmg" aria-pressed="${SEL.gm}" title="${esc(T('Gross margin % is not measured per salesperson. Hidden by default.','El margen bruto % no se mide por vendedor. Oculto por defecto.'))}">${esc(SEL.gm?T('GM % shown','GM % visible'):'+ GM %')}</button>`);
   $('stores').querySelectorAll('.chip[data-s]').forEach(b=>b.onclick=()=>{SEL.store=b.dataset.s;render()});
+  $('gmg').onclick=()=>{SEL.gm=!SEL.gm;render()};
   $('whg').onclick=()=>{SEL.wh=!SEL.wh;if(!SEL.wh&&SEL.store==='WH')SEL.store='ALL';render()};
   ctlSummary(P);
 }
@@ -343,7 +345,7 @@ function controls(P){
 function kpis(A,B,L){
   const defs=[['net',T('Net sales (written)','Ventas netas (escritas)'),v=>money(v),'pct',false],['vn',T('Number of sales','Número de ventas'),v=>Math.round(v).toLocaleString('en-US'),'pct',false],['avg',T('Average sale','Venta promedio'),v=>money(v),'pct',false],
     ['gm',T('Gross margin on merchandise','Margen bruto en mercancía'),pc1,'pp',false],['disc',T('Discounts, % of net sales','Descuentos, % de ventas netas'),pc1,'pp',true],['svc',T('Services, % of net sales','Servicios, % de ventas netas'),pc1,'pp',false],['att',T('Attachment (services + PB), % of net sales','Attachment (servicios + PB), % de ventas netas'),pc1,'pp',false]];
-  $('kpis').innerHTML=defs.map(d=>{const f=M[d[0]];const v=f(A);
+  $('kpis').innerHTML=defs.filter(d=>SEL.gm||d[0]!=='gm').map(d=>{const f=M[d[0]];const v=f(A);
     const dp=B?dlt(v,f(B),d[3]):null, dl=dlt(v,L.n?f(L):null,d[3]); const F=d[4]?flip:(x=>x);
     const line=(lab,x)=>`<div class="d"><i>${esc(lab)}</i><span class="${x.c}">${esc(x.t)}</span></div>`;
     return `<div class="kpi"><div class="v">${esc(d[2](v))}</div><div class="l">${esc(d[1])}</div>${dp?line(pname(),F(dp)):''}${line(T('vs last year','vs año pasado'),F(dl))}</div>`}).join('');
@@ -481,9 +483,9 @@ function storeTable(P,cur,prev,ly){
   $('h-tbl').textContent=T('Store scorecard','Resumen por tienda');
   $('s-tbl').textContent=T('Same numbers the managers review on Mondays. Changes are against last year (comparable days)'+(P.prev?' and the prior period.':'.'),'Los mismos números que se revisan los lunes con los gerentes. Los cambios son contra el año pasado (días comparables)'+(P.prev?' y el periodo anterior.':'.'));
   const sl=storeList(cur,ly,prev), c=byStore(cur), l=byStore(ly), p=byStore(prev);
-  const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[T('vs prior','vs ant.')]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %'),T('GM %','MB %'),T('Ext. serv $','Serv. ext. $'),T('Furn. prot. $','Prot. muebles $'),'PB $',T('Svc % net','Serv. % neto'),T('Attach % net','Attach. % neto')]);
+  const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[T('vs prior','vs ant.')]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %')].concat(SEL.gm?[T('GM %','MB %')]:[]).concat([T('Ext. serv $','Serv. ext. $'),T('Furn. prot. $','Prot. muebles $'),'PB $',T('Svc % net','Serv. % neto'),T('Attach % net','Attach. % neto')]));
   const row=(name,cr,lr,pr,tot)=>{const A=agg(cr,'ALL'),L=agg(lr,'ALL'),B=P.prev?agg(pr,'ALL'):null;
-    return `<tr${tot?' class="tot"':` data-s="${esc(name==='E-commerce'?'EC':name)}"`}><td>${esc(name)}</td><td>${money(A.net)}</td>${cellD(A.net,L.n?L.net:null,'pct')}${P.prev?cellD(A.net,B.n?B.net:null,'pct'):''}<td>${Math.round(A.vn).toLocaleString('en-US')}</td><td>${money(M.avg(A))}</td><td>${pc1(M.disc(A))}</td><td>${pc1(M.gm(A))}</td><td>${money(A.ext)}</td><td>${money(A.fp)}</td><td>${money(A.pb)}</td><td>${pc1(M.svc(A))}</td><td>${pc1(M.att(A))}</td></tr>`};
+    return `<tr${tot?' class="tot"':` data-s="${esc(name==='E-commerce'?'EC':name)}"`}><td>${esc(name)}</td><td>${money(A.net)}</td>${cellD(A.net,L.n?L.net:null,'pct')}${P.prev?cellD(A.net,B.n?B.net:null,'pct'):''}<td>${Math.round(A.vn).toLocaleString('en-US')}</td><td>${money(M.avg(A))}</td><td>${pc1(M.disc(A))}</td>${SEL.gm?`<td>${pc1(M.gm(A))}</td>`:''}<td>${money(A.ext)}</td><td>${money(A.fp)}</td><td>${money(A.pb)}</td><td>${pc1(M.svc(A))}</td><td>${pc1(M.att(A))}</td></tr>`};
   $('tbl-sto').innerHTML=`<tr>${heads.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`+sl.map(s=>row(s==='EC'?'E-commerce':s,c[s]||[],l[s]||[],p[s]||[],false)).join('')+row('Total',cur,ly,prev,true);
   $('tbl-sto').querySelectorAll('tr[data-s]').forEach(tr=>tr.onclick=()=>{SEL.store=SEL.store===tr.dataset.s?'ALL':tr.dataset.s;render()});
 }
@@ -498,11 +500,11 @@ function people(P,cur,prev,ly){
     return {k:o.k,nm:o.nm,stores,A,B,Y,net:A.net,vn:A.vn,avg:M.avg(A),disc:M.disc(A),gm:M.gm(A),ext:A.ext,fp:A.fp,pb:A.pb,svc:M.svc(A),att:M.att(A),vly:Y&&Y.net>0?(A.net-Y.net)/Y.net:-9e9,vpr:B&&B.net>0?(A.net-B.net)/B.net:-9e9}});
   L=L.filter(x=>Math.abs(x.net)>0.5||x.vn);
   const k=SORT.k;L.sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):(a[k]-b[k]))*SORT.d);
-  const cols=[['nm',T('Salesperson','Vendedor')],['net',T('Net sales','Ventas netas')],['vly',T('vs LY','vs AA')]].concat(P.prev?[['vpr',T('vs prior','vs ant.')]]:[]).concat([['vn','# sales'],['avg',T('Avg sale','Venta prom.')],['disc',T('Disc %','Desc. %')],['gm',T('GM %','MB %')],['ext',T('Ext. serv $','Serv. ext. $')],['fp',T('Furn. prot. $','Prot. muebles $')],['pb','PB $'],['svc',T('Svc % net','Serv. % neto')],['att',T('Attach % net','Attach. % neto')]]);
+  const cols=[['nm',T('Salesperson','Vendedor')],['net',T('Net sales','Ventas netas')],['vly',T('vs LY','vs AA')]].concat(P.prev?[['vpr',T('vs prior','vs ant.')]]:[]).concat([['vn','# sales'],['avg',T('Avg sale','Venta prom.')],['disc',T('Disc %','Desc. %')]].concat(SEL.gm?[['gm',T('GM %','MB %')]]:[]).concat([['ext',T('Ext. serv $','Serv. ext. $')],['fp',T('Furn. prot. $','Prot. muebles $')],['pb','PB $'],['svc',T('Svc % net','Serv. % neto')],['att',T('Attach % net','Attach. % neto')]]));
   const lim=SHOWALL?L.length:25, mx=Math.max(1,...L.map(x=>x.net));
   const dl=(v,has)=>{if(v<-1e9)return `<td class="eq">${esc(T('new','nuevo'))}</td>`;const x=v*100;if(Math.abs(x)>999)return `<td class="eq">n/m</td>`;return `<td class="${x>0.05?'up':x<-0.05?'dn':'eq'}">${x>0.05?'▲ +':x<-0.05?'▼ ':''}${x.toFixed(1)}%</td>`};
   $('tbl-ppl').innerHTML=`<tr>${cols.map(c=>`<th class="s" tabindex="0" data-k="${c[0]}" aria-sort="${SORT.k===c[0]?(SORT.d>0?'ascending':'descending'):'none'}">${esc(c[1])}${SORT.k===c[0]?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
-    L.slice(0,lim).map(x=>`<tr><td class="nm">${esc(x.nm)}${x.stores.slice(0,2).map(s=>`<span class="st">${esc(s)}</span>`).join('')}</td><td><span style="display:inline-block;vertical-align:middle;height:8px;width:${Math.max(2,Math.round(70*x.net/mx))}px;background:${C.cur};border-radius:2px;margin-right:8px"></span>${money(x.net)}</td>${dl(x.vly)}${P.prev?dl(x.vpr):''}<td>${Math.round(x.vn).toLocaleString('en-US')}</td><td>${money(x.avg)}</td><td>${pc1(x.disc)}</td><td>${pc1(x.gm)}</td><td>${money(x.ext)}</td><td>${money(x.fp)}</td><td>${money(x.pb)}</td><td>${pc1(x.svc)}</td><td>${pc1(x.att)}</td></tr>`).join('')+(()=>{const rs=L.map(x=>x.A);const T0=agg(cur.filter(r=>(SEL.store==='ALL'||r[1]===SEL.store)),'ALL');return `<tr class="tot"><td>${esc(T('Total','Total'))} (${L.length})</td><td>${money(T0.net)}</td><td></td>${P.prev?'<td></td>':''}<td>${Math.round(T0.vn).toLocaleString('en-US')}</td><td>${money(M.avg(T0))}</td><td>${pc1(M.disc(T0))}</td><td>${pc1(M.gm(T0))}</td><td>${money(T0.ext)}</td><td>${money(T0.fp)}</td><td>${money(T0.pb)}</td><td>${pc1(M.svc(T0))}</td><td>${pc1(M.att(T0))}</td></tr>`})();
+    L.slice(0,lim).map(x=>`<tr><td class="nm">${esc(x.nm)}${x.stores.slice(0,2).map(s=>`<span class="st">${esc(s)}</span>`).join('')}</td><td><span style="display:inline-block;vertical-align:middle;height:8px;width:${Math.max(2,Math.round(70*x.net/mx))}px;background:${C.cur};border-radius:2px;margin-right:8px"></span>${money(x.net)}</td>${dl(x.vly)}${P.prev?dl(x.vpr):''}<td>${Math.round(x.vn).toLocaleString('en-US')}</td><td>${money(x.avg)}</td><td>${pc1(x.disc)}</td>${SEL.gm?`<td>${pc1(x.gm)}</td>`:''}<td>${money(x.ext)}</td><td>${money(x.fp)}</td><td>${money(x.pb)}</td><td>${pc1(x.svc)}</td><td>${pc1(x.att)}</td></tr>`).join('')+(()=>{const rs=L.map(x=>x.A);const T0=agg(cur.filter(r=>(SEL.store==='ALL'||r[1]===SEL.store)),'ALL');return `<tr class="tot"><td>${esc(T('Total','Total'))} (${L.length})</td><td>${money(T0.net)}</td><td></td>${P.prev?'<td></td>':''}<td>${Math.round(T0.vn).toLocaleString('en-US')}</td><td>${money(M.avg(T0))}</td><td>${pc1(M.disc(T0))}</td>${SEL.gm?`<td>${pc1(M.gm(T0))}</td>`:''}<td>${money(T0.ext)}</td><td>${money(T0.fp)}</td><td>${money(T0.pb)}</td><td>${pc1(M.svc(T0))}</td><td>${pc1(M.att(T0))}</td></tr>`})();
   $('tbl-ppl').querySelectorAll('th.s').forEach(th=>{const f=()=>{const kk=th.dataset.k;if(SORT.k===kk)SORT.d*=-1;else{SORT.k=kk;SORT.d=kk==='nm'?1:-1}people(P,cur,prev,ly)};th.onclick=f;th.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
   const mb=$('more');mb.classList.toggle('hide',L.length<=25);mb.textContent=SHOWALL?T('Show top 25','Mostrar los 25 primeros'):T('Show all ','Mostrar todos ')+L.length;mb.onclick=()=>{SHOWALL=!SHOWALL;people(P,cur,prev,ly)};
 }
