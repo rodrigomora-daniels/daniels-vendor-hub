@@ -119,6 +119,11 @@
   #ko .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   #ko .acts .g{background:#14663a;border-color:#2fbf71}#ko .acts .r{background:#6b2230;border-color:#d4566d}#ko .acts .x{grid-column:1/-1;background:#0b1424;font-size:20px}
   #ko .big{display:flex;flex-direction:column;gap:12px}#ko .big button{width:100%;min-height:84px;font-size:28px;padding:18px 20px;text-align:center}#ko .big button:focus{outline:4px solid #ffd44d;outline-offset:2px}#ko .big .g{background:#14663a;border-color:#2fbf71}#ko .big .r{background:#6b2230;border-color:#d4566d}#ko .big .x{background:#0b1424;font-size:22px;min-height:64px}
+  #ko.ovr{align-items:flex-start;overflow:auto}#ko.ovr .bx{width:min(760px,96vw);padding:16px 0 90px;text-align:left}
+  #ko .row{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;border-radius:12px;background:#12233f;border:1.5px solid #2c4a7c;font-size:24px;cursor:grab}
+  #ko .row.drop{border-color:#ffd44d;background:#1b3558}#ko .row .nm{flex:1;font-weight:700}#ko .row .st{font-size:16px;color:#9fb0c8}
+  #ko .row button{font-size:22px;padding:10px 16px;min-width:56px;border-radius:10px}
+  #ko .lo{position:fixed;right:22px;top:16px;z-index:130;background:#c4152e!important;border:3px solid #ff7a8d!important;font-size:34px!important;font-weight:900!important;padding:22px 40px!important;border-radius:16px!important;box-shadow:0 0 24px rgba(255,60,90,.6)}
   #ko .er{color:#ff8a9b;font-size:18px;min-height:24px;margin-top:12px}
   @media print{body{background:#fff;color:#000}}
 </style>
@@ -177,6 +182,7 @@ window.addEventListener('load',function(){
     busy=false;kp.value='';
     if(!r||r.error){pin='';say('km',MSG[r&&r.error]||'No connection. Try again.');return}
     who=r;
+    if(r.gerente){ovStart();return}
     if(r.up){menu('up');return}
     if(r.corregible){corr();return}
     pin='';
@@ -197,6 +203,37 @@ window.addEventListener('load',function(){
     busy=false;
     if(!q||q.error){const e=$k('ker');if(e)e.textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
     const nm=q.nombre;pin='';done(nm,typeof okTxt==='function'?okTxt(q):okTxt);
+  }
+  let ovT=null,ovPoll=null,ovIdle=null;
+  function ovLogout(){clearInterval(ovPoll);clearTimeout(ovIdle);ovT=null;pin='';who=null;ko.classList.remove('ovr');const o=document.getElementById('kolo');if(o)o.remove();close()}
+  function ovBump(){clearTimeout(ovIdle);ovIdle=setTimeout(ovLogout,10*60*1000)}
+  async function mgr(a,rid,pos){ovBump();let q;try{q=await call('board_kiosco_mgr',{p_pin:pin,p_accion:a,p_roster:rid||null,p_pos:pos||null})}catch(e){q={error:'red'}}
+    if(!q||q.error){const e=$k('ker');if(e)e.textContent=MSG[q&&q.error]||'Could not save. Try again.';}
+    ovLoad()}
+  async function ovLoad(){
+    let r;try{r=await call('board_wall')}catch(e){return}
+    if(!r||!r.personas||!ovT)return;
+    const P=r.personas,inl=P.filter(x=>x.estado==='disponible').sort((a,b)=>String(a.fila).localeCompare(String(b.fila))),rest=P.filter(x=>x.estado!=='disponible');
+    const stl=x=>x.estado==='off'?'Not in line':x.motivo==='cliente'||x.motivo==='be_back'?'With customer':'Out';
+    const html='<h2>Override — '+esc(who.nombre)+'</h2><div class="sb">Drag a name, or use ▲ ▼, to reorder the line. Log out when you finish.</div>'
+     +inl.map((x,i)=>'<div class="row" draggable="true" data-id="'+x.roster_id+'" data-i="'+(i+1)+'"><div style="width:34px;font-weight:800">'+(i+1)+'</div><div class="nm">'+esc(x.nombre)+'</div><button type="button" data-m="up" data-id="'+x.roster_id+'" data-i="'+(i+1)+'">▲</button><button type="button" data-m="dn" data-id="'+x.roster_id+'" data-i="'+(i+1)+'">▼</button><button type="button" class="r" data-m="out" data-id="'+x.roster_id+'">Out</button></div>').join('')
+     +(rest.length?'<div class="sb" style="margin-top:18px">Not in line</div>':'')
+     +rest.map(x=>'<div class="row" style="cursor:default"><div class="nm">'+esc(x.nombre)+'</div><span class="st">'+stl(x)+'</span>'+(x.estado==='off'||x.motivo!=='cliente'&&x.motivo!=='be_back'?'<button type="button" class="g" data-m="in" data-id="'+x.roster_id+'">Put in line</button>':'')+'</div>').join('')
+     +'<div class="er" id="ker"></div>';
+    if(ovT===html)return;ovT=html;
+    const sc=ko.scrollTop;bx.innerHTML=html;ko.scrollTop=sc;
+    bx.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(b.dataset.m==='up')mgr('mover',b.dataset.id,Math.max(1,i-1));else if(b.dataset.m==='dn')mgr('mover',b.dataset.id,i+1);else if(b.dataset.m==='out')mgr('fuera',b.dataset.id);else mgr('dentro',b.dataset.id)});
+    let drag=null;
+    bx.querySelectorAll('.row[draggable]').forEach(row=>{
+      row.ondragstart=e=>{drag=row.dataset.id;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',drag)}catch(x){}};
+      row.ondragover=e=>{e.preventDefault();row.classList.add('drop')};row.ondragleave=()=>row.classList.remove('drop');
+      row.ondrop=e=>{e.preventDefault();row.classList.remove('drop');if(drag&&drag!==row.dataset.id){const to=+row.dataset.i;const from=(inl.findIndex(x=>x.roster_id===drag))+1;mgr('mover',drag,to)}drag=null};
+    });
+  }
+  function ovStart(){
+    ovT='';clearTimeout(tm);ko.classList.add('on','ovr');
+    if(!document.getElementById('kolo')){const b=document.createElement('button');b.id='kolo';b.className='lo';b.type='button';b.textContent='LOG OUT';b.onclick=ovLogout;ko.appendChild(b)}
+    ovLoad();clearInterval(ovPoll);ovPoll=setInterval(()=>{if(ovT!==null)ovLoad()},3000);ovBump();
   }
   function corr(){
     const L=(t,c,f)=>({t,c,f}),kp_=q=>'Back in line — you kept your place.';
@@ -244,6 +281,7 @@ window.addEventListener('load',function(){
   kq.addEventListener('input',()=>{kq.value=kq.value.replace(/\D/g,'');if(kq.value.length===4)enroll()});
   document.addEventListener('keydown',e=>{
     if(!ko.classList.contains('on'))return;
+    if(ko.classList.contains('ovr'))return;
     if(e.key==='Escape'){close();return}
     if((e.key==='ArrowDown'||e.key==='ArrowUp')&&kbs.length){e.preventDefault();const i=kbs.indexOf(document.activeElement);const n=e.key==='ArrowDown'?(i+1)%kbs.length:(i<=0?kbs.length-1:i-1);kbs[n].focus();arm(15)}
   });
