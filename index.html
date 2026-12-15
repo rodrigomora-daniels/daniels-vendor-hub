@@ -107,6 +107,18 @@
   #hero2 #goal-card,#hero2 #season-card{margin-bottom:0}
   #hero2-r{display:flex;flex-direction:column;gap:16px;min-width:0}
   #hero2-r #me-card{flex:1}
+  #fl-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 18px}
+  #fl-quick.hide{display:none}
+  #fl-quick a{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 18px;border-radius:14px;text-decoration:none;color:#fff;box-shadow:0 10px 26px -14px rgba(10,22,45,.7);position:relative;overflow:hidden}
+  #fl-quick a.fq-board{background:linear-gradient(135deg,#1B3A6B,#2a5298)}
+  #fl-quick a.fq-mon{background:linear-gradient(135deg,#0a1630,#13294d);border:2px solid #C9A24B}
+  #fl-quick .fq-ic{font-size:34px;line-height:1}
+  #fl-quick b{display:block;font-size:20px;letter-spacing:.02em}
+  #fl-quick small{display:block;font-size:15px;opacity:.92;margin-top:3px}
+  #fl-quick .fq-go{margin-left:auto;font-size:28px;font-weight:700}
+  #fl-quick .fq-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#2ee27d;margin-right:7px;animation:fqp 1.4s infinite}
+  @keyframes fqp{50%{opacity:.25;transform:scale(.7)}}
+  #fl-quick a:active{transform:scale(.99)}
   #home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 22px;align-items:start}
   #home-grid>#briefing,#home-grid>#pin-grid{display:contents}
   #home-grid #imp-board,#home-grid #alerts-card{margin:0}
@@ -778,6 +790,10 @@ document.addEventListener('DOMContentLoaded',function(){
       <div id="hero2-r"><section id="cd-strip" class="hide" data-no-i18n aria-label="Countdown"></section><section id="dome-card" class="hide" data-no-i18n aria-label="My sales today"></section><section id="cmp-card" class="hide" data-no-i18n aria-label="Sales vs last year"></section>
       </div>
       </div>
+      <section id="fl-quick" class="hide" data-no-i18n aria-label="Floor tools">
+        <a class="fq-board hide" id="fq-board" href="board.html"><span class="fq-ic">🟢</span><span><b>Daniels Board</b><small id="fq-bs">Clock in · take your turn · breaks</small></span><span class="fq-go">›</span></a>
+        <a class="fq-mon hide" id="fq-mon" href="board_monitor.html"><span class="fq-ic">📡</span><span><b><i class="fq-dot"></i>Floor Monitor · LIVE</b><small id="fq-ms">Who is next in line</small></span><span class="fq-go">›</span></a>
+      </section>
       <div id="home-grid">
       <div id="briefing">
       <section id="alerts-card" class="hide" aria-label="Priority updates">
@@ -1399,6 +1415,14 @@ async function loadDashboard() {
   const canSeeStoreTools = ['sales', 'store_management', 'senior_management'].includes(emp.departamento) || emp.es_admin || /^(ted|karen)\s+rosenberg/i.test(emp.nombre_completo || '');
   ['card-prescreen', 'card-leadsource', 'nl-prescreen', 'nl-leadsource', 'nl-board'].forEach(id => { const c = document.getElementById(id); if (c) c.style.display = canSeeStoreTools ? '' : 'none'; });
   // Daniels Board stays "Soon" for everyone except the people the server allows (admins, Ted, Héctor...).
+  try{ (function flQuick(){ var box=document.getElementById('fl-quick'),B=document.getElementById('fq-board'),M=document.getElementById('fq-mon'); if(!box)return;
+    function show(){ box.classList.toggle('hide',B.classList.contains('hide')&&M.classList.contains('hide')); }
+    DH.rpc('board_puede').then(function(ok){ if(ok===true){ B.classList.remove('hide'); show(); } }).catch(function(){});
+    function poll(){ if(document.hidden||!DH.token())return; DH.rpc('board_monitor_resumen').then(function(r){ if(!r||!r.ok)return; M.classList.remove('hide'); show();
+      var T=r.tiendas||[], one=T.length===1; var txt=T.map(function(x){ var n=x.sig?('Next: '+x.sig):'Nobody in line'; return (one?'':(x.t.split(' ')[0]+' · '))+n+' · '+x.disp+' available'; }).join('  |  ');
+      document.getElementById('fq-ms').textContent=txt||'Who is next in line'; }).catch(function(){}); }
+    poll(); if(!window._flqT) window._flqT=setInterval(poll,20000); document.addEventListener('visibilitychange',function(){ if(!document.hidden)poll(); });
+  })(); }catch(e){}
   try{ DH.rpc('board_puede').then(ok=>{ const b=document.getElementById('nl-board'); if(!b||ok!==true) return; b.disabled=false; b.removeAttribute('aria-disabled'); b.removeAttribute('title'); b.style.opacity=''; b.style.cursor=''; b.style.display=''; const sm=b.querySelector('small'); if(sm) sm.remove(); b.onclick=()=>{ location.href='board.html'; }; }).catch(()=>{}); }catch(e){}
   try{ (function ccPoll(){ DH.rpc('credito_cola_estado').then(function(s){ var b=document.getElementById('nl-credito'); if(!b||!s)return; window.CC_AUTH=!!(s.decisor||s.aprobador); var sp=b.querySelector('span'); if(sp)sp.textContent=window.CC_AUTH?'💳':'🔒'; b.title=window.CC_AUTH?'':'Credit approvers only / Solo aprobadores de crédito'; var n=document.getElementById('credcola-n'); if(!n){n=document.createElement('b');n.id='credcola-n';n.style.cssText='display:none;background:#C0392B;color:#fff;border-radius:999px;padding:1px 8px;font-size:13px;margin-left:6px';b.appendChild(n);} if(s.pendientes>0){n.textContent=s.pendientes;n.style.display='';}else n.style.display='none'; }).catch(function(){}); setTimeout(ccPoll,60000); })(); }catch(e){}
   try{ DH.rpc('inventario_puede').then(ok=>{ const n=document.getElementById('nl-inventario'); if(n&&ok===true) n.style.display=''; }).catch(()=>{}); }catch(e){}
