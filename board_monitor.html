@@ -98,12 +98,12 @@
   .meth li{font-size:15px;line-height:1.55;color:var(--mut);margin:0 0 8px 20px;text-align:justify}.meth b{color:var(--tx)}
   body.wall header,body.wall .tabs,body.wall .ctlcard{display:none}
   body.wall .wallbar{display:flex}
+  body.wallkey #b-exit,body.wallkey .tabs{display:none}
   .wallbar{display:none;justify-content:space-between;align-items:center;padding:10px 18px}
   @media print{body{background:#fff;color:#000}}
 </style>
 <meta name="dh-i18n" content="off">
-<script src="dh-chrome.js" defer></script>
-<script src="dh-secure.js" defer></script>
+<script>window.WALL=(new URLSearchParams(location.search).get("wall")||"").trim();if(!WALL){document.write('<script src="dh-chrome.js" defer><\/script><script src="dh-secure.js" defer><\/script>')}</script>
 </head>
 <body>
 <header><h1>Floor monitor</h1><span class="livebadge" id="lb"><span class="dot"></span>LIVE</span><button class="btn" id="b-wall">⛶ Wall display</button><div class="clock" id="clk"></div></header>
@@ -171,11 +171,11 @@ function tick(){const d=new Date(),t=pad(d.getHours())+':'+pad(d.getMinutes())+'
   document.querySelectorAll('[data-since]').forEach(e=>e.textContent=hms(secs(e.dataset.since)))}
 function countUp(el,to,suffix){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=to+(suffix||'');return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.textContent=v+(suffix||'');if(k<1)requestAnimationFrame(f)})(t0)}
 function spark(arr,col){if(arr.length<2)return '';const mx=Math.max(1,...arr),w=90,h=26;const pts=arr.map((v,i)=>[i*w/(arr.length-1),h-2-(h-4)*v/mx]);return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/></svg>`}
-async function api(fn,a){const r=await DH.rpcR(fn,a);if(!r||r.error)throw new Error(r&&r.error||'x');return r}
+async function api(fn,a){const r=WALL?await DH.rest('rpc/board_wall',{method:'POST',body:JSON.stringify({p_key:WALL})}):await DH.rpcR(fn,a);if(!r||r.error)throw new Error(r&&r.error||'x');return r}
 async function load(){
   if(BUSY)return;BUSY=true;
   try{R=await api('board_monitor',{p_tienda:SEL.t==='ALL'?null:SEL.t,p_fecha:null});$('err').classList.add('hide');$('app').classList.remove('hide');diff();render()}
-  catch(e){$('err').textContent=String(e.message)==='forbidden'?'You do not have access to this report.':'Could not load. Try again.';$('err').classList.remove('hide')}
+  catch(e){$('err').textContent=String(e.message)==='forbidden'?(WALL?'This display link is not valid. Ask the administrator for a new one.':'You do not have access to this report.'):'Could not load. Try again.';$('err').classList.remove('hide')}
   BUSY=false;
 }
 function diff(){
@@ -186,7 +186,7 @@ function diff(){
   EVENTS=EVENTS.slice(0,25);PREV=cur;
 }
 function render(){
-  const SELL=R.rol==='seller';document.querySelector('.tabs [data-v=stats]').classList.toggle('hide',SELL);
+  const SELL=R.rol==='seller'||R.rol==='wall';document.querySelector('.tabs [data-v=stats]').classList.toggle('hide',SELL);
   $('chips').innerHTML=(R.todas?['ALL'].concat(STORES):R.tiendas).map(x=>`<button class="chip${(R.todas?SEL.t===x:true)?' on':''}" data-t="${esc(x)}">${x==='ALL'?'All stores':esc(x)}</button>`).join('');
   if(R.todas)$('chips').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SEL.t=b.dataset.t;PREV=null;load()});
   const P=R.personas,n=f=>P.filter(f).length;
@@ -337,7 +337,7 @@ function png(id){const svg=document.querySelector('#'+id+' svg');if(!svg){alert(
 /* ---------- wiring ---------- */
 function view(v){SEL.v=v;$('v-live').classList.toggle('hide',v!=='live');$('v-stats').classList.toggle('hide',v!=='stats');document.querySelectorAll('.tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='stats')loadStats();else{PREV=null;load()}}
 (function(){
-  if(!DH.token()){location.href='index.html';return}
+  if(WALL){document.body.classList.add('wall','wallkey')}else if(!DH.token()){location.href='index.html';return}
   document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v)};
   document.body.addEventListener('click',e=>{const p=e.target.closest('[data-png]'),c=e.target.closest('[data-csv]'),q=e.target.closest('[data-p]');
     if(p)png(p.dataset.png);else if(c)csv(c.dataset.csv);else if(q){const d=new Date(),f=new Date();f.setDate(d.getDate()-(+q.dataset.p-1));SS.f=iso(f);SS.to=iso(d);loadStats()}});
