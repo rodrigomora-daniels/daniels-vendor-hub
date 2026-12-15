@@ -178,7 +178,7 @@ window.addEventListener('load',function(){
     if(!r||r.error){pin='';say('km',MSG[r&&r.error]||'No connection. Try again.');return}
     who=r;
     if(r.up){menu('up');return}
-    if(r.volver){menu('volver');return}
+    if(r.corregible){corr();return}
     pin='';
     if(r.repetido)done(r.nombre,'Already saved.');
     else if(r.estado==='disponible')done(r.nombre,'You are in line. Good luck!');
@@ -198,19 +198,21 @@ window.addEventListener('load',function(){
     if(!q||q.error){const e=$k('ker');if(e)e.textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
     const nm=q.nombre;pin='';done(nm,typeof okTxt==='function'?okTxt(q):okTxt);
   }
+  function corr(){
+    const L=(t,c,f)=>({t,c,f}),kp_=q=>'Back in line — you kept your place.';
+    const take=(who.candidatos||[]).map(c=>L('Take over '+c.nombre+'’s customer — they go back to their place','g',()=>go('board_kiosco_corregir',{p_motivo:'tomar',p_otro:c.roster_id},'You have the customer. '+c.nombre+' is back in line.')));
+    show(who.nombre,'You are in line (end of the line). Was it one of these?',[
+      ...take,
+      L('Customer wanted a Manager','g',()=>go('board_kiosco_corregir',{p_motivo:'manager'},kp_)),
+      L('Customer wanted Service','g',()=>go('board_kiosco_corregir',{p_motivo:'servicio'},kp_)),
+      L('Customer wanted another salesperson','g',()=>go('board_kiosco_corregir',{p_motivo:'vendedor'},kp_)),
+      L('Was not a customer (job applicant, etc.)','g',()=>go('board_kiosco_corregir',{p_motivo:'trabajo'},kp_)),
+      L('OK','x',close)]);
+    kbs.forEach(b=>b.blur());arm(8);
+  }
   function menu(kind){
     const L=(t,c,f)=>({t,c,f}), X=L('Cancel','x',close);
-    if(kind==='volver'){
-      const kp_=q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.';
-      const take=(who.candidatos||[]).map(c=>L('Take over '+c.nombre+'’s customer — she/he goes back to their place','g',()=>go('board_kiosco_volver',{p_motivo:'tomar',p_otro:c.roster_id},'You have the customer. '+c.nombre+' is back in line.')));
-      show(who.nombre,'Coming back to the line',[
-        ...take,
-        L('Back in line (end of the line)','g',()=>go('board_kiosco_volver',{p_motivo:'fila'},'You are in line. Good luck!')),
-        L('Was not a customer (job applicant, etc.) — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'trabajo'},kp_)),
-        L('Customer wanted a Manager — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'manager'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
-        L('Customer wanted Service — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'servicio'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
-        L('Customer wanted another salesperson — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'vendedor'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
-        X]);
+    if(false){
     }else if(who.up.tipo==='cliente'||who.up.tipo==='be_back'){
       const rg=m=>q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.';
       show(who.nombre,'With a customer',[
