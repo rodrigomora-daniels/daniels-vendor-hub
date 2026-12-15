@@ -201,8 +201,12 @@ window.addEventListener('load',function(){
   function menu(kind){
     const L=(t,c,f)=>({t,c,f}), X=L('Cancel','x',close);
     if(kind==='volver'){
+      const kp_=q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.';
+      const take=(who.candidatos||[]).map(c=>L('Take over '+c.nombre+'’s customer — she/he goes back to their place','g',()=>go('board_kiosco_volver',{p_motivo:'tomar',p_otro:c.roster_id},'You have the customer. '+c.nombre+' is back in line.')));
       show(who.nombre,'Coming back to the line',[
+        ...take,
         L('Back in line (end of the line)','g',()=>go('board_kiosco_volver',{p_motivo:'fila'},'You are in line. Good luck!')),
+        L('Was not a customer (job applicant, etc.) — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'trabajo'},kp_)),
         L('Customer wanted a Manager — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'manager'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
         L('Customer wanted Service — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'servicio'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
         L('Customer wanted another salesperson — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'vendedor'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
@@ -212,6 +216,7 @@ window.addEventListener('load',function(){
       show(who.nombre,'With a customer',[
         L('Sale','g',()=>go('board_kiosco_set',{p_accion:'cerrar',p_resultado:'venta'},'Saved. You are back in line.')),
         L('No sale','r',()=>go('board_kiosco_set',{p_accion:'cerrar',p_resultado:'look'},'Saved. You are back in line.')),
+        L('Not a customer (job applicant, etc.) — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'trabajo'},rg())),
         L('Wanted a Manager — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'manager'},rg())),
         L('Wanted Service — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'servicio'},rg())),
         L('Wanted another salesperson — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'vendedor'},rg())),
