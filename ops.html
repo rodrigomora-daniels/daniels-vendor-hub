@@ -43,6 +43,7 @@
   .br2:hover{background:#f4f7fc} .br2.on{background:#fff4dc;box-shadow:inset 3px 0 0 var(--gold)}
   .br2 .bb i{display:block;height:14px;border-radius:7px;background:var(--navy)} .br2.on .bb i{background:var(--gold)}
   .br2 em{font-style:normal;text-align:right;font-weight:700} .br2 small{grid-column:2/4;color:var(--gray);font-size:12px;margin-top:-2px}
+  .lg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 14px 8px;font-size:12.5px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
   .mx{overflow:auto;padding:8px 10px 12px}.mx table{border-collapse:collapse;width:100%;font-size:12.5px}.mx th{font-weight:600;color:var(--navy);padding:4px 6px;text-align:left}.mx td{text-align:center;padding:6px;border:2px solid #fff;border-radius:4px;min-width:34px}
   .lst .it{display:grid;grid-template-columns:96px 1fr auto;gap:4px 12px;padding:11px 14px;border-bottom:1px solid #eef1f6;cursor:pointer;align-items:start}
   .lst .it:hover{background:#f8fafd}
@@ -118,19 +119,48 @@ function render(){TAB==='dash'?renderDash():TAB==='cfg'?renderCfg():renderRec()}
 
 /* ---------- dashboard ---------- */
 function bars(rows,fmt){const mx=Math.max(1,...rows.map(r=>r[1]));return rows.map(r=>'<div class="br"><span>'+esc(r[0])+'</span><div><i style="width:'+Math.max(2,r[1]/mx*100)+'%"></i></div><em>'+(fmt?fmt(r[1]):r[1])+'</em></div>').join('')||'<div class="empty">No data / Sin datos</div>'}
-let D={days:'mtd',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};
+let D={asg:'',from:'',to:'',days:'mtd',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};
 const GRP={sales:'Store salespeople / Vendedores de tienda',mgr:'Store managers / Gerentes de tienda',wh:'WH / Bodega',web:'Web sales / Ventas web',vendor:'Vendor defect / Fabricante',driver:'Driver / Chofer',cust:'Customer / Cliente',other:'Other / Otro',none:'Not assigned / Sin asignar'};
 const grpOf=a=>{const u=String(a||'').toUpperCase().trim();return u.startsWith('WH -')||u==='WH'?'wh':u.startsWith('WEB -')?'web':u.startsWith('MGR -')?'mgr':u.startsWith('VENDOR -')?'vendor':u.startsWith('DRIVER -')?'driver':u.startsWith('CUST -')?'cust':u.startsWith('OTHER -')?'other':'sales'};
 const grpsOf=x=>{const g=[...new Set((x.asociados||[]).map(grpOf))];return g.length?g:['none']};
 const NONE='(no responsible / sin responsable)';
 const nm=a=>String(a||'').replace(/^[A-Z0-9]{1,6}\s+-\s+/,'').trim()||String(a||'');
 function perStart(k){const la=dkey(new Date().toISOString());return k==='mtd'?la.slice(0,7)+'-01':k==='ytd'?la.slice(0,4)+'-01-01':k==='wtd'?(()=>{const d=new Date(la+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)})():''}
+function mondayOf(k){const d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d}
+const iso=d=>d.toISOString().slice(0,10);
+function rng(){ // -> [start,end] inclusive (YYYY-MM-DD) or null (use rolling days / all)
+  const la=dkey(new Date().toISOString()), Y=+la.slice(0,4), M=+la.slice(5,7), k=D.days;
+  const lastDay=(y,m)=>iso(new Date(Date.UTC(y,m,0,12)));
+  if(k==='wtd')return [iso(mondayOf(la)),la];
+  if(k==='mtd')return [la.slice(0,7)+'-01',la];
+  if(k==='ytd')return [Y+'-01-01',la];
+  if(k==='qtd'){const q=Math.floor((M-1)/3)*3+1;return [Y+'-'+String(q).padStart(2,'0')+'-01',la]}
+  if(k==='lw'){const m=mondayOf(la);const e=new Date(m);e.setUTCDate(e.getUTCDate()-1);const st=new Date(m);st.setUTCDate(st.getUTCDate()-7);return [iso(st),iso(e)]}
+  if(k==='lm'){const y=M===1?Y-1:Y,m=M===1?12:M-1;return [y+'-'+String(m).padStart(2,'0')+'-01',lastDay(y,m)]}
+  if(k==='ly')return [(Y-1)+'-01-01',(Y-1)+'-12-31'];
+  if(/^y:\d{4}$/.test(k)){const y=+k.slice(2);return [y+'-01-01',y+'-12-31']}
+  if(/^m:\d{4}-\d{2}$/.test(k)){const y=+k.slice(2,6),m=+k.slice(7);return [k.slice(2)+'-01',lastDay(y,m)]}
+  if(k==='custom')return [D.from||'0000-01-01',D.to||'9999-12-31'];
+  return null;
+}
 function dSel(){
-  const la=dkey(new Date().toISOString()), Y=la.slice(0,4), start=D.days==='mtd'?la.slice(0,7)+'-01':D.days==='ytd'?Y+'-01-01':D.days==='wtd'?(()=>{const d=new Date(la+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.toISOString().slice(0,10)})():'';
-  const lim=(D.days===''||D.days==='0'||start)?0:nowMs-(+D.days)*864e5;
-  return DATA.filter(x=>(!lim||+new Date(x.creado_at)>=lim)&&(!start||dkey(x.creado_at)>=start)&&(!D.loc||x.ubicacion===D.loc)&&(!D.ty||(x.tipos||[]).includes(D.ty))
-    &&(!D.grp||grpsOf(x).includes(D.grp))&&(!D.ase||(D.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(D.ase)))
+  const r=rng(), lim=(!r&&D.days&&D.days!=='0')?nowMs-(+D.days)*864e5:0;
+  return DATA.filter(x=>(!lim||+new Date(x.creado_at)>=lim)&&(!r||(dkey(x.creado_at)>=r[0]&&dkey(x.creado_at)<=r[1]))&&(!D.loc||x.ubicacion===D.loc)&&(!D.ty||(x.tipos||[]).includes(D.ty))
+    &&(!D.grp||grpsOf(x).includes(D.grp))&&(!D.asg||(x.asignados||[]).includes(D.asg))&&(!D.ase||(D.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(D.ase)))
     &&(!D.st||(D.st==='active'?x.estado!=='closed':x.estado===D.st))&&(!D.pr||String(x.prioridad)===D.pr));
+}
+const TCOL=['#1B3A6B','#C9A24B','#C0392B','#2E8B8B','#7D5BA6','#E67E22','#5D8AA8','#8C6D46','#6B8E23','#A0A0A0'];
+// offender (or assigned) ranking, stacked by problem type
+function stackRank(sel,keys,field,max){
+  const types=rank(sel,x=>x.tipos||[]).slice(0,9).map(r=>r[0]);const col={};types.forEach((t,i)=>col[t]=TCOL[i]);col['Other / Otros']=TCOL[9];
+  const m={};sel.forEach(x=>{const ks=keys(x);(ks.length?ks:[NONE]).forEach(k=>{const o=m[k]||(m[k]={n:0,t:{}});o.n++;const ts=(x.tipos||[]).length?x.tipos:['—'];ts.forEach(t=>{const tt=types.includes(t)?t:'Other / Otros';o.t[tt]=(o.t[tt]||0)+1})})});
+  const rows=Object.entries(m).sort((a,b)=>b[1].n-a[1].n).slice(0,max);if(!rows.length)return '<div class="empty">No data / Sin datos</div>';
+  const mx=Math.max(1,...rows.map(r=>Object.values(r[1].t).reduce((a,b)=>a+b,0)));
+  const leg='<div class="lg">'+Object.keys(col).filter(t=>rows.some(r=>r[1].t[t])).map(t=>'<span><i style="background:'+col[t]+'"></i>'+esc(t)+'</span>').join('')+'</div>';
+  return leg+rows.map(([k,v])=>{const tot=Object.values(v.t).reduce((a,b)=>a+b,0);const on=D[field]===k;
+    return '<div class="br2 sk'+(on?' on':'')+'" data-f="'+field+'" data-v="'+esc(k)+'" tabindex="0" role="button"><span class="l">'+esc(field==='ase'?nm(k):k)+'</span><div class="bb" style="display:flex;width:'+Math.max(4,tot/mx*100)+'%">'
+      +Object.entries(v.t).sort((a,b)=>b[1]-a[1]).map(([t,c])=>'<i style="flex:'+c+';background:'+(col[t]||TCOL[9])+';border-radius:0" title="'+esc(t)+': '+c+'"></i>').join('')+'</div><em>'+v.n+'</em>'
+      +'<small>'+Object.entries(v.t).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([t,c])=>esc(t)+' '+c).join(' · ')+'</small></div>'}).join('');
 }
 // ranking rows: [label, count, open, cost]
 function rank(rows,keys){const m={};rows.forEach(x=>{const ks=keys(x);(ks.length?ks:[NONE]).forEach(k=>{const o=m[k]||(m[k]={n:0,o:0,c:0});o.n++;if(x.estado!=='closed')o.o++;o.c+=num(x.eoc)})});return Object.entries(m).map(([k,v])=>[k,v.n,v.o,v.c]).sort((a,b)=>b[1]-a[1])}
@@ -151,14 +181,17 @@ function renderDash0(){
   const age=open.length?open.reduce((a,x)=>a+(nowMs-+new Date(x.creado_at))/864e5,0)/open.length:0;
   const cost=sel.reduce((a,x)=>a+num(x.eoc),0), hi=sel.filter(x=>x.prioridad===1).length;
   const types=[...new Set(DATA.flatMap(x=>x.tipos||[]))].sort(), ases=[...new Set(DATA.flatMap(x=>x.asociados||[]))].sort((a,b)=>nm(a).localeCompare(nm(b)));
-  const byDay=D.days==='mtd'||D.days==='wtd'||D.days==='30';const mo={};sel.forEach(x=>{const k=dkey(x.creado_at).slice(0,byDay?10:7);mo[k]=(mo[k]||0)+1});
+  const rg=rng(), span=rg?(new Date(rg[1]==='9999-12-31'?dkey(new Date().toISOString()):rg[1])-new Date(rg[0]==='0000-01-01'?(sel.length?dkey(sel.reduce((a,x)=>a<x.creado_at?a:x.creado_at,sel[0].creado_at)):rg[1]):rg[0]))/864e5:(+D.days||9999);const byDay=span<=62;const mo={};sel.forEach(x=>{const k=dkey(x.creado_at).slice(0,byDay?10:7);mo[k]=(mo[k]||0)+1});
   const ml=Object.keys(mo).sort().slice(byDay?-31:-14).map(k=>[byDay?k.slice(5):k.slice(5)+'/'+k.slice(2,4),mo[k]]);
   const wd={};['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(k=>wd[k]=0);sel.forEach(x=>{const k=new Intl.DateTimeFormat('en-US',{timeZone:LA,weekday:'short'}).format(new Date(x.creado_at));if(k in wd)wd[k]++});
+  const yrs=[...new Set(DATA.map(x=>dkey(x.creado_at).slice(0,4)))].sort().reverse(), mos=[...new Set(DATA.map(x=>dkey(x.creado_at).slice(0,7)))].sort().reverse().slice(0,24);
+  const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], mlab=m=>MN[+m.slice(5)-1]+' '+m.slice(0,4);
   const flt=(id,lab,opts,val)=>'<select id="'+id+'" aria-label="'+lab+'">'+opts+'</select>';
   const o=(arr,val,all)=>'<option value="">'+all+'</option>'+arr.map(a=>'<option value="'+esc(a[0])+'"'+(a[0]===val?' selected':'')+'>'+esc(a[1])+'</option>').join('');
   const active=Object.entries(D).some(([k,v])=>v&&!(k==='days'&&v===''));
   $('box').innerHTML='<div class="card"><div class="flt">'
-   +flt('dd','Period / Periodo',o([['wtd','Week to date / Semana a la fecha'],['mtd','Month to date / Mes a la fecha'],['ytd','Year to date / Año a la fecha'],['30','Last 30 days / 30 días'],['90','Last 90 days / 90 días'],['180','Last 6 months / 6 meses'],['365','Last year / Último año']],D.days,'All time / Todo'),D.days)
+   +flt('dd','Period / Periodo',o([['wtd','Week to date / Semana a la fecha'],['lw','Last week / Semana pasada'],['mtd','Month to date / Mes a la fecha'],['lm','Last month / Mes pasado'],['qtd','Quarter to date / Trimestre a la fecha'],['ytd','Year to date / Año a la fecha'],['ly','Last year / Año pasado'],['30','Last 30 days / 30 días'],['90','Last 90 days / 90 días'],['180','Last 6 months / 6 meses'],['365','Last 365 days / 365 días'],['custom','Custom range / Rango libre…'],...yrs.map(y=>['y:'+y,'Year '+y+' / Año '+y]),...mos.map(m=>['m:'+m,mlab(m)])],D.days,'All time / Todo'),D.days)
+   +(D.days==='custom'?'<input type="date" id="dfrom" value="'+D.from+'" aria-label="From / Desde" style="width:auto"><input type="date" id="dto" value="'+D.to+'" aria-label="To / Hasta" style="width:auto">':'')
    +flt('dl','Location / Ubicación',o(LOCS.map(l=>[l,l]),D.loc,'All locations / Todas'),D.loc)
    +flt('dty','Type / Tipo',o(types.map(l=>[l,l]),D.ty,'All types / Todos los tipos'),D.ty)
    +flt('da','Responsible / Responsable',o([[NONE,NONE],...ases.map(a=>[a,nm(a)])],D.ase,'All responsible / Todos'),D.ase)
@@ -171,18 +204,18 @@ function renderDash0(){
    +'<div class="kp k6"><div><b>'+sel.length+'</b><span>Cases / Casos</span></div><div><b>'+open.length+'</b><span>Open now / Abiertos</span></div><div><b>'+(open.length?age.toFixed(0)+'d':'—')+'</b><span>Avg age of open / Edad prom. abiertos</span></div><div><b>'+(days.length?avg.toFixed(1)+'d':'—')+'</b><span>Avg days to close / Días prom. para cerrar</span></div><div><b>'+hi+'</b><span>High priority / Alta prioridad</span></div><div><b>$'+cost.toLocaleString('en-US')+'</b><span>Est. cost EOC (min) / Costo estimado</span></div></div>'
    +'<div class="g2"><div class="card"><h2>Where the problem comes from / De dónde viene el problema</h2>'+rbars(rank(sel,grpsOf),'grp',6,true)+'</div>'
    +'<div class="card"><h2>Origin × location / Origen × ubicación</h2>'+matrix2(sel)+'</div></div>'
-   +'<div class="g2"><div class="card"><h2>Who causes the most cases / Quién provoca más casos</h2>'+rbars(rank(sel,x=>x.asociados||[]),'ase',12,true)+'</div>'
+   +'<div class="g2"><div class="card"><h2>Who causes the most cases, by problem type / Quién provoca más casos, por tipo de problema</h2>'+stackRank(sel,x=>x.asociados||[],'ase',15)+'</div>'
    +'<div class="card"><h2>By location / Por ubicación</h2>'+rbars(rank(sel,x=>[x.ubicacion||'—']),'loc',8,true)+'</div></div>'
    +'<div class="g2"><div class="card"><h2>By type / Por tipo</h2>'+rbars(rank(sel,x=>x.tipos||[]),'ty',12,true)+'</div>'
    +'<div class="card"><h2>Cost by responsible (EOC) / Costo por responsable</h2>'+rbars(rank(sel,x=>x.asociados||[]).filter(r=>r[3]>0).sort((a,b)=>b[3]-a[3]).map(r=>[r[0],r[3],r[2],0]),'ase',10,false).replace(/<em>(\d+)<\/em>/g,(m,v)=>'<em>$'+(+v).toLocaleString('en-US')+'</em>')+'</div></div>'
    +'<div class="g2"><div class="card"><h2>'+(byDay?'Cases per day / Casos por día':'Cases per month / Casos por mes')+'</h2>'+bars(ml)+'</div>'
    +'<div class="card"><h2>By weekday / Por día de la semana</h2>'+bars(Object.entries(wd))+'</div></div>'
-   +'<div class="g2"><div class="card"><h2>Open workload by assigned / Carga abierta por asignado</h2>'+bars(rank(open,x=>x.asignados||[]).slice(0,10).map(r=>[r[0],r[1]]))+'</div>'
+   +'<div class="g2"><div class="card"><h2>Assigned to (who handles them), by problem type / Asignados, por tipo de problema</h2>'+stackRank(sel,x=>x.asignados||[],'asg',12)+'</div>'
    +'<div class="card"><h2>Location × type (top) / Ubicación × tipo</h2>'+matrix(sel)+'</div></div>';
   const bind=(id,k)=>{const e=$(id);if(e)e.onchange=ev=>{D[k]=ev.target.value;renderDash()}};
-  bind('dd','days');bind('dl','loc');bind('dty','ty');bind('da','ase');bind('dg','grp');bind('ds','st');bind('dp','pr');
-  if($('dclr'))$('dclr').onclick=()=>{D={days:'',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
-  $('dgo').onclick=()=>{F={st:D.st,loc:D.loc,ty:D.ty,pr:D.pr,q:'',days:(['mtd','wtd','ytd'].includes(D.days)||!D.days)?'0':D.days,from:['mtd','wtd','ytd'].includes(D.days)?perStart(D.days):'',ase:D.ase,grp:D.grp,asg:'',sort:'new'};setTab('rec')};
+  bind('dd','days');if($('dfrom'))$('dfrom').onchange=e=>{D.from=e.target.value;renderDash()};if($('dto'))$('dto').onchange=e=>{D.to=e.target.value;renderDash()};bind('dl','loc');bind('dty','ty');bind('da','ase');bind('dg','grp');bind('ds','st');bind('dp','pr');
+  if($('dclr'))$('dclr').onclick=()=>{D={asg:'',from:'',to:'',days:'',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
+  $('dgo').onclick=()=>{F={st:D.st,loc:D.loc,ty:D.ty,pr:D.pr,q:'',days:(rng()||!D.days)?'0':D.days,from:rng()?rng()[0]:'',to:rng()&&rng()[1]!=='9999-12-31'?rng()[1]:'',ase:D.ase,grp:D.grp,asg:D.asg,sort:'new'};setTab('rec')};
   document.querySelectorAll('.br2').forEach(el=>{const go=()=>{const f=el.dataset.f,v=el.dataset.v;D[f]=D[f]===v?'':v;renderDash()};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
 }
 function matrix2(sel){
@@ -254,7 +287,7 @@ function renderRec(){
   const types=[...new Set(DATA.flatMap(x=>x.tipos||[]))].sort();
   const q=F.q.toLowerCase();
   let rows=DATA.filter(x=>(!F.st||(F.st==='active'?x.estado!=='closed':x.estado===F.st))&&(!F.loc||x.ubicacion===F.loc)&&(!F.ty||(x.tipos||[]).includes(F.ty))&&(!F.grp||grpsOf(x).includes(F.grp))&&(!F.ase||(F.ase===NONE?!(x.asociados||[]).length:(x.asociados||[]).includes(F.ase)))&&(!F.pr||String(x.prioridad)===F.pr)&&(!F.asg||(F.asg===NONE?!(x.asignados||[]).length:(x.asignados||[]).includes(F.asg)))
-    &&(F.days==='0'||+new Date(x.creado_at)>=nowMs-(+F.days)*864e5)&&(!F.from||dkey(x.creado_at)>=F.from)
+    &&(F.days==='0'||+new Date(x.creado_at)>=nowMs-(+F.days)*864e5)&&(!F.from||dkey(x.creado_at)>=F.from)&&(!F.to||dkey(x.creado_at)<=F.to)
     &&(!q||[x.cliente,x.factura,x.cuenta,x.descripcion,x.notas,x.siguiente_accion,(x.asignados||[]).join(' '),(x.asociados||[]).join(' ')].join(' ').toLowerCase().includes(q)));
   const fa1=x=>((x.asignados||[])[0]||'~').toLowerCase(), cr=x=>+new Date(x.creado_at)||0;
   const SORTS={new:(a,b)=>cr(b)-cr(a),old:(a,b)=>cr(a)-cr(b),asg:(a,b)=>fa1(a).localeCompare(fa1(b))||cr(b)-cr(a),pr:(a,b)=>(a.prioridad||9)-(b.prioridad||9)||cr(b)-cr(a),st:(a,b)=>String(a.estado).localeCompare(String(b.estado))||cr(b)-cr(a),cli:(a,b)=>String(a.cliente||'~').localeCompare(String(b.cliente||'~'))||cr(b)-cr(a)};

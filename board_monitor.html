@@ -49,6 +49,19 @@
   .gauge .t{font-weight:800;letter-spacing:.05em}.gauge .s{color:var(--mut);font-size:14px}
   /* seller tiles */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .line{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+  .lq{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#0b1a33}
+  .lq h3{margin:0 0 8px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+  .lq .nx{border:2px solid #ffc94d;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:rgba(255,201,77,.1);animation:glow 1.8s infinite}
+  .lq .nx small{display:block;font-size:13px;letter-spacing:.12em;color:#ffc94d;font-weight:800}
+  .lq .nx b{font-size:clamp(22px,5vw,30px);line-height:1.15;display:block}
+  .lq .nx span{font-size:13px;color:var(--mut)}
+  .lq .r{display:flex;align-items:center;gap:10px;padding:7px 4px;border-top:1px solid var(--line);font-size:16px}
+  .lq .r .n{min-width:30px;height:30px;border-radius:50%;background:#14284a;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+  .lq .r .w{margin-left:auto;color:var(--mut);font-size:14px}
+  .lq .none{color:#ff7a7a;font-weight:700;font-size:16px;padding:8px 0}
+  .rules ol,.rules ul{margin:6px 0 0 20px;padding:0;font-size:16px;line-height:1.5}.rules li{margin-bottom:6px}
+  .rules .no{color:#ff9a9a}.rules .ok{color:#7be0a0}
   .tile{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#0b1a33;position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s}
   .tile .led{position:absolute;top:12px;right:12px;width:14px;height:14px;border-radius:50%}
   .tile .nm{font-weight:800;font-size:16px;padding-right:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -62,6 +75,7 @@
   .tile.n{opacity:.6}.tile.n .led{background:var(--n)}.tile.n .st{color:var(--n)}
   .tile.chg{animation:flash 1.1s}
   .warn{color:var(--y);font-weight:700}
+  @keyframes glow{50%{box-shadow:0 0 18px rgba(255,201,77,.55)}}
   @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
   @keyframes blink{50%{opacity:.1}}
   @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
@@ -103,8 +117,23 @@
       <div class="tape"><div class="in" id="tape"></div></div>
       <div class="kp" id="kp"></div>
       <div class="gauges" id="gauges"></div>
+      <div class="card"><h2>The line — who is next <span class="sp"></span><span style="font-size:13px;color:var(--mut);text-transform:none;letter-spacing:0">Ordered by who has waited longest in line. #1 takes the next customer.</span></h2><div class="line" id="line"></div></div>
       <div class="card"><h2>On the floor <span class="sp"></span><span style="font-size:13px;color:var(--mut);text-transform:none;letter-spacing:0">Green = available · Blue = with customer · Red blinking = break / lunch / admin · Fast red = too long</span></h2><div class="grid" id="grid"></div></div>
       <div class="card"><h2>Active salespeople by hour — today <span class="sp"></span><button class="btn" data-png="ch1">⬇ PNG</button></h2><div id="ch1"></div></div>
+      <div class="card rules"><h2>How the line works — no guessing</h2>
+        <p class="sub">The screen and the Daniels Board always agree. If this screen says it is your turn, it is your turn. If it says someone else, it is theirs.</p>
+        <ol>
+          <li><b>Who is next:</b> the person at <b>#1 in "The line"</b> (gold box, "UP NEXT"). The line is everyone who is <b>Available</b>, ordered by who has been in line the longest (the time on the right).</li>
+          <li><b>Getting in line:</b> tap <b>Available</b> on the Board. You enter at the <b>very end</b> of the line, behind everyone already waiting. Coming back from a break, lunch or admin also puts you at the <b>end</b>. You do <b>not</b> keep your old spot.</li>
+          <li><b>New customer:</b> whoever manages the door taps <b>New customer</b> on the Board. The Board assigns it to <b>#1</b> automatically. Nobody picks, nobody trades turns.</li>
+          <li><b class="ok">After a new customer</b> is closed (sale or look), you go to the <b>end</b> of the line.</li>
+          <li><b class="ok">Be-back, payment and vendor</b> do <b>not</b> use your turn. You keep your place in line and return to the same spot when you close it. They only count in your number of ups (vendors are not counted).</li>
+          <li><b class="no">Break, lunch, admin:</b> you leave the line. When you tap Available again you go to the end.</li>
+          <li><b>Skipping:</b> only a manager can assign a customer to someone who is not #1. The Board marks it as <b>skipped</b> so it can be reviewed.</li>
+          <li><b>Not available / clocked out:</b> you are not in the line and cannot be assigned customers.</li>
+          <li><b>Disputes:</b> the order shown here is final. Check the time next to each name — the longest wait is #1.</li>
+        </ol>
+      </div>
     </div>
     <div id="v-stats" class="hide">
       <div class="card ctlcard"><div class="ctl"><div><label for="f">From</label><input id="f" type="date"></div><div><label for="t">To</label><input id="t" type="date"></div><button class="btn" data-p="7">7 days</button><button class="btn" data-p="14">14 days</button><button class="btn" data-p="30">30 days</button><button class="btn" data-p="90">90 days</button></div><div class="chips" id="schips"></div></div>
@@ -181,6 +210,14 @@ function render(){
   const sum=`<span class="k">ACTIVE ${A}/${P.length}</span><span class="u">AVAILABLE ${AV}</span><span class="i">WITH CUSTOMER ${WC}</span><span class="d">INACTIVE ${IN}</span><span class="k">UPS ${ups}</span><span class="k">SALES ${ven}</span>`;
   const row=sum+EVENTS.join('')+P.filter(p=>cls(p)!=='n').map(p=>`<span class="${cls(p)==='g'?'u':cls(p)==='r'?'d':'i'}">${esc(p.nombre.toUpperCase())} ${esc(lab(p).toUpperCase())}</span>`).join('');
   $('tape').innerHTML=row+row;
+
+  // the line
+  (()=>{const stores=SEL.t==='ALL'&&R.todas?[...new Set(P.map(p=>p.tienda))].sort():[...new Set(P.map(p=>p.tienda))];
+    $('line').innerHTML=stores.map(t=>{const q=P.filter(p=>p.tienda===t&&p.estado==='disponible').sort((a,b)=>String(a.fila||'').localeCompare(String(b.fila||''))||String(a.roster_id).localeCompare(String(b.roster_id)));
+      const ago=f=>{if(!f)return '';const m=Math.max(0,Math.floor(secs(f)/60));return m<1?'just now':m<60?m+' min':Math.floor(m/60)+'h '+(m%60)+'m'};
+      const head=stores.length>1?`<h3>${esc(t)}</h3>`:'';
+      if(!q.length)return `<div class="lq">${head}<div class="none">NOBODY AVAILABLE — no one in line</div></div>`;
+      return `<div class="lq">${head}<div class="nx"><small>UP NEXT · #1</small><b>${esc(q[0].nombre)}</b><span>in line ${ago(q[0].fila)}</span></div>`+q.slice(1).map((p,i)=>`<div class="r"><span class="n">${i+2}</span><span>${esc(p.nombre)}</span><span class="w">${ago(p.fila)}</span></div>`).join('')+'</div>'}).join('')})();
   // tiles
   const order=p=>({g:0,b:1,r:2,n:3})[cls(p)];
   const S=[...P].sort((a,b)=>order(a)-order(b)||a.tienda.localeCompare(b.tienda)||a.nombre.localeCompare(b.nombre));
