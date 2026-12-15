@@ -47,9 +47,9 @@
   .dl{display:block}.dside{margin-bottom:0}
   @media(min-width:1000px){
     main{max-width:1440px}
-    .dl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
-    .dside{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
-    .dmain{grid-column:1;grid-row:1;min-width:0}
+    .dl{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+    .dside{grid-column:1;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+    .dmain{grid-column:2;grid-row:1;min-width:0}
     .dside .flt{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px}
     .dside .flt select,.dside .flt input{width:100%;max-width:none;height:42px}
     .dside .flt .btn{width:100%}
