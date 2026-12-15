@@ -148,7 +148,7 @@ window.addEventListener('load',function(){
   let pin='',busy=false,tm=null,who=null,names=[];
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const call=(fn,a)=>DH.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_key:WALL},a||{}))});
-  const MSG={pin:'Wrong PIN. Try again.',bloqueado:'Too many tries. Wait one minute.',up_abierto:'Close the customer first.',resultado:'Choose Sale or No sale.',motivo:'Pick a reason.',forbidden:'This display is not authorized.',en_uso:'That PIN is taken. Choose another.',muy_facil:'Too easy. Choose another.',formato:'Use exactly 4 digits.',ya_tiene:'This name already has a PIN. Ask your manager to reset it.',no_roster:'Pick your name first.'};
+  const MSG={estado:'Not allowed right now.',pin:'Wrong PIN. Try again.',bloqueado:'Too many tries. Wait one minute.',up_abierto:'Close the customer first.',resultado:'Choose Sale or No sale.',motivo:'Pick a reason.',forbidden:'This display is not authorized.',en_uso:'That PIN is taken. Choose another.',muy_facil:'Too easy. Choose another.',formato:'Use exactly 4 digits.',ya_tiene:'This name already has a PIN. Ask your manager to reset it.',no_roster:'Pick your name first.'};
   const say=(id,t,ok)=>{const e=$k(id);e.textContent=t||'';e.style.color=ok?'#6fe3a0':'#ff8a9b'};
   function arm(sec){clearTimeout(tm);tm=setTimeout(close,sec*1000)}
   function close(){clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false;kp.value='';kp.focus()}
@@ -184,19 +184,29 @@ window.addEventListener('load',function(){
   }
   function menu(){
     const e=who.estado,up=who.up;let b='';
-    if(up)b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
+    if(up)b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button><button type="button" class="x" id="kreg">Not a buyer — back to line</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
     else{
       ['break','lunch','admin','otro'].forEach(m=>{b+='<button type="button" class="r" data-a="ocupado" data-m="'+m+'">'+({break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other'})[m]+'</button>'});
     }
     bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+(up?'With a customer':'You are in line. Leaving the floor?')+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
     ko.classList.add('on');
-    bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
-      if(busy)return;busy=true;const q=await set(x.dataset.a,x.dataset.m,x.dataset.r);busy=false;
-      if(!q||q.error){$k('ker').textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
-      const T={disponible:'You are in line.',off:'You are clocked out.',ocupado:'Status saved.'};
-      pin='';done(q.nombre,x.dataset.a==='cerrar'?'Saved. You are back in line.':T[q.estado]||'Saved.');
-    });
-    bx.querySelector('#kc').onclick=close;arm(10);
+    function bind(){
+      bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
+        if(busy)return;busy=true;const q=await set(x.dataset.a,x.dataset.m,x.dataset.r);busy=false;
+        if(!q||q.error){$k('ker').textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
+        const T={disponible:'You are in line.',off:'You are clocked out.',ocupado:'Status saved.'};
+        let txt=x.dataset.a==='cerrar'?'Saved. You are back in line.':T[q.estado]||'Saved.';
+        if(x.dataset.a==='regreso')txt=q.conservo_lugar?'Back in line — you kept your place.':'Back in line — at the end of the line.';
+        pin='';done(q.nombre,txt);
+      });
+      const c=bx.querySelector('#kc');if(c)c.onclick=close;
+    }
+    const rg=bx.querySelector('#kreg');
+    if(rg)rg.onclick=()=>{
+      bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">Why are you coming back?</div><div class="acts"><button type="button" class="g" data-a="regreso" data-m="pago">Payment</button><button type="button" class="g" data-a="regreso" data-m="manager">Manager</button><button type="button" class="g" data-a="regreso" data-m="proveedor">Vendor</button><button type="button" class="g" data-a="regreso" data-m="otro">Other</button><button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
+      bind();arm(15);
+    };
+    bind();arm(10);
   }
   async function enroll(){
     if(busy)return;const rid=kn.value,p=kq.value.trim();
