@@ -121,7 +121,7 @@ async function load(){
 
 function render(){
   const p=S.personas, yo=S.yo;
-  $('hd').textContent=S.tienda;if(S.gerente&&!document.getElementById('mon')){const a=document.createElement('a');a.id='mon';a.href='board_monitor.html';a.textContent='📡 Floor monitor';a.style.cssText='display:inline-block;margin-left:12px;color:#fff;font-weight:700;font-size:14px;text-decoration:underline';$('hd').after(a)}
+  $('hd').textContent=S.tienda;if((S.gerente||S.tienda==='Euclid / Anaheim')&&!document.getElementById('mon')){const a=document.createElement('a');a.id='mon';a.href='board_monitor.html';a.textContent='📡 Floor monitor';a.style.cssText='display:inline-block;margin-left:12px;color:#fff;font-weight:700;font-size:14px;text-decoration:underline';$('hd').after(a)}
   const sig=S.siguiente;
   $('next').innerHTML=`<div class="k">${esc(T('Next up','Sigue'))}</div><div class="n" data-no-i18n>${sig?esc(sig.nombre):esc(T('Nobody available','Nadie disponible'))}</div><button class="btn gold" id="b-new">${esc(T('New customer','Cliente nuevo'))}</button>`;
   $('b-new').onclick=()=>pickSource({title:T('New customer','Cliente nuevo'),desc:sig?T('Goes to ','Le toca a ')+sig.nombre:T('Nobody is available yet.','Todavía no hay nadie disponible.'),go:(f,n)=>assign('cliente',f,n,null)});

@@ -4,158 +4,314 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1B3A6B">
+<meta name="theme-color" content="#050b16">
 <title>My Workspace — Floor monitor</title>
 <style>
-  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#5f6b7a;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  :root{--bg:#050b16;--bg2:#0b1830;--card:#0e1d36;--line:#1c3358;--tx:#e8f0ff;--mut:#8ea6cc;--g:#27e07a;--r:#ff4d5e;--b:#3aa0ff;--y:#ffc233;--n:#6b7a93}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink);font-size:16px}
-  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff}
-  header h1{font:700 20px Georgia,'Times New Roman',serif}
-  header p{font-size:14px;opacity:.85;margin-top:2px}
-  main{max-width:1180px;margin:0 auto;padding:14px 12px 80px}
-  .card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line),0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:14px}
-  .card h2{font:700 18px Georgia,serif;color:var(--navy);margin-bottom:6px}
-  .sub{font-size:15px;color:var(--gray);line-height:1.5;margin-bottom:10px;text-align:justify}
-  .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:radial-gradient(1200px 600px at 20% -10%,#12315f 0,var(--bg) 60%) fixed;color:var(--tx);font-size:16px;min-height:100vh}
+  header{padding:12px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:rgba(5,11,22,.7);backdrop-filter:blur(6px);position:sticky;top:0;z-index:20}
+  header h1{font:800 20px 'Segoe UI',Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase}
+  .livebadge{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;letter-spacing:.12em;color:var(--g)}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);animation:pulse 1.2s infinite}
+  .clock{margin-left:auto;font:700 22px 'Consolas',monospace;color:var(--y);text-shadow:0 0 12px rgba(255,194,51,.6)}
+  main{max-width:1320px;margin:0 auto;padding:12px 12px 90px}
+  .err{background:#3a1218;color:#ff9aa5;border-radius:10px;padding:10px 12px;margin-bottom:12px}
   .hide{display:none!important}
-  .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .chip{border:1.5px solid #cfd6e2;background:#fff;color:var(--navy);border-radius:999px;min-height:42px;padding:0 16px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
-  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--navy);color:#fff;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
-  .btn.alt{background:#fff;color:var(--navy);border:1.5px solid var(--navy)}
-  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
-  .kp>div{background:#F6F8FB;border-radius:12px;padding:12px 14px}
-  .kp b{display:block;font:700 24px Georgia,serif;color:var(--navy)}
-  .kp span{font-size:14px;color:var(--gray)}
-  .tw{overflow:auto;max-width:100%;max-height:75vh;-webkit-overflow-scrolling:touch}
-  table{width:100%;border-collapse:collapse;font-size:15px;min-width:640px}
-  th{background:#D6E4F7;color:var(--navy);text-align:right;padding:9px 11px;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:3}
-  td{padding:8px 11px;text-align:right;border-bottom:1px solid #eef1f6;white-space:nowrap}
-  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #e1e6ee}
-  th:first-child{background:#D6E4F7;z-index:4}
-  tr.tot td{font-weight:700;border-top:2px solid var(--navy);background:#FAFBFD}
-  tr.sh td{background:#EEF3FB;font-weight:700;color:var(--navy);text-align:left}
-  td.est{color:var(--gray);font-style:italic}
-  .up{color:var(--green);font-weight:700}.dn{color:var(--red);font-weight:700}
-  .bar{display:flex;align-items:center;gap:8px;font-size:15px;margin:5px 0}
-  .bar span.l{width:58px;font-weight:700}
-  .bar div{flex:1;background:#eef1f6;border-radius:6px;height:22px;position:relative}
-  .bar i{display:block;height:100%;border-radius:6px;background:var(--navy)}
-  .bar em{width:140px;font-style:normal;text-align:right}
-  .meth p,.meth li{font-size:16px;line-height:1.6;text-align:justify;margin-bottom:10px}
-  .meth h3{font:700 17px Georgia,serif;color:var(--navy);margin:14px 0 6px}
-  .meth ul,.meth ol{padding-left:22px}
-  .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;align-items:end}
-  label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px}
-  select,input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff}
-  @media print{header .no-print,.tabs,.chips,.btn{display:none!important}}
-  .seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px}
-  td.hi{background:#fff4dc;font-weight:700}
-  @media(max-width:600px){table{font-size:14.5px}}
-  .kp{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}.kp>div{padding:10px 12px!important}
-  #live{white-space:nowrap}
-  .kp>div.g b{color:var(--green)}.kp>div.r b{color:var(--red)}.kp>div.b b{color:#1F5FA8}.kp>div.n b{color:#6b7686}
-  .pill{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:700;font-size:14px;color:#fff}
-  .pill.g{background:#2E7D32}.pill.b{background:#1F5FA8}.pill.r{background:#C0392B}.pill.n{background:#8892a0}
-  tr.rr td{background:#FDECEA}
-  .warn{color:#b26a00;font-weight:700}.ok{color:var(--green);font-weight:700}
-  .hm td{padding:0;border:1px solid #fff;min-width:34px;height:30px;text-align:center;font-size:12.5px}
-  .hm td:first-child{padding:4px 10px;text-align:left;min-width:150px;height:auto;background:#fff}
+  .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+  .chip{border:1.5px solid var(--line);background:var(--card);color:var(--tx);border-radius:999px;min-height:42px;padding:0 16px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .chip.on{background:#173a72;border-color:var(--b);box-shadow:0 0 14px rgba(58,160,255,.45)}
+  .btn{min-height:42px;padding:0 16px;border-radius:10px;border:1.5px solid var(--b);background:transparent;color:var(--b);font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn:hover{background:rgba(58,160,255,.15)}
+  .card{background:linear-gradient(180deg,var(--card),#0a1630);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+  .card h2{font:700 17px 'Segoe UI',Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#bcd2f5;margin-bottom:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .card h2 .sp{flex:1}
+  .sub{font-size:14.5px;color:var(--mut);line-height:1.5;margin-bottom:10px;text-align:justify}
+  /* ticker */
+  .tape{overflow:hidden;white-space:nowrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#07122a;margin:10px 0;position:relative}
+  .tape .in{display:inline-block;padding:9px 0;animation:tape 60s linear infinite;font:700 15px 'Consolas',monospace}
+  .tape:hover .in{animation-play-state:paused}
+  .tape span{margin:0 26px}.tape .u{color:var(--g)}.tape .d{color:var(--r)}.tape .k{color:var(--y)}.tape .i{color:var(--b)}
+  /* KPIs */
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+  .kpi{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:linear-gradient(160deg,#0f2447,#0a1630);position:relative;overflow:hidden}
+  .kpi b{display:block;font:800 40px 'Segoe UI',Arial,sans-serif;line-height:1.05;font-variant-numeric:tabular-nums}
+  .kpi span{font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+  .kpi.g b{color:var(--g);text-shadow:0 0 16px rgba(39,224,122,.55)}.kpi.r b{color:var(--r);text-shadow:0 0 16px rgba(255,77,94,.55)}.kpi.b b{color:var(--b);text-shadow:0 0 16px rgba(58,160,255,.5)}.kpi.n b{color:#a9b6cc}.kpi.y b{color:var(--y);text-shadow:0 0 16px rgba(255,194,51,.5)}
+  .kpi.g{box-shadow:inset 0 -3px 0 var(--g)}.kpi.r{box-shadow:inset 0 -3px 0 var(--r)}.kpi.b{box-shadow:inset 0 -3px 0 var(--b)}.kpi.y{box-shadow:inset 0 -3px 0 var(--y)}
+  .kpi svg{position:absolute;right:6px;bottom:6px;opacity:.55}
+  .kpi.flash{animation:flash .9s}
+  .dl{font-size:12.5px;position:absolute;top:8px;right:10px;font-weight:800}
+  .dl.up{color:var(--g)}.dl.dn{color:var(--r)}
+  /* gauges */
+  .gauges{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+  .gauge{border:1px solid var(--line);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:14px;background:#0a1630}
+  .gauge .t{font-weight:800;letter-spacing:.05em}.gauge .s{color:var(--mut);font-size:14px}
+  /* seller tiles */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .tile{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:#0b1a33;position:relative;overflow:hidden;transition:transform .2s,box-shadow .3s}
+  .tile .led{position:absolute;top:12px;right:12px;width:14px;height:14px;border-radius:50%}
+  .tile .nm{font-weight:800;font-size:16px;padding-right:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tile .st{font:800 14px 'Segoe UI',sans-serif;letter-spacing:.07em;text-transform:uppercase;margin-top:4px}
+  .tile .tm{font:700 22px 'Consolas',monospace;margin-top:2px;font-variant-numeric:tabular-nums}
+  .tile .ft{font-size:13px;color:var(--mut);margin-top:4px;display:flex;justify-content:space-between;gap:6px}
+  .tile.g{border-color:rgba(39,224,122,.55);box-shadow:0 0 18px rgba(39,224,122,.18)}.tile.g .led{background:var(--g);box-shadow:0 0 12px var(--g);animation:pulse 1.4s infinite}.tile.g .st,.tile.g .tm{color:var(--g)}
+  .tile.b{border-color:rgba(58,160,255,.55);box-shadow:0 0 18px rgba(58,160,255,.18)}.tile.b .led{background:var(--b);box-shadow:0 0 12px var(--b);animation:pulse 2.2s infinite}.tile.b .st,.tile.b .tm{color:var(--b)}
+  .tile.r{border-color:rgba(255,77,94,.6);background:#1a0f1c}.tile.r .led{background:var(--r);box-shadow:0 0 12px var(--r);animation:blink 1s infinite}.tile.r .st,.tile.r .tm{color:var(--r)}
+  .tile.r.long{animation:alarm 1s infinite}.tile.r.long .led{animation:blink .4s infinite}
+  .tile.n{opacity:.6}.tile.n .led{background:var(--n)}.tile.n .st{color:var(--n)}
+  .tile.chg{animation:flash 1.1s}
+  .warn{color:var(--y);font-weight:700}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+  @keyframes blink{50%{opacity:.1}}
+  @keyframes flash{0%{box-shadow:0 0 0 0 rgba(255,255,255,.9)}100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+  @keyframes alarm{50%{background:#3a1220;box-shadow:0 0 26px rgba(255,77,94,.7)}}
+  @keyframes tape{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  /* controls */
+  .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+  label{display:block;font-size:13px;font-weight:700;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+  input[type=date],select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-height:42px;background:#0a1630;color:var(--tx);color-scheme:dark}
+  .tw{overflow:auto;max-width:100%;max-height:70vh;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+  th{background:#12284d;color:#bcd2f5;text-align:right;padding:8px 10px;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:3}
+  td{padding:7px 10px;text-align:right;border-bottom:1px solid #14284a;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#0d1d3a;z-index:2}th:first-child{background:#12284d;z-index:4}
+  tr.tot td{font-weight:800;border-top:2px solid var(--b);background:#102445}
+  .hm td{padding:0;border:1px solid #0a1630;min-width:34px;height:30px;text-align:center;font-size:12.5px;color:#fff}
+  .hm td:first-child{padding:4px 10px;text-align:left;min-width:130px;height:auto}
   .hm th{padding:6px 4px;font-size:13.5px;text-align:center}
-  .live{display:inline-block;width:10px;height:10px;border-radius:50%;background:#2E7D32;margin-right:6px;animation:p 1.6s infinite}
-  @keyframes p{50%{opacity:.25}}
+  .meth li{font-size:15px;line-height:1.55;color:var(--mut);margin:0 0 8px 20px;text-align:justify}.meth b{color:var(--tx)}
+  body.wall header,body.wall .tabs,body.wall .ctlcard{display:none}
+  body.wall .wallbar{display:flex}
+  .wallbar{display:none;justify-content:space-between;align-items:center;padding:10px 18px}
+  @media print{body{background:#fff;color:#000}}
 </style>
 <meta name="dh-i18n" content="off">
 <script src="dh-chrome.js" defer></script>
 <script src="dh-secure.js" defer></script>
 </head>
 <body>
-<header><h1>Floor monitor</h1><p>Who is active on the floor, who is on break or lunch, and who is clocked out — live from the Daniels Board.</p></header>
+<header><h1>Floor monitor</h1><span class="livebadge" id="lb"><span class="dot"></span>LIVE</span><button class="btn" id="b-wall">⛶ Wall display</button><div class="clock" id="clk"></div></header>
+<div class="wallbar"><div class="livebadge"><span class="dot"></span>FLOOR MONITOR · LIVE</div><div><button class="btn" id="b-exit">Exit wall display</button> <span class="clock" id="clk2"></span></div></div>
 <main>
   <div id="err" class="err hide" role="alert"></div>
   <div id="app" class="hide">
-    <div class="card"><div class="ctl"><div><label for="d">Day</label><input id="d" type="date"></div><div style="align-self:end"><button class="btn alt" id="b-t">Today</button></div><div id="live" style="align-self:end;font-size:14px;color:var(--gray)"></div></div><div class="chips" id="chips" style="margin-top:12px"></div></div>
-    <div class="kp" id="kp"></div>
-    <div class="card"><h2>Right now</h2><p class="sub" id="s-now"></p><div class="tw"><table id="t-now"></table></div></div>
-    <div class="card"><h2>Active salespeople by hour</h2><p class="sub">Average number of salespeople active in each hour (green) and on break, lunch or admin (red). Gold numbers = customers taken (ups) in that hour. “Active” means available in line or with a customer.</p><div id="ch"></div></div>
-    <div class="card"><h2>Who was on the floor, hour by hour</h2><p class="sub">Each cell is one hour. Green = active, red = on break, lunch or admin, grey = clocked out. Darker means more of that hour. Tap a cell for the minutes.</p><div class="tw"><table class="hm" id="t-hm"></table></div></div>
-    <div class="card meth"><h3>How to read this</h3><ul><li><b>Active (green)</b>: clocked in and available in line, or with a customer, be-back, payment customer or vendor.</li><li><b>Inactive (red)</b>: clocked in but on break, lunch, admin or other.</li><li><b>Clocked out (grey)</b>: not clocked in on the board.</li><li><b>Device</b>: “active now” means that person used the workspace on a device in the last 10 minutes. A person shown as active on the floor with no recent device activity is flagged, because they may have left the board open or forgotten to change their status.</li><li>Everything comes from what salespeople and managers tap on the Daniels Board, so the hour history starts the day the board is used.</li></ul></div>
+    <div class="tabs"><button class="chip on" data-v="live">Live floor</button><button class="chip" data-v="stats">Statistics &amp; downloads</button></div>
+    <div id="v-live">
+      <div class="chips" id="chips"></div>
+      <div class="tape"><div class="in" id="tape"></div></div>
+      <div class="kp" id="kp"></div>
+      <div class="gauges" id="gauges"></div>
+      <div class="card"><h2>On the floor <span class="sp"></span><span style="font-size:13px;color:var(--mut);text-transform:none;letter-spacing:0">Green = available · Blue = with customer · Red blinking = break / lunch / admin · Fast red = too long</span></h2><div class="grid" id="grid"></div></div>
+      <div class="card"><h2>Active salespeople by hour — today <span class="sp"></span><button class="btn" data-png="ch1">⬇ PNG</button></h2><div id="ch1"></div></div>
+    </div>
+    <div id="v-stats" class="hide">
+      <div class="card ctlcard"><div class="ctl"><div><label for="f">From</label><input id="f" type="date"></div><div><label for="t">To</label><input id="t" type="date"></div><button class="btn" data-p="7">7 days</button><button class="btn" data-p="14">14 days</button><button class="btn" data-p="30">30 days</button><button class="btn" data-p="90">90 days</button></div><div class="chips" id="schips"></div></div>
+      <div class="kp" id="skp"></div>
+      <div class="card"><h2>Average salespeople by hour of day <span class="sp"></span><button class="btn" data-png="s1">⬇ PNG</button></h2><p class="sub">Average number of salespeople active in each hour (green), on break, lunch or admin (red), with the average customers taken per hour as the gold line. This is the number to plan the schedule with.</p><div id="s1"></div></div>
+      <div class="card"><h2>Busiest hours — weekday × hour <span class="sp"></span><button class="btn" data-png="s2">⬇ PNG</button></h2><p class="sub">Average active salespeople for every weekday and hour. Darker green = more people on the floor. The number in each cell is customers taken per hour on average.</p><div class="tw" id="s2"></div></div>
+      <div class="card"><h2>Staffing model — how many salespeople each hour needs <span class="sp"></span><button class="btn" data-png="s4">⬇ PNG</button><button class="btn" data-csv="staff">⬇ CSV</button></h2><p class="sub">Uses queueing theory (the Erlang C model that call centers and retail chains use to schedule). For every hour it takes how many customers arrive and how long a salesperson spends with each one, then finds the smallest team that keeps the chance a customer has to wait for a free salesperson under the target.</p><div class="ctl" style="margin-bottom:10px"><div><label for="tw">Target: customers who wait</label><select id="tw"><option value="0.1">10% or fewer</option><option value="0.2" selected>20% or fewer</option><option value="0.3">30% or fewer</option></select></div></div><div id="s4"></div><div class="tw"><table id="t-st"></table></div></div>
+      <div class="card"><h2>Day by day <span class="sp"></span><button class="btn" data-png="s3">⬇ PNG</button><button class="btn" data-csv="day">⬇ CSV</button></h2><div id="s3"></div><div class="tw"><table id="t-day"></table></div></div>
+      <div class="card"><h2>By salesperson <span class="sp"></span><button class="btn" data-csv="sel">⬇ CSV</button></h2><p class="sub">Active hours, break and lunch time, customers taken and sales for the period. Ups per active hour compares how productive each hour on the floor was.</p><div class="tw"><table id="t-sel"></table></div></div>
+      <div class="card"><h2>By hour of day <span class="sp"></span><button class="btn" data-csv="hr">⬇ CSV</button></h2><div class="tw"><table id="t-hr"></table></div></div>
+      <div class="card"><h2>Raw data base <span class="sp"></span><button class="btn" data-csv="raw">⬇ Full hourly base (CSV)</button></h2><p class="sub">One row per day, hour and salesperson with minutes active, on break/lunch/admin and clocked out, plus customers taken and sales. Use it for any analysis in Excel or Infinity.</p></div>
+    </div>
+    <div class="card meth"><h2>How to read this</h2><ul><li><b>Active</b>: clocked in and available in line, or with a customer, be-back, payment customer or vendor.</li><li><b>Inactive</b>: clocked in but on break, lunch, admin or other. Blinks red; blinks fast when a break passes 20 minutes or a lunch passes 60.</li><li><b>Device</b>: a green dot means that person used the workspace on a device in the last 10 minutes. A yellow warning on an active person means no recent device activity: the board may be open but forgotten.</li><li>Everything comes from what salespeople and managers tap on the Daniels Board, so the history starts the day the board is used.</li></ul></div>
   </div>
 </main>
 <script src="dh-session.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const SH={'Euclid / Anaheim':'Euclid / Anaheim','Cerritos':'Cerritos','Chino':'Chino'};
-const MOT={break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other',cliente:'With customer',be_back:'With be-back',pago:'Payment customer',proveedor:'Vendor'};
+const STORES=['Euclid / Anaheim','Cerritos','Chino'];
+const MOT={break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other',cliente:'With customer',be_back:'With be-back',pago:'Payment',proveedor:'Vendor'};
 const SERV=['cliente','be_back','pago','proveedor'];
-let R=null,SEL={t:'ALL',d:null},TMR=null,BUSY=false;
+const LIM={break:20,lunch:60,admin:30,otro:30};
+const WD=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const hl=h=>(h%12||12)+(h<12?'a':'p');
+const nf=n=>Number(n).toLocaleString('en-US');
+let R=null,PREV=null,SEL={t:'ALL',d:null,v:'live'},BUSY=false,HIST=[],EVENTS=[],ST=null,SS={t:'ALL',f:null,to:null};
 const cls=p=>p.estado==='off'?'n':p.estado==='disponible'?'g':SERV.includes(p.motivo)?'b':'r';
 const lab=p=>p.estado==='off'?'Clocked out':p.estado==='disponible'?'Available':(MOT[p.motivo]||'Busy');
-function ago(iso){if(!iso)return '—';const s=Math.max(0,(Date.now()-Date.parse(iso))/1000),m=Math.floor(s/60);if(m<1)return 'just now';if(m<60)return m+' min';const h=Math.floor(m/60);if(h<48)return h+' h '+(m%60)+' min';return Math.floor(h/24)+' d'}
-function since(iso){if(!iso)return '—';const s=Math.max(0,(Date.now()-Date.parse(iso))/1000),m=Math.floor(s/60);return m<60?m+' min':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h'}
-const hl=h=>(h%12||12)+(h<12?'a':'p');
+const secs=iso=>iso?Math.max(0,Math.floor((Date.now()-Date.parse(iso))/1000)):0;
+const hms=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(x).padStart(2,'0')};
+function ago(iso){if(!iso)return '—';const m=Math.floor(secs(iso)/60);if(m<1)return 'just now';if(m<60)return m+' min ago';const h=Math.floor(m/60);return h<48?h+' h ago':Math.floor(h/24)+' d ago'}
+const pad=n=>String(n).padStart(2,'0');
+function tick(){const d=new Date(),t=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());$('clk').textContent=t;$('clk2').textContent=t;
+  document.querySelectorAll('[data-since]').forEach(e=>e.textContent=hms(secs(e.dataset.since)))}
+function countUp(el,to,suffix){const from=+el.dataset.v||0;el.dataset.v=to;if(from===to){el.textContent=to+(suffix||'');return}const t0=performance.now();(function f(t){const k=Math.min(1,(t-t0)/700),v=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));el.textContent=v+(suffix||'');if(k<1)requestAnimationFrame(f)})(t0)}
+function spark(arr,col){if(arr.length<2)return '';const mx=Math.max(1,...arr),w=90,h=26;const pts=arr.map((v,i)=>[i*w/(arr.length-1),h-2-(h-4)*v/mx]);return `<svg width="${w}" height="${h}"><polyline fill="none" stroke="${col}" stroke-width="2" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/></svg>`}
+async function api(fn,a){const r=await DH.rpcR(fn,a);if(!r||r.error)throw new Error(r&&r.error||'x');return r}
 async function load(){
   if(BUSY)return;BUSY=true;
-  try{const r=await DH.rpcR('board_monitor',{p_tienda:SEL.t==='ALL'?null:SEL.t,p_fecha:SEL.d});
-    if(!r||r.error){$('err').textContent=r&&r.error==='forbidden'?'You do not have access to this report.':'Could not load. Try again.';$('err').classList.remove('hide');BUSY=false;return}
-    R=r;if(!SEL.d)SEL.d=r.fecha;$('err').classList.add('hide');$('app').classList.remove('hide');render()}
-  catch(e){$('err').textContent='Could not load. Try again.';$('err').classList.remove('hide')}
+  try{R=await api('board_monitor',{p_tienda:SEL.t==='ALL'?null:SEL.t,p_fecha:null});$('err').classList.add('hide');$('app').classList.remove('hide');diff();render()}
+  catch(e){$('err').textContent=String(e.message)==='forbidden'?'You do not have access to this report.':'Could not load. Try again.';$('err').classList.remove('hide')}
   BUSY=false;
 }
+function diff(){
+  const cur={};R.personas.forEach(p=>cur[p.roster_id]=p);
+  if(PREV){for(const id in cur){const a=PREV[id],b=cur[id];if(a&&(a.estado!==b.estado||a.motivo!==b.motivo)){
+      const t=new Date(),tm=pad(t.getHours())+':'+pad(t.getMinutes());const c=cls(b);
+      EVENTS.unshift(`<span class="${c==='g'?'u':c==='r'?'d':c==='b'?'i':'k'}">${tm} ${esc(b.nombre.toUpperCase())} ${a?'▸':''} ${esc(lab(b).toUpperCase())}${c==='g'?' ▲':c==='r'?' ▼':''}</span>`);b._chg=1}}}
+  EVENTS=EVENTS.slice(0,25);PREV=cur;
+}
 function render(){
-  const today=R.fecha===R.hoy;$('d').value=R.fecha;
-  $('live').innerHTML=today?'<span class="live"></span>Live · refreshes every 15 s':'History for '+esc(R.fecha);
-  $('chips').innerHTML=(R.todas?['ALL'].concat(Object.keys(SH)):R.tiendas).map(x=>`<button class="chip${(R.todas?SEL.t===x:true)?' on':''}" data-t="${esc(x)}">${x==='ALL'?'All stores':esc(x)}</button>`).join('');
-  if(R.todas)$('chips').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SEL.t=b.dataset.t;load()});
+  const SELL=R.rol==='seller';document.querySelector('.tabs [data-v=stats]').classList.toggle('hide',SELL);
+  $('chips').innerHTML=(R.todas?['ALL'].concat(STORES):R.tiendas).map(x=>`<button class="chip${(R.todas?SEL.t===x:true)?' on':''}" data-t="${esc(x)}">${x==='ALL'?'All stores':esc(x)}</button>`).join('');
+  if(R.todas)$('chips').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SEL.t=b.dataset.t;PREV=null;load()});
   const P=R.personas,n=f=>P.filter(f).length;
-  const act=n(p=>cls(p)==='g'||cls(p)==='b'),av=n(p=>cls(p)==='g'),wc=n(p=>cls(p)==='b'),ina=n(p=>cls(p)==='r'),off=n(p=>cls(p)==='n'),dev=n(p=>p.disp_activos>0);
-  const tile=(c,v,l)=>`<div class="${c}"><b>${v}</b><span>${l}</span></div>`;
-  $('kp').innerHTML=tile('g',act,'Active on the floor')+tile('g',av,'Available in line')+tile('b',wc,'With a customer / other work')+tile('r',ina,'Inactive (break, lunch, admin)')+tile('n',off,'Clocked out')+tile('',dev+' of '+P.length,'Active on a device (last 10 min)');
-  $('s-now').textContent=(today?'Current status of every salesperson. ':'Status at the end of the day (current board). ')+P.length+' salespeople'+(SEL.t!=='ALL'&&R.todas?' at '+SEL.t:'')+'.';
-  let t='<tr><th>Salesperson</th><th>Store</th><th>Status</th><th>For</th><th>Device</th><th>Ups</th><th>Sales</th></tr>';
-  for(const p of P){const c=cls(p),stale=(c==='g'||c==='b')&&!(p.disp_activos>0);
-    const dv=!p.cuenta?'<span style="color:var(--gray)">No account</span>':p.disp_activos>0?'<span class="ok">● active now</span>':p.visto?`<span class="${stale?'warn':''}" style="${stale?'':'color:var(--gray)'}">○ last seen ${ago(p.visto)} ago${stale?' ⚠':''}</span>`:'<span style="color:var(--gray)">never logged in</span>';
-    t+=`<tr class="${c==='r'?'rr':''}"><td>${esc(p.nombre)}</td><td>${esc(p.tienda)}</td><td><span class="pill ${c}">${esc(lab(p))}</span></td><td>${p.desde&&p.estado!=='off'?since(p.desde):'—'}</td><td>${dv}</td><td>${p.ups}</td><td>${p.ventas}</td></tr>`}
-  $('t-now').innerHTML=t;
-  hours();
+  const A=n(p=>['g','b'].includes(cls(p))),AV=n(p=>cls(p)==='g'),WC=n(p=>cls(p)==='b'),IN=n(p=>cls(p)==='r'),OF=n(p=>cls(p)==='n'),DV=n(p=>p.disp_activos>0);
+  const ups=P.reduce((a,p)=>a+(+p.ups||0),0),ven=P.reduce((a,p)=>a+(+p.ventas||0),0);
+  HIST.push(A);HIST=HIST.slice(-40);
+  const k=(c,id,v,l,ex)=>`<div class="kpi ${c}" id="k-${id}"><b data-v="${(document.querySelector('#k-'+id+' b')||{dataset:{}}).dataset.v||0}">${v}</b><span>${l}</span>${ex||''}</div>`;
+  const prevA=ST?ST.A:A;
+  $('kp').innerHTML=k('g','a',A,'Active on the floor',spark(HIST,'#27e07a')+(A!==prevA?`<div class="dl ${A>prevA?'up':'dn'}">${A>prevA?'▲':'▼'} ${Math.abs(A-prevA)}</div>`:''))
+    +k('g','v',AV,'Available in line')+k('b','w',WC,'With customer / other work')+k('r','i',IN,'Inactive · break, lunch')+k('n','o',OF,'Clocked out')
+    +k('y','u',ups,'Customers taken today')+k('y','s',ven,'Sales today')+(SELL?'':k('b','d',DV,'On a device · last 10 min'));
+  const vals={a:A,v:AV,w:WC,i:IN,o:OF,u:ups,s:ven,d:DV};
+  for(const id in vals){const el=document.querySelector('#k-'+id+' b');if(el){el.dataset.v=ST?ST.vals[id]:0;countUp(el,vals[id])}}
+  if(ST)for(const id in vals)if(ST.vals[id]!==vals[id]){const e=$('k-'+id);e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}
+  ST={A,vals};
+  // gauges per store
+  const sts=[...new Set(P.map(p=>p.tienda))];
+  $('gauges').innerHTML=sts.map(s=>{const L=P.filter(p=>p.tienda===s),a=L.filter(p=>['g','b'].includes(cls(p))).length,i=L.filter(p=>cls(p)==='r').length,tot=L.filter(p=>cls(p)!=='n').length||1,r=30,c=2*Math.PI*r;
+    return `<div class="gauge"><svg width="76" height="76" viewBox="0 0 76 76"><circle cx="38" cy="38" r="${r}" fill="none" stroke="#14284a" stroke-width="9"/><circle cx="38" cy="38" r="${r}" fill="none" stroke="#27e07a" stroke-width="9" stroke-dasharray="${(c*a/tot).toFixed(1)} ${c}" transform="rotate(-90 38 38)" stroke-linecap="round" style="filter:drop-shadow(0 0 5px #27e07a)"/><circle cx="38" cy="38" r="${r-12}" fill="none" stroke="#ff4d5e" stroke-width="5" stroke-dasharray="${(2*Math.PI*(r-12)*i/tot).toFixed(1)} 999" transform="rotate(-90 38 38)"/><text x="38" y="44" text-anchor="middle" font-size="19" font-weight="800" fill="#e8f0ff">${a}</text></svg><div><div class="t">${esc(s)}</div><div class="s">${a} active · ${i} on break · ${L.length-L.filter(p=>cls(p)!=='n').length} out</div></div></div>`}).join('');
+  // tape
+  const sum=`<span class="k">ACTIVE ${A}/${P.length}</span><span class="u">AVAILABLE ${AV}</span><span class="i">WITH CUSTOMER ${WC}</span><span class="d">INACTIVE ${IN}</span><span class="k">UPS ${ups}</span><span class="k">SALES ${ven}</span>`;
+  const row=sum+EVENTS.join('')+P.filter(p=>cls(p)!=='n').map(p=>`<span class="${cls(p)==='g'?'u':cls(p)==='r'?'d':'i'}">${esc(p.nombre.toUpperCase())} ${esc(lab(p).toUpperCase())}</span>`).join('');
+  $('tape').innerHTML=row+row;
+  // tiles
+  const order=p=>({g:0,b:1,r:2,n:3})[cls(p)];
+  const S=[...P].sort((a,b)=>order(a)-order(b)||a.tienda.localeCompare(b.tienda)||a.nombre.localeCompare(b.nombre));
+  $('grid').innerHTML=S.map(p=>{const c=cls(p),lim=LIM[p.motivo],long=c==='r'&&lim&&secs(p.desde)>lim*60,stale=['g','b'].includes(c)&&!(p.disp_activos>0)&&p.cuenta;
+    return `<div class="tile ${c}${long?' long':''}${p._chg?' chg':''}"><span class="led"></span><div class="nm">${esc(p.nombre)}</div><div class="st">${esc(lab(p))}</div><div class="tm">${p.estado==='off'?'—':`<span data-since="${esc(p.desde||'')}">${hms(secs(p.desde))}</span>`}</div><div class="ft"><span>${R.todas&&SEL.t==='ALL'?esc(p.tienda):''}</span><span>${p.ups} ups · ${p.ventas} sales</span></div><div class="ft"><span>${!p.cuenta?'No account':p.disp_activos>0?'<span style="color:#27e07a">● device active</span>':`<span class="${stale?'warn':''}">○ ${p.visto?ago(p.visto):'never logged in'}${stale?' ⚠':''}</span>`}</span><span>${long?'<span class="warn">LONG '+esc(lab(p).toUpperCase())+'</span>':''}</span></div></div>`}).join('');
+  hourChart('ch1',R.horas.map(r=>({h:r[1],a:+r[4],i:+r[5]})),R.ups.map(r=>({h:r[1],n:+r[2]})),1);
 }
-function hours(){
-  const H=R.horas,U=R.ups;let lo=24,hi=-1;
-  H.forEach(r=>{if(+r[4]>0||+r[5]>0){lo=Math.min(lo,r[1]);hi=Math.max(hi,r[1])}});U.forEach(r=>{lo=Math.min(lo,r[1]);hi=Math.max(hi,r[1])});
-  if(hi<0){$('ch').innerHTML='<div class="sub">No activity recorded on the board for this day yet.</div>';$('t-hm').innerHTML='';return}
-  lo=Math.max(0,lo);const hrs=[];for(let h=lo;h<=hi;h++)hrs.push(h);
-  const A={},I={},UP={};hrs.forEach(h=>{A[h]=0;I[h]=0;UP[h]=0});
-  H.forEach(r=>{if(A[r[1]]!=null){A[r[1]]+=+r[4]/60;I[r[1]]+=+r[5]/60}});U.forEach(r=>{if(UP[r[1]]!=null)UP[r[1]]+=+r[2]});
-  const W=Math.max(300,$('ch').clientWidth||320),bw=Math.max(40,W/hrs.length),CW=Math.max(W,bw*hrs.length),Hh=300,pb=34,pt=34;
-  const mx=Math.max(1,...hrs.map(h=>A[h]+I[h]));let o='';
-  hrs.forEach((h,i)=>{const x=i*bw+bw*.15,w=bw*.7,ha=(Hh-pb-pt)*A[h]/mx,hi2=(Hh-pb-pt)*I[h]/mx,y1=Hh-pb-ha,y2=y1-hi2;
-    o+=`<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${w.toFixed(1)}" height="${ha.toFixed(1)}" fill="#2E7D32" rx="2"/>`;
-    if(I[h]>0.05)o+=`<rect x="${x.toFixed(1)}" y="${y2.toFixed(1)}" width="${w.toFixed(1)}" height="${hi2.toFixed(1)}" fill="#C0392B" rx="2"/>`;
-    if(A[h]>0.05)o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y1+Math.min(ha/2+5,ha-3)).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#fff">${A[h].toFixed(1)}</text>`;
-    if(I[h]>0.05&&hi2>16)o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y2+hi2/2+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${I[h].toFixed(1)}</text>`;
-    o+=`<text x="${(x+w/2).toFixed(1)}" y="${(Math.min(y2,y1)-8).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#8a6414">${UP[h]?UP[h]+' ups':''}</text>`;
-    o+=`<text x="${(x+w/2).toFixed(1)}" y="${Hh-12}" text-anchor="middle" font-size="14" fill="#5f6b7a">${hl(h)}</text>`});
-  $('ch').innerHTML=`<div style="overflow-x:auto"><svg width="${CW}" height="${Hh}" role="img" aria-label="Active salespeople by hour">${o}</svg></div><div class="sub" style="margin:4px 0 0">Green = average active · red = average on break, lunch or admin · gold = customers taken.</div>`;
-  // heatmap
-  const by={};H.forEach(r=>{const k=r[2];(by[k]=by[k]||{n:r[3],t:r[0],h:{}}).h[r[1]]={a:+r[4],i:+r[5],f:+r[6]}});
-  const rows=Object.values(by).sort((a,b)=>a.t<b.t?-1:a.t>b.t?1:a.n<b.n?-1:1);
-  let t='<tr><th style="text-align:left">Salesperson</th>'+hrs.map(h=>`<th>${hl(h)}</th>`).join('')+'</tr>',last='';
-  for(const r of rows){if(SEL.t==='ALL'&&R.todas&&r.t!==last){last=r.t;t+=`<tr class="sh"><td colspan="${hrs.length+1}">${esc(r.t)}</td></tr>`}
-    t+=`<tr><td>${esc(r.n)}</td>`+hrs.map(h=>{const c=r.h[h];if(!c)return '<td></td>';const tot=c.a+c.i+c.f;
-      let bg='#eef1f6',tx='';if(c.a>=c.i&&c.a>=c.f&&c.a>0){bg=`rgba(46,125,50,${(.25+.75*c.a/60).toFixed(2)})`}else if(c.i>=c.f&&c.i>0){bg=`rgba(192,57,43,${(.25+.75*c.i/60).toFixed(2)})`}else bg='#d7dce5';
-      return `<td style="background:${bg}" title="${esc(r.n)} ${hl(h)}: ${c.a} min active, ${c.i} min break/lunch/admin, ${c.f} min clocked out">${c.a>0&&c.a<60?Math.round(c.a):''}</td>`}).join('')+'</tr>'}
-  $('t-hm').innerHTML=rows.length?t:'';
+/* ---------- charts ---------- */
+function hourChart(id,H,U,days){
+  let lo=24,hi=-1;H.forEach(r=>{if(r.a>0||r.i>0){lo=Math.min(lo,r.h);hi=Math.max(hi,r.h)}});U.forEach(r=>{lo=Math.min(lo,r.h);hi=Math.max(hi,r.h)});
+  if(hi<0){$(id).innerHTML='<div class="sub">No activity recorded for this selection yet.</div>';return}
+  const hrs=[];for(let h=lo;h<=hi;h++)hrs.push(h);const A={},I={},UP={};hrs.forEach(h=>{A[h]=0;I[h]=0;UP[h]=0});
+  H.forEach(r=>{if(A[r.h]!=null){A[r.h]+=r.a/60/days;I[r.h]+=r.i/60/days}});U.forEach(r=>{if(UP[r.h]!=null)UP[r.h]+=r.n/days});
+  const W=Math.max(300,$(id).clientWidth||320),bw=Math.max(44,W/hrs.length),CW=Math.max(W,bw*hrs.length),Hh=320,pb=34,pt=36,mx=Math.max(1,...hrs.map(h=>A[h]+I[h])),mu=Math.max(1,...hrs.map(h=>UP[h]));
+  let o=`<rect width="${CW}" height="${Hh}" fill="#0a1630"/>`;
+  for(let g=0;g<=4;g++){const y=Hh-pb-(Hh-pb-pt)*g/4;o+=`<line x1="0" x2="${CW}" y1="${y}" y2="${y}" stroke="#14284a"/><text x="4" y="${y-3}" font-size="12" fill="#8ea6cc">${(mx*g/4).toFixed(1)}</text>`}
+  const pts=[];
+  hrs.forEach((h,i)=>{const x=i*bw+bw*.18,w=bw*.64,ha=(Hh-pb-pt)*A[h]/mx,hi2=(Hh-pb-pt)*I[h]/mx,y1=Hh-pb-ha,y2=y1-hi2;
+    o+=`<rect x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${w.toFixed(1)}" height="${ha.toFixed(1)}" fill="#27e07a" rx="3"/>`;
+    if(I[h]>.04)o+=`<rect x="${x.toFixed(1)}" y="${y2.toFixed(1)}" width="${w.toFixed(1)}" height="${hi2.toFixed(1)}" fill="#ff4d5e" rx="3"/>`;
+    if(A[h]>.04&&ha>16)o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y1+ha/2+5).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="700" fill="#04200f">${A[h].toFixed(1)}</text>`;
+    if(I[h]>.04&&hi2>16)o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y2+hi2/2+5).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">${I[h].toFixed(1)}</text>`;
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${Hh-12}" text-anchor="middle" font-size="14" fill="#8ea6cc">${hl(h)}</text>`;
+    pts.push([x+w/2,Hh-pb-(Hh-pb-pt)*UP[h]/mu,UP[h]])});
+  o+=`<polyline fill="none" stroke="#ffc233" stroke-width="3" points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}"/>`+pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="#ffc233"/><text x="${p[0].toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#ffc233">${p[2]?(days>1?p[2].toFixed(1):p[2]):''}</text>`).join('');
+  $(id).innerHTML=`<div style="overflow-x:auto"><svg width="${CW}" height="${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif">${o}</svg></div><div class="sub" style="margin:6px 0 0">Green = average active salespeople · red = average on break, lunch or admin · gold = customers taken per hour.</div>`;
 }
+/* ---------- stats ---------- */
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+async function loadStats(){
+  if(!SS.f){const d=new Date(),f=new Date();f.setDate(d.getDate()-13);SS.f=iso(f);SS.to=iso(d)}
+  $('f').value=SS.f;$('t').value=SS.to;
+  try{ST=null;const r=await api('board_stats',{p_tienda:SS.t==='ALL'?null:SS.t,p_desde:SS.f,p_hasta:SS.to});window.SD=r;statsRender()}
+  catch(e){$('err').textContent='Could not load statistics. Try again.';$('err').classList.remove('hide')}
+}
+function statsRender(){
+  const r=window.SD;$('err').classList.add('hide');
+  $('schips').innerHTML=(r.todas?['ALL'].concat(STORES):r.tiendas).map(x=>`<button class="chip${(r.todas?SS.t===x:true)?' on':''}" data-t="${esc(x)}">${x==='ALL'?'All stores':esc(x)}</button>`).join('');
+  if(r.todas)$('schips').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{SS.t=b.dataset.t;loadStats()});
+  const H=r.horas.map(x=>({f:x[0],h:x[1],t:x[2],id:x[3],n:x[4],a:+x[5],i:+x[6],o:+x[7]})),U=r.ups.map(x=>({f:x[0],h:x[1],t:x[2],id:x[3],u:+x[4],v:+x[5]}));
+  const dates=[...new Set(H.filter(x=>x.a>0).map(x=>x.f))].sort(),nd=Math.max(1,dates.length);
+  const aMin=H.reduce((a,x)=>a+x.a,0),iMin=H.reduce((a,x)=>a+x.i,0),tU=U.reduce((a,x)=>a+x.u,0),tV=U.reduce((a,x)=>a+x.v,0);
+  const ids=new Set(H.filter(x=>x.a>0).map(x=>x.id));
+  const kp=(c,v,l)=>`<div class="kpi ${c}"><b>${v}</b><span>${l}</span></div>`;
+  $('skp').innerHTML=kp('b',dates.length,'Days with activity')+kp('g',(aMin/60/nd).toFixed(1),'Active salesperson-hours / day')+kp('r',(iMin/60/nd).toFixed(1),'Break · lunch hours / day')+kp('y',nf(tU),'Customers taken')+kp('y',nf(tV),'Sales')+kp('g',aMin?(tU/(aMin/60)).toFixed(2):'—','Customers per active hour')+kp('r',(aMin+iMin)?(100*iMin/(aMin+iMin)).toFixed(0)+'%':'—','Time on break · lunch (shrinkage)');
+  hourChart('s1',H.map(x=>({h:x.h,a:x.a,i:x.i})),U.map(x=>({h:x.h,n:x.u})),nd);
+  // heatmap weekday x hour
+  const wd=s=>{const d=new Date(s+'T12:00:00');return (d.getDay()+6)%7};
+  const cnt=[0,0,0,0,0,0,0];dates.forEach(f=>cnt[wd(f)]++);
+  const M={},MU={};let lo=24,hi=-1;
+  H.forEach(x=>{if(x.a>0){const k=wd(x.f)+'|'+x.h;M[k]=(M[k]||0)+x.a/60;lo=Math.min(lo,x.h);hi=Math.max(hi,x.h)}});
+  U.forEach(x=>{const k=wd(x.f)+'|'+x.h;MU[k]=(MU[k]||0)+x.u});
+  if(hi<0){$('s2').innerHTML='<div class="sub">No activity recorded for this period.</div>';$('s3').innerHTML='';$('t-day').innerHTML='';$('t-sel').innerHTML='';$('t-hr').innerHTML='';return}
+  const hrs=[];for(let h=lo;h<=hi;h++)hrs.push(h);let mxv=0;for(const k in M){const d=cnt[+k.split('|')[0]]||1;mxv=Math.max(mxv,M[k]/d)}
+  const cw=46,ch=34,lw=60,hh=28,SW=lw+hrs.length*cw,SH=hh+7*ch;let o=`<rect width="${SW}" height="${SH}" fill="#0a1630"/>`;
+  hrs.forEach((h,i)=>o+=`<text x="${lw+i*cw+cw/2}" y="19" text-anchor="middle" font-size="13" fill="#8ea6cc">${hl(h)}</text>`);
+  WD.forEach((d,j)=>{o+=`<text x="8" y="${hh+j*ch+ch/2+5}" font-size="14" fill="#bcd2f5" font-weight="700">${d}</text>`;
+    hrs.forEach((h,i)=>{const k=j+'|'+h,dd=cnt[j]||1,v=(M[k]||0)/dd,u=(MU[k]||0)/dd;const al=v?(.18+.82*v/mxv):0;
+      o+=`<rect x="${lw+i*cw+1}" y="${hh+j*ch+1}" width="${cw-2}" height="${ch-2}" rx="4" fill="${v?`rgba(39,224,122,${al.toFixed(2)})`:'#101f3b'}"><title>${d} ${hl(h)}: ${v.toFixed(1)} active salespeople, ${u.toFixed(1)} customers/hour</title></rect>`;
+      if(v)o+=`<text x="${lw+i*cw+cw/2}" y="${hh+j*ch+ch/2-1}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${al>.55?'#04200f':'#e8f0ff'}">${v.toFixed(1)}</text><text x="${lw+i*cw+cw/2}" y="${hh+j*ch+ch/2+12}" text-anchor="middle" font-size="10.5" fill="${al>.55?'#0b3a1c':'#ffc233'}">${u?u.toFixed(1)+' ups':''}</text>`})});
+  $('s2').innerHTML=`<svg width="${SW}" height="${SH}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif">${o}</svg>`;
+  // staffing model (Erlang C)
+  {const tw=+$('tw').value||0.2;
+   const ec=(A,c)=>{if(c<=A)return 1;let sum=1,term=1;for(let k=1;k<c;k++){term*=A/k;sum+=term}term*=A/c;const top=term*c/(c-A);return top/(sum+top)};
+   const HU={};U.forEach(x=>{const h=HU[x.h]=HU[x.h]||{n:0,hm:0,hn:0};h.n+=x.u;h.hm+=+(x.hm||0);h.hn+=+(x.hn||0)});
+   const HA={};H.forEach(x=>{HA[x.h]=(HA[x.h]||0)+x.a/60/nd});
+   let tN=0,tHM=0,tHN=0;for(const h in HU){tN+=HU[h].n;tHM+=HU[h].hm;tHN+=HU[h].hn}
+   const aht0=tHN?tHM/tHN:25;
+   const sh=[];for(let h=lo;h<=hi;h++){const u=HU[h]||{n:0,hm:0,hn:0},lam=u.n/nd,aht=u.hn>=5?u.hm/u.hn:aht0,A=lam*aht/60,c=HA[h]||0;
+     let rec=0;if(A>0){rec=Math.max(1,Math.floor(A)+1);while(ec(A,rec)>tw&&rec<80)rec++}
+     sh.push({h,lam,aht,A,c,rec,u:A&&c?A/c:0,pw:A&&c>=1?ec(A,Math.max(1,Math.round(c))):0,gap:rec-c})}
+   const W=Math.max(300,$('s4').clientWidth||320),bw=Math.max(46,W/sh.length),CW=Math.max(W,bw*sh.length),Hh=300,pb=34,pt=30,mx=Math.max(1,...sh.map(x=>Math.max(x.c,x.rec)));
+   let g=`<rect width="${CW}" height="${Hh}" fill="#0a1630"/>`;
+   sh.forEach((x,i)=>{const xx=i*bw+bw*.18,w=bw*.64,h=(Hh-pb-pt)*x.c/mx,col=x.gap>0.75?'#ff4d5e':x.gap<-0.75?'#3aa0ff':'#27e07a';
+     g+=`<rect x="${xx.toFixed(1)}" y="${(Hh-pb-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" rx="3"/><text x="${(xx+w/2).toFixed(1)}" y="${(Hh-pb-h+17).toFixed(1)}" text-anchor="middle" font-size="13.5" font-weight="700" fill="#04200f">${x.c?x.c.toFixed(1):''}</text><text x="${(xx+w/2).toFixed(1)}" y="${Hh-12}" text-anchor="middle" font-size="14" fill="#8ea6cc">${hl(x.h)}</text>`;
+     const y=Hh-pb-(Hh-pb-pt)*x.rec/mx;g+=`<line x1="${(xx-3).toFixed(1)}" x2="${(xx+w+3).toFixed(1)}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#ffc233" stroke-width="4"/><text x="${(xx+w/2).toFixed(1)}" y="${(y-7).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffc233">${x.rec||''}</text>`});
+   $('s4').innerHTML=`<div style="overflow-x:auto"><svg width="${CW}" height="${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif">${g}</svg></div><div class="sub" style="margin:6px 0 8px">Bars = average salespeople active (red = fewer than needed, blue = more than needed, green = about right) · gold mark = recommended team. Average time with a customer: ${aht0.toFixed(0)} min.</div>`;
+   let t='<tr><th>Hour</th><th>Customers / hour</th><th>Min with customer</th><th>Workload (erlangs)</th><th>Avg active</th><th>Busy %</th><th>Needed</th><th>Gap</th></tr>';
+   for(const x of sh)t+=`<tr><td>${hl(x.h)}</td><td>${x.lam.toFixed(1)}</td><td>${x.aht.toFixed(0)}</td><td>${x.A.toFixed(1)}</td><td>${x.c.toFixed(1)}</td><td>${x.c?Math.round(100*x.u)+'%':'—'}</td><td>${x.rec||'—'}</td><td style="color:${x.gap>0.75?'#ff4d5e':x.gap<-0.75?'#3aa0ff':'#27e07a'};font-weight:800">${x.rec?(x.gap>0?'+':'')+x.gap.toFixed(1):'—'}</td></tr>`;
+   $('t-st').innerHTML=t;window.ROWS=window.ROWS||{};ROWS.staff=[['Hour','Customers per hour','Minutes with customer','Workload erlangs','Avg active salespeople','Busy %','Needed (target wait '+Math.round(tw*100)+'%)','Gap'],...sh.map(x=>[x.h+':00',x.lam.toFixed(2),x.aht.toFixed(1),x.A.toFixed(2),x.c.toFixed(2),x.c?(100*x.u).toFixed(0):'',x.rec,x.rec?x.gap.toFixed(2):''])]}
+  // by day
+  const D={};dates.forEach(f=>D[f]={a:0,i:0,u:0,v:0,ids:new Set()});
+  H.forEach(x=>{const d=D[x.f];if(d){d.a+=x.a;d.i+=x.i;if(x.a>0)d.ids.add(x.id)}});U.forEach(x=>{const d=D[x.f];if(d){d.u+=x.u;d.v+=x.v}});
+  const dl=dates.map(f=>({f,wd:WD[wd(f)],sp:D[f].ids.size,ah:D[f].a/60,ih:D[f].i/60,u:D[f].u,v:D[f].v}));
+  const W=Math.max(300,$('s3').clientWidth||320),bw=Math.max(34,W/dl.length),CW=Math.max(W,bw*dl.length),Hh=260,pb=44,pt=26,mx=Math.max(1,...dl.map(x=>x.ah));
+  let g=`<rect width="${CW}" height="${Hh}" fill="#0a1630"/>`;
+  dl.forEach((x,i)=>{const xx=i*bw+bw*.18,w=bw*.64,h=(Hh-pb-pt)*x.ah/mx;g+=`<rect x="${xx.toFixed(1)}" y="${(Hh-pb-h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#27e07a" rx="3"/><text x="${(xx+w/2).toFixed(1)}" y="${(Hh-pb-h-6).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#bcd2f5">${x.ah.toFixed(0)}h</text><text x="${(xx+w/2).toFixed(1)}" y="${Hh-24}" text-anchor="middle" font-size="12" fill="#8ea6cc">${x.f.slice(5).replace('-','/')}</text><text x="${(xx+w/2).toFixed(1)}" y="${Hh-9}" text-anchor="middle" font-size="12" fill="#6b7a93">${x.wd}</text>`});
+  $('s3').innerHTML=`<div style="overflow-x:auto"><svg width="${CW}" height="${Hh}" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI,Arial,sans-serif">${g}</svg></div><div class="sub" style="margin:6px 0 8px">Bars = salesperson-hours active that day.</div>`;
+  let t='<tr><th>Day</th><th>Salespeople</th><th>Active hours</th><th>Break · lunch hours</th><th>Customers</th><th>Sales</th><th>Customers / active hr</th></tr>';
+  for(const x of dl)t+=`<tr><td>${x.f} ${x.wd}</td><td>${x.sp}</td><td>${x.ah.toFixed(1)}</td><td>${x.ih.toFixed(1)}</td><td>${x.u}</td><td>${x.v}</td><td>${x.ah?(x.u/x.ah).toFixed(2):'—'}</td></tr>`;
+  t+=`<tr class="tot"><td>Total / average</td><td>${(dl.reduce((a,x)=>a+x.sp,0)/dl.length).toFixed(1)} avg</td><td>${(aMin/60).toFixed(1)}</td><td>${(iMin/60).toFixed(1)}</td><td>${tU}</td><td>${tV}</td><td>${aMin?(tU/(aMin/60)).toFixed(2):'—'}</td></tr>`;$('t-day').innerHTML=t;ROWS=window.ROWS=Object.assign(window.ROWS||{},{day:[['Date','Weekday','Salespeople','Active hours','Break/lunch hours','Customers','Sales','Customers per active hour'],...dl.map(x=>[x.f,x.wd,x.sp,x.ah.toFixed(2),x.ih.toFixed(2),x.u,x.v,x.ah?(x.u/x.ah).toFixed(2):''])]});
+  // by seller
+  const S={};H.forEach(x=>{const s=S[x.id]=S[x.id]||{n:x.n,t:x.t,a:0,i:0,u:0,v:0,days:new Set()};s.a+=x.a;s.i+=x.i;if(x.a>0)s.days.add(x.f)});U.forEach(x=>{const s=S[x.id];if(s){s.u+=x.u;s.v+=x.v}});
+  const sl=Object.values(S).filter(s=>s.a>0||s.u>0).sort((a,b)=>b.a-a.a);
+  t='<tr><th>Salesperson</th><th>Store</th><th>Days</th><th>Active hours</th><th>Break · lunch hours</th><th>Customers</th><th>Sales</th><th>Close %</th><th>Ups / active hr</th></tr>';
+  for(const s of sl)t+=`<tr><td>${esc(s.n)}</td><td>${esc(s.t)}</td><td>${s.days.size}</td><td>${(s.a/60).toFixed(1)}</td><td>${(s.i/60).toFixed(1)}</td><td>${s.u}</td><td>${s.v}</td><td>${s.u?(100*s.v/s.u).toFixed(0)+'%':'—'}</td><td>${s.a?(s.u/(s.a/60)).toFixed(2):'—'}</td></tr>`;
+  t+=`<tr class="tot"><td>Total</td><td></td><td></td><td>${(aMin/60).toFixed(1)}</td><td>${(iMin/60).toFixed(1)}</td><td>${tU}</td><td>${tV}</td><td>${tU?(100*tV/tU).toFixed(0)+'%':'—'}</td><td>${aMin?(tU/(aMin/60)).toFixed(2):'—'}</td></tr>`;$('t-sel').innerHTML=t;
+  ROWS.sel=[['Salesperson','Store','Days','Active hours','Break/lunch hours','Customers','Sales','Close %','Ups per active hour'],...sl.map(s=>[s.n,s.t,s.days.size,(s.a/60).toFixed(2),(s.i/60).toFixed(2),s.u,s.v,s.u?(100*s.v/s.u).toFixed(1):'',s.a?(s.u/(s.a/60)).toFixed(2):''])];
+  // by hour
+  const HR={};H.forEach(x=>{const h=HR[x.h]=HR[x.h]||{a:0,i:0,u:0,v:0};h.a+=x.a;h.i+=x.i});U.forEach(x=>{const h=HR[x.h]=HR[x.h]||{a:0,i:0,u:0,v:0};h.u+=x.u;h.v+=x.v});
+  const hk=Object.keys(HR).map(Number).sort((a,b)=>a-b);
+  t='<tr><th>Hour</th><th>Avg active salespeople</th><th>Avg on break · lunch</th><th>Customers / day</th><th>Customers per active salesperson</th></tr>';
+  for(const h of hk){const x=HR[h],a=x.a/60/nd;t+=`<tr><td>${hl(h)}</td><td>${a.toFixed(1)}</td><td>${(x.i/60/nd).toFixed(1)}</td><td>${(x.u/nd).toFixed(1)}</td><td>${a?(x.u/nd/a).toFixed(2):'—'}</td></tr>`}
+  $('t-hr').innerHTML=t;ROWS.hr=[['Hour','Avg active salespeople','Avg on break/lunch','Customers per day','Customers per active salesperson'],...hk.map(h=>{const x=HR[h],a=x.a/60/nd;return [h+':00',a.toFixed(2),(x.i/60/nd).toFixed(2),(x.u/nd).toFixed(2),a?(x.u/nd/a).toFixed(2):'']})];
+  // raw
+  const UK={};U.forEach(x=>UK[x.f+'|'+x.h+'|'+x.id]=x);
+  ROWS.raw=[['Date','Hour','Store','Salesperson','Active minutes','Break/lunch/admin minutes','Clocked-out minutes','Customers','Sales'],...H.map(x=>{const u=UK[x.f+'|'+x.h+'|'+x.id]||{u:0,v:0};return [x.f,x.h,x.t,x.n,x.a,x.i,x.o,u.u,u.v]})];
+}
+/* ---------- downloads ---------- */
+function dlBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function csv(name){const rows=(window.ROWS||{})[name];if(!rows)return;const q=v=>{v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  dlBlob(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'floor-monitor-'+name+'-'+SS.f+'_to_'+SS.to+'.csv')}
+function png(id){const svg=document.querySelector('#'+id+' svg');if(!svg){alert('Nothing to download yet.');return}
+  const w=+svg.getAttribute('width'),h=+svg.getAttribute('height'),x=new XMLSerializer().serializeToString(svg),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);g.drawImage(img,0,0);c.toBlob(b=>dlBlob(b,'floor-monitor-'+id+'-'+iso(new Date())+'.png'))};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)}
+/* ---------- wiring ---------- */
+function view(v){SEL.v=v;$('v-live').classList.toggle('hide',v!=='live');$('v-stats').classList.toggle('hide',v!=='stats');document.querySelectorAll('.tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='stats')loadStats();else{PREV=null;load()}}
 (function(){
   if(!DH.token()){location.href='index.html';return}
-  $('d').onchange=()=>{SEL.d=$('d').value||null;load()};
-  $('b-t').onclick=()=>{SEL.d=null;load()};
-  load();
-  setInterval(()=>{if(!document.hidden&&R&&R.fecha===R.hoy)load()},15000);
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
-  window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>R&&hours(),150)});
+  document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v)};
+  document.body.addEventListener('click',e=>{const p=e.target.closest('[data-png]'),c=e.target.closest('[data-csv]'),q=e.target.closest('[data-p]');
+    if(p)png(p.dataset.png);else if(c)csv(c.dataset.csv);else if(q){const d=new Date(),f=new Date();f.setDate(d.getDate()-(+q.dataset.p-1));SS.f=iso(f);SS.to=iso(d);loadStats()}});
+  $('tw').onchange=()=>{if(window.SD)statsRender()};
+  $('f').onchange=()=>{SS.f=$('f').value;loadStats()};$('t').onchange=()=>{SS.to=$('t').value;loadStats()};
+  $('b-wall').onclick=()=>{document.body.classList.add('wall');view('live');try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}};
+  $('b-exit').onclick=()=>{document.body.classList.remove('wall');try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+  setInterval(tick,1000);tick();load();
+  setInterval(()=>{if(!document.hidden&&SEL.v==='live')load()},10000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&SEL.v==='live')load()});
+  window.addEventListener('resize',()=>{clearTimeout(window._rz);window._rz=setTimeout(()=>{if(R&&SEL.v==='live')render();else if(window.SD)statsRender()},200)});
 })();
 </script>
 </body>
