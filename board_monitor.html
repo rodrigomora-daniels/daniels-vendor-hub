@@ -212,7 +212,7 @@ window.addEventListener('load',function(){
     ovLoad()}
   async function ovLoad(){
     let r;try{r=await call('board_wall')}catch(e){return}
-    if(!r||!r.personas||!ovT)return;
+    if(!r||!r.personas||ovT===null)return;
     const P=r.personas,inl=P.filter(x=>x.estado==='disponible').sort((a,b)=>String(a.fila).localeCompare(String(b.fila))),rest=P.filter(x=>x.estado!=='disponible');
     const stl=x=>x.estado==='off'?'Not in line':x.motivo==='cliente'||x.motivo==='be_back'?'With customer':'Out';
     const html='<h2>Override — '+esc(who.nombre)+'</h2><div class="sb">Drag a name, or use ▲ ▼, to reorder the line. Log out when you finish.</div>'
@@ -231,7 +231,7 @@ window.addEventListener('load',function(){
     });
   }
   function ovStart(){
-    ovT='';clearTimeout(tm);ko.classList.add('on','ovr');
+    ovT='';clearTimeout(tm);ko.classList.add('on','ovr');bx.innerHTML='<h2>Override — '+esc(who.nombre)+'</h2><div class="sb">Loading the line…</div>';
     if(!document.getElementById('kolo')){const b=document.createElement('button');b.id='kolo';b.className='lo';b.type='button';b.textContent='LOG OUT';b.onclick=ovLogout;ko.appendChild(b)}
     ovLoad();clearInterval(ovPoll);ovPoll=setInterval(()=>{if(ovT!==null)ovLoad()},3000);ovBump();
   }
