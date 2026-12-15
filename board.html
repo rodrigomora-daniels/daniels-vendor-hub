@@ -138,7 +138,7 @@ function render(){
     else if(yo.up_id){const tipo=yo.motivo; big=T('Not available — ','No disponible — ')+motL(tipo);sub=T('For ','Desde hace ')+dur(yo.desde);
       btns=(tipo==='cliente'||tipo==='be_back')?`<button class="btn g" data-a="close" data-r="venta">${esc(T('Sale','Venta'))}</button><button class="btn r" data-a="close" data-r="look">${esc(T('No sale (Look)','Sin venta (Look)'))}</button>`:`<button class="btn g" data-a="close" data-r="">${esc(T('Done','Terminé'))}</button>`}
     else{big=T('Not available — ','No disponible — ')+motL(yo.motivo);sub=T('For ','Desde hace ')+dur(yo.desde);btns=`<button class="btn g" data-a="disp">${esc(T('I’m back','Ya regresé'))}</button>`}
-    if(!S.gerente){btns='';sub=(sub?sub+' · ':'')+T('Change your status at the kiosk with your PIN.','Cambia tu estado en el kiosco con tu PIN.')}
+    if(!S.gerente){btns='';sub=(sub?sub+' · ':'')+T('Enter your PIN at the kiosk to get in line.','Pon tu PIN en el kiosco para entrar a la fila.')}
     mc.innerHTML=`<div class="card me ${cls}"><div class="big" data-no-i18n>${esc(big)}</div><div class="sub" data-no-i18n>${esc(sub)}</div><div class="row">${btns}</div></div>`;
     mc.querySelectorAll('button').forEach(b=>b.onclick=()=>mine(b.dataset));
     ac.innerHTML=(yo.estado==='disponible')?`<button class="btn ghost" id="b-bb">${esc(T('Be-back (returning customer)','Be-back (cliente que regresa)'))}</button><button class="btn ghost" id="b-pay">${esc(T('Payment customer','Cliente de pago'))}</button><button class="btn ghost" id="b-ven">${esc(T('Vendor / solicitor','Proveedor / solicitante'))}</button>`:'';

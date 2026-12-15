@@ -187,9 +187,8 @@ window.addEventListener('load',function(){
     if(up)b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
     else{
       ['break','lunch','admin','otro'].forEach(m=>{b+='<button type="button" class="r" data-a="ocupado" data-m="'+m+'">'+({break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other'})[m]+'</button>'});
-      b+='<button type="button" class="x" data-a="off">Clock out</button>';
     }
-    bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+(up?'With a customer':'You are in line. What next?')+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
+    bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+(up?'With a customer':'You are in line. Leaving the floor?')+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
     ko.classList.add('on');
     bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
       if(busy)return;busy=true;const q=await set(x.dataset.a,x.dataset.m,x.dataset.r);busy=false;
@@ -197,7 +196,7 @@ window.addEventListener('load',function(){
       const T={disponible:'You are in line.',off:'You are clocked out.',ocupado:'Status saved.'};
       pin='';done(q.nombre,x.dataset.a==='cerrar'?'Saved. You are back in line.':T[q.estado]||'Saved.');
     });
-    bx.querySelector('#kc').onclick=close;arm(15);
+    bx.querySelector('#kc').onclick=close;arm(10);
   }
   async function enroll(){
     if(busy)return;const rid=kn.value,p=kq.value.trim();
