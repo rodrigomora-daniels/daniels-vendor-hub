@@ -105,7 +105,7 @@
   body.wallkey #ks{display:block}body.wallkey main,body.wallkey .wallbar{margin-left:260px}
   #ks h3{margin:0 0 10px;font-size:20px}#ks label{display:block;margin:12px 0 4px;font-size:14px;color:#9fb0c8}
   #ks input,#ks select{width:100%;box-sizing:border-box;font:700 24px Segoe UI,Arial,sans-serif;padding:12px;border-radius:10px;border:1.5px solid #2c4a7c;background:#12233f;color:#fff;letter-spacing:.3em;text-align:center}
-  #ks select{font-size:17px;letter-spacing:0;text-align:left}#ks input#kq{font-size:20px;letter-spacing:.2em}
+  #ks .kl{max-height:300px;overflow:auto;border:1.5px solid #2c4a7c;border-radius:10px;background:#12233f;padding:4px;font-size:15px;color:#9fb0c8}#ks .kl button{display:block;width:100%;text-align:left;font:600 17px Segoe UI,Arial,sans-serif;padding:11px 12px;margin:2px 0;border-radius:8px;border:0;background:transparent;color:#fff;cursor:pointer}#ks .kl button.on{background:#1d6fd6}#ks input#kq{font-size:20px;letter-spacing:.2em}
   #ks hr{border:0;border-top:1px solid #1d3355;margin:22px 0}.km{min-height:22px;margin-top:8px;font-size:15px}
   #ko{display:none;position:fixed;inset:0;z-index:100;background:rgba(5,10,20,.94);align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif;color:#fff}
   #ko.on{display:flex}
@@ -135,7 +135,7 @@
   <hr>
   <h3>First time?</h3>
   <label for="kn">Pick your name</label>
-  <select id="kn"><option value="">Select…</option></select>
+  <div id="kl" class="kl">Loading names…</div><input type="hidden" id="kn" value="">
   <label for="kq">Choose a 4-digit PIN</label>
   <input id="kq" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits">
   <div id="kr" class="km"></div>
@@ -153,7 +153,13 @@ window.addEventListener('load',function(){
   function arm(sec){clearTimeout(tm);tm=setTimeout(close,sec*1000)}
   function close(){clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false;kp.value='';kp.focus()}
   async function loadNames(){
-    try{const r=await call('board_kiosco_nombres');if(r&&r.personas){names=r.personas;const v=kn.value;kn.innerHTML='<option value="">Select…</option>'+names.filter(x=>!x.tiene_pin).map(x=>'<option value="'+x.roster_id+'">'+esc(x.nombre)+'</option>').join('');kn.value=v}}catch(e){}
+    try{const r=await call('board_kiosco_nombres');
+      if(!r||!r.personas){$k('kl').textContent='Could not load names. Retrying…';return}
+      names=r.personas.filter(x=>!x.tiene_pin);
+      const L=$k('kl');
+      L.innerHTML=names.length?names.map(x=>'<button type="button" data-id="'+x.roster_id+'"'+(x.roster_id===kn.value?' class="on"':'')+'>'+esc(x.nombre)+'</button>').join(''):'Everyone has a PIN.';
+      L.querySelectorAll('button').forEach(b=>b.onclick=()=>{kn.value=b.dataset.id;L.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));say('kr','');kq.focus()});
+    }catch(e){$k('kl').textContent='Could not load names. Retrying…'}
   }
   function done(nombre,txt){
     bx.innerHTML='<h2>'+esc(nombre)+'</h2><div class="sb" style="font-size:26px;color:#6fe3a0">'+esc(txt)+'</div>';
@@ -206,7 +212,6 @@ window.addEventListener('load',function(){
   }
   kp.addEventListener('input',()=>{kp.value=kp.value.replace(/\D/g,'');if(kp.value.length===4)checkin()});
   kq.addEventListener('input',()=>{kq.value=kq.value.replace(/\D/g,'');if(kq.value.length===4)enroll()});
-  kn.addEventListener('change',()=>{say('kr','');kq.focus()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ko.classList.contains('on'))close()});
   loadNames();setInterval(loadNames,60000);setTimeout(loadNames,3000);kp.focus();
   document.addEventListener('click',e=>{if(!ko.classList.contains('on')&&!e.target.closest('#ks'))kp.focus()});
