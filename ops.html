@@ -44,6 +44,17 @@
   .br2 .bb i{display:block;height:14px;border-radius:7px;background:var(--navy)} .br2.on .bb i{background:var(--gold)}
   .br2 em{font-style:normal;text-align:right;font-weight:700} .br2 small{grid-column:2/4;color:var(--gray);font-size:12px;margin-top:-2px}
   .lg{display:flex;flex-wrap:wrap;gap:4px 12px;padding:4px 14px 8px;font-size:12.5px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+  .dl{display:block}.dside{margin-bottom:0}
+  @media(min-width:1000px){
+    main{max-width:1440px}
+    .dl{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+    .dside{grid-column:2;grid-row:1;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto}
+    .dmain{grid-column:1;grid-row:1;min-width:0}
+    .dside .flt{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px}
+    .dside .flt select,.dside .flt input{width:100%;max-width:none;height:42px}
+    .dside .flt .btn{width:100%}
+    .dside::before{content:"Filters / Filtros";display:block;padding:12px 14px 0;font-weight:800;color:var(--navy);font-size:16px}
+  }
   .mx{overflow:auto;padding:8px 10px 12px}.mx table{border-collapse:collapse;width:100%;font-size:12.5px}.mx th{font-weight:600;color:var(--navy);padding:4px 6px;text-align:left}.mx td{text-align:center;padding:6px;border:2px solid #fff;border-radius:4px;min-width:34px}
   .lst .it{display:grid;grid-template-columns:96px 1fr auto;gap:4px 12px;padding:11px 14px;border-bottom:1px solid #eef1f6;cursor:pointer;align-items:start}
   .lst .it:hover{background:#f8fafd}
@@ -189,7 +200,7 @@ function renderDash0(){
   const flt=(id,lab,opts,val)=>'<select id="'+id+'" aria-label="'+lab+'">'+opts+'</select>';
   const o=(arr,val,all)=>'<option value="">'+all+'</option>'+arr.map(a=>'<option value="'+esc(a[0])+'"'+(a[0]===val?' selected':'')+'>'+esc(a[1])+'</option>').join('');
   const active=Object.entries(D).some(([k,v])=>v&&!(k==='days'&&v===''));
-  $('box').innerHTML='<div class="card"><div class="flt">'
+  $('box').innerHTML='<div class="dl"><aside class="dside"><div class="card"><div class="flt">'
    +flt('dd','Period / Periodo',o([['wtd','Week to date / Semana a la fecha'],['lw','Last week / Semana pasada'],['mtd','Month to date / Mes a la fecha'],['lm','Last month / Mes pasado'],['qtd','Quarter to date / Trimestre a la fecha'],['ytd','Year to date / Año a la fecha'],['ly','Last year / Año pasado'],['30','Last 30 days / 30 días'],['90','Last 90 days / 90 días'],['180','Last 6 months / 6 meses'],['365','Last 365 days / 365 días'],['custom','Custom range / Rango libre…'],...yrs.map(y=>['y:'+y,'Year '+y+' / Año '+y]),...mos.map(m=>['m:'+m,mlab(m)])],D.days,'All time / Todo'),D.days)
    +(D.days==='custom'?'<input type="date" id="dfrom" value="'+D.from+'" aria-label="From / Desde" style="width:auto"><input type="date" id="dto" value="'+D.to+'" aria-label="To / Hasta" style="width:auto">':'')
    +flt('dl','Location / Ubicación',o(LOCS.map(l=>[l,l]),D.loc,'All locations / Todas'),D.loc)
@@ -200,7 +211,7 @@ function renderDash0(){
    +flt('dp','Priority / Prioridad',o(Object.entries(PR),D.pr,'Any priority / Cualquiera'),D.pr)
    +(active?'<button class="btn alt" id="dclr" style="min-height:40px;padding:0 14px;font-size:14px">Clear / Limpiar</button>':'')
    +'<button class="btn" id="dgo" style="min-height:40px;padding:0 14px;font-size:14px">View '+sel.length+' cases / Ver casos →</button></div>'
-   +'<div class="small" style="padding:6px 14px 10px;margin:0">Tip: click any bar to filter by it. / Toca cualquier barra para filtrar.</div></div>'
+   +'<div class="small" style="padding:6px 14px 10px;margin:0">Tip: click any bar to filter by it. / Toca cualquier barra para filtrar.</div></div></aside><div class="dmain">'
    +'<div class="kp k6"><div><b>'+sel.length+'</b><span>Cases / Casos</span></div><div><b>'+open.length+'</b><span>Open now / Abiertos</span></div><div><b>'+(open.length?age.toFixed(0)+'d':'—')+'</b><span>Avg age of open / Edad prom. abiertos</span></div><div><b>'+(days.length?avg.toFixed(1)+'d':'—')+'</b><span>Avg days to close / Días prom. para cerrar</span></div><div><b>'+hi+'</b><span>High priority / Alta prioridad</span></div><div><b>$'+cost.toLocaleString('en-US')+'</b><span>Est. cost EOC (min) / Costo estimado</span></div></div>'
    +'<div class="g2"><div class="card"><h2>Where the problem comes from / De dónde viene el problema</h2>'+rbars(rank(sel,grpsOf),'grp',6,true)+'</div>'
    +'<div class="card"><h2>Origin × location / Origen × ubicación</h2>'+matrix2(sel)+'</div></div>'
@@ -211,7 +222,7 @@ function renderDash0(){
    +'<div class="g2"><div class="card"><h2>'+(byDay?'Cases per day / Casos por día':'Cases per month / Casos por mes')+'</h2>'+bars(ml)+'</div>'
    +'<div class="card"><h2>By weekday / Por día de la semana</h2>'+bars(Object.entries(wd))+'</div></div>'
    +'<div class="g2"><div class="card"><h2>Assigned to (who handles them), by problem type / Asignados, por tipo de problema</h2>'+stackRank(sel,x=>x.asignados||[],'asg',12)+'</div>'
-   +'<div class="card"><h2>Location × type (top) / Ubicación × tipo</h2>'+matrix(sel)+'</div></div>';
+   +'<div class="card"><h2>Location × type (top) / Ubicación × tipo</h2>'+matrix(sel)+'</div></div></div></div>';
   const bind=(id,k)=>{const e=$(id);if(e)e.onchange=ev=>{D[k]=ev.target.value;renderDash()}};
   bind('dd','days');if($('dfrom'))$('dfrom').onchange=e=>{D.from=e.target.value;renderDash()};if($('dto'))$('dto').onchange=e=>{D.to=e.target.value;renderDash()};bind('dl','loc');bind('dty','ty');bind('da','ase');bind('dg','grp');bind('ds','st');bind('dp','pr');
   if($('dclr'))$('dclr').onclick=()=>{D={asg:'',from:'',to:'',days:'',loc:'',ty:'',ase:'',st:'',pr:'',grp:''};renderDash()};
