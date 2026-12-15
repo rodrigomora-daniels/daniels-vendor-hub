@@ -166,7 +166,7 @@ async function pinsUI(){
   const o=overlay(`<h3>${esc(T('Seller PINs','PINs de vendedores'))}</h3><div class="d">${esc(T('4 digits, unique per seller. Used only at the kiosk. Not their app password.','4 dígitos, único por vendedor. Solo para el kiosco. No es su contraseña de la app.'))}</div>${rows}<div class="foot col"><button class="btn ghost" id="x">${esc(T('Close','Cerrar'))}</button></div>`);
   o.querySelector('#x').onclick=closeO;
   o.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
-    const v=window.prompt(T('New 4-digit PIN for ','Nuevo PIN de 4 dígitos para ')+b.dataset.n+T(' (leave empty to remove):',' (vacío para quitar):'));
+    const v=window.prompt(T('New 4-digit PIN for ','Nuevo PIN de 4 dígitos para ')+b.dataset.n+T(' — or leave empty to clear it so the seller picks a new one at the kiosk:',' — o déjalo vacío para borrarlo y que el vendedor elija uno nuevo en el kiosco:'));
     if(v===null)return;
     const E={muy_facil:T('Too easy. Pick another.','Muy fácil. Elige otro.'),en_uso:T('Someone already has that PIN.','Otro vendedor ya tiene ese PIN.'),formato:T('Use exactly 4 digits.','Usa exactamente 4 dígitos.')};
     const q=await DH.rpc('board_pin_set',{p_roster:b.dataset.p,p_pin:v.trim()});

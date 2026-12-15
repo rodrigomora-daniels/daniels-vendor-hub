@@ -101,8 +101,12 @@
   body.wallkey #b-exit,body.wallkey .tabs{display:none}
   .wallbar{display:none;justify-content:space-between;align-items:center;padding:10px 18px}
 
-  #kb{display:none;position:fixed;right:22px;bottom:22px;z-index:50;padding:18px 30px;font:800 22px Segoe UI,Arial,sans-serif;border-radius:16px;border:2px solid #3aa0ff;background:linear-gradient(135deg,#0b1830,#173a72);color:#fff;cursor:pointer;box-shadow:0 0 22px rgba(58,160,255,.5)}
-  body.wallkey #kb{display:block}
+  #ks{display:none;position:fixed;left:0;top:0;bottom:0;width:260px;z-index:40;background:#0b1424;border-right:1px solid #1d3355;padding:18px 16px;box-sizing:border-box;color:#fff;font-family:Segoe UI,Arial,sans-serif;overflow:auto}
+  body.wallkey #ks{display:block}body.wallkey main,body.wallkey .wallbar{margin-left:260px}
+  #ks h3{margin:0 0 10px;font-size:20px}#ks label{display:block;margin:12px 0 4px;font-size:14px;color:#9fb0c8}
+  #ks input,#ks select{width:100%;box-sizing:border-box;font:700 24px Segoe UI,Arial,sans-serif;padding:12px;border-radius:10px;border:1.5px solid #2c4a7c;background:#12233f;color:#fff;letter-spacing:.3em;text-align:center}
+  #ks select{font-size:17px;letter-spacing:0;text-align:left}#ks input#kq{font-size:20px;letter-spacing:.2em}
+  #ks hr{border:0;border-top:1px solid #1d3355;margin:22px 0}.km{min-height:22px;margin-top:8px;font-size:15px}
   #ko{display:none;position:fixed;inset:0;z-index:100;background:rgba(5,10,20,.94);align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif;color:#fff}
   #ko.on{display:flex}
   #ko .bx{width:min(560px,94vw);text-align:center}
@@ -123,65 +127,89 @@
 <body>
 <header><h1>Floor monitor</h1><span class="livebadge" id="lb"><span class="dot"></span>LIVE</span><button class="btn" id="b-wall">⛶ Wall display</button><div class="clock" id="clk"></div></header>
 <div class="wallbar"><div class="livebadge"><span class="dot"></span>FLOOR MONITOR · LIVE</div><div><button class="btn" id="b-exit">Exit wall display</button> <span class="clock" id="clk2"></span></div></div>
-<button id="kb" type="button">Enter PIN</button>
+<aside id="ks">
+  <h3>Check in</h3>
+  <label for="kp">Your PIN</label>
+  <input id="kp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+  <div id="km" class="km"></div>
+  <hr>
+  <h3>First time?</h3>
+  <label for="kn">Pick your name</label>
+  <select id="kn"><option value="">Select…</option></select>
+  <label for="kq">Choose a 4-digit PIN</label>
+  <input id="kq" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="4 digits">
+  <div id="kr" class="km"></div>
+</aside>
 <div id="ko" role="dialog" aria-modal="true"><div class="bx" id="kbx"></div></div>
 <script>
 (function(){
   if(!WALL)return;
-  const kb=document.getElementById('kb'),ko=document.getElementById('ko'),bx=document.getElementById('kbx');
-  let pin='',busy=false,tm=null,who=null;
+  const $k=id=>document.getElementById(id),ko=$k('ko'),bx=$k('kbx'),kp=$k('kp'),kn=$k('kn'),kq=$k('kq');
+  let pin='',busy=false,tm=null,who=null,names=[];
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-  const call=(fn,a)=>DH.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_key:WALL},a))});
-  const MSG={pin:'Wrong PIN. Try again.',bloqueado:'Too many tries. Wait one minute.',up_abierto:'Close the customer first.',resultado:'Choose Sale or No sale.',motivo:'Pick a reason.',forbidden:'This display is not authorized.'};
+  const call=(fn,a)=>DH.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_key:WALL},a||{}))});
+  const MSG={pin:'Wrong PIN. Try again.',bloqueado:'Too many tries. Wait one minute.',up_abierto:'Close the customer first.',resultado:'Choose Sale or No sale.',motivo:'Pick a reason.',forbidden:'This display is not authorized.',en_uso:'That PIN is taken. Choose another.',muy_facil:'Too easy. Choose another.',formato:'Use exactly 4 digits.',ya_tiene:'This name already has a PIN. Ask your manager to reset it.',no_roster:'Pick your name first.'};
+  const say=(id,t,ok)=>{const e=$k(id);e.textContent=t||'';e.style.color=ok?'#6fe3a0':'#ff8a9b'};
   function arm(sec){clearTimeout(tm);tm=setTimeout(close,sec*1000)}
-  function close(){clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false}
-  function pad(err){
-    who=null;
-    bx.innerHTML='<h2>Enter your PIN</h2><div class="sb">4 digits</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<pin.length?'f':'')+'"></i>').join('')+'</div><div class="pad">'+[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div><div class="er">'+esc(err||'')+'</div><button type="button" id="kx" style="margin-top:14px;font-size:20px;width:100%">Cancel</button>';
-    bx.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));
-    bx.querySelector('#kx').onclick=close;arm(30);
+  function close(){clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false;kp.value='';kp.focus()}
+  async function loadNames(){
+    try{const r=await call('board_kiosco_nombres');if(r&&r.personas){names=r.personas;const v=kn.value;kn.innerHTML='<option value="">Select…</option>'+names.filter(x=>!x.tiene_pin).map(x=>'<option value="'+x.roster_id+'">'+esc(x.nombre)+'</option>').join('');kn.value=v}}catch(e){}
   }
-  async function key(k){
-    if(busy)return;
-    if(k==='C')pin='';else if(k==='⌫')pin=pin.slice(0,-1);else if(/^[0-9]$/.test(k)&&pin.length<4)pin+=k;
-    if(pin.length<4){pad();return}
-    busy=true;let r;
+  function done(nombre,txt){
+    bx.innerHTML='<h2>'+esc(nombre)+'</h2><div class="sb" style="font-size:26px;color:#6fe3a0">'+esc(txt)+'</div>';
+    ko.classList.add('on');clearTimeout(tm);tm=setTimeout(close,2500);if(typeof load==='function')load();
+  }
+  async function set(a,m,r){
+    let q;try{q=await call('board_kiosco_set',{p_pin:pin,p_accion:a,p_motivo:m||null,p_resultado:r||null})}catch(e){q={error:'red'}}
+    return q;
+  }
+  async function checkin(){
+    if(busy)return;pin=kp.value.trim();if(pin.length<4)return;
+    busy=true;say('km','');let r;
     try{r=await call('board_kiosco_id',{p_pin:pin})}catch(e){r={error:'red'}}
-    busy=false;
-    if(!r||r.error){pin='';pad(MSG[r&&r.error]||'No connection. Try again.');return}
-    who=r;menu();
-  }
-  function menu(msg){
-    const e=who.estado,up=who.up;let b='';
-    if(up){
-      b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
-    }else{
-      if(e!=='disponible')b+='<button type="button" class="g" data-a="disponible">'+(e==='off'?'I am available':'I am back')+'</button>';
-      if(e==='disponible'||e==='ocupado'){['break','lunch','admin','otro'].forEach(m=>{if(!(e==='ocupado'&&who.motivo===m))b+='<button type="button" class="r" data-a="ocupado" data-m="'+m+'">'+({break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other'})[m]+'</button>'});}
-      if(e!=='off')b+='<button type="button" class="x" data-a="off">Clock out</button>';
+    if(!r||r.error){busy=false;kp.value='';say('km',MSG[r&&r.error]||'No connection. Try again.');return}
+    who=r;
+    if(!r.up&&r.estado!=='disponible'){ // PIN alone puts you in line
+      const q=await set('disponible');busy=false;kp.value='';pin='';
+      if(q&&q.ok)done(q.nombre,'You are in line. Good luck!');else say('km',MSG[q&&q.error]||'Could not save. Try again.');
+      return;
     }
-    const st=up?'With a customer':e==='disponible'?'Available':e==='off'?'Clocked out':'Not available';
-    bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+esc(msg||st)+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
-    bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>act(x.dataset));
+    busy=false;kp.value='';menu();
+  }
+  function menu(){
+    const e=who.estado,up=who.up;let b='';
+    if(up)b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
+    else{
+      ['break','lunch','admin','otro'].forEach(m=>{b+='<button type="button" class="r" data-a="ocupado" data-m="'+m+'">'+({break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other'})[m]+'</button>'});
+      b+='<button type="button" class="x" data-a="off">Clock out</button>';
+    }
+    bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+(up?'With a customer':'You are in line. What next?')+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
+    ko.classList.add('on');
+    bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
+      if(busy)return;busy=true;const q=await set(x.dataset.a,x.dataset.m,x.dataset.r);busy=false;
+      if(!q||q.error){$k('ker').textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
+      const T={disponible:'You are in line.',off:'You are clocked out.',ocupado:'Status saved.'};
+      pin='';done(q.nombre,x.dataset.a==='cerrar'?'Saved. You are back in line.':T[q.estado]||'Saved.');
+    });
     bx.querySelector('#kc').onclick=close;arm(15);
   }
-  async function act(d){
-    if(busy)return;busy=true;
-    let r;try{r=await call('board_kiosco_set',{p_pin:pin,p_accion:d.a,p_motivo:d.m||null,p_resultado:d.r||null})}catch(e){r={error:'red'}}
-    busy=false;
-    if(!r||r.error){document.getElementById('ker').textContent=MSG[r&&r.error]||'Could not save. Try again.';return}
-    const T={disponible:'You are in line. Good luck!',off:'You are clocked out.',ocupado:'Status saved.'};
-    bx.innerHTML='<h2>'+esc(r.nombre)+'</h2><div class="sb" style="font-size:24px;color:#6fe3a0">'+esc(d.a==='cerrar'?'Saved. You are back in line.':T[r.estado]||'Saved.')+'</div>';
-    pin='';clearTimeout(tm);tm=setTimeout(close,2500);
-    if(typeof load==='function')load();
+  async function enroll(){
+    if(busy)return;const rid=kn.value,p=kq.value.trim();
+    if(!rid){say('kr',MSG.no_roster);return}
+    if(p.length<4)return;
+    busy=true;let r;try{r=await call('board_kiosco_registrar',{p_roster:rid,p_pin:p})}catch(e){r={error:'red'}}
+    if(!r||r.error){busy=false;say('kr',MSG[r&&r.error]||'No connection. Try again.');if(r&&(r.error==='en_uso'||r.error==='muy_facil'))kq.value='';loadNames();return}
+    pin=p;kq.value='';kn.value='';
+    const q=await set('disponible');busy=false;pin='';
+    say('kr','');loadNames();
+    if(q&&q.ok)done(q.nombre,'PIN saved. You are in line!');else say('kr','PIN saved. Type it above to check in.',true);
   }
-  kb.onclick=()=>{pin='';ko.classList.add('on');pad()};
-  document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&ko.classList.contains('on')){close();return}
-    if(!ko.classList.contains('on')){if(/^[0-9]$/.test(e.key)){pin='';ko.classList.add('on');pad();key(e.key)}return}
-    if(who||busy)return;
-    if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');
-  });
+  kp.addEventListener('input',()=>{kp.value=kp.value.replace(/\D/g,'');if(kp.value.length===4)checkin()});
+  kq.addEventListener('input',()=>{kq.value=kq.value.replace(/\D/g,'');if(kq.value.length===4)enroll()});
+  kn.addEventListener('change',()=>{say('kr','');kq.focus()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ko.classList.contains('on'))close()});
+  loadNames();setInterval(loadNames,60000);kp.focus();
+  document.addEventListener('click',e=>{if(!ko.classList.contains('on')&&!e.target.closest('#ks'))kp.focus()});
 })();
 </script>
 <main>
