@@ -74,9 +74,12 @@
     </div>
     <div class="card"><h2 id="h-ch"></h2><p class="sub" id="s-ch"></p><div id="ch"></div></div>
     <div class="card"><h2>Share of net sales by weekday</h2><p class="sub">Each store column adds up to 100%. The highlighted cell is that store's busiest day. “Suggested shifts” spreads the number you type above across the days, using the store selected in the chart.</p><div class="tw"><table id="t-sh"></table></div></div>
+    <div class="card"><h2>Weekday staffing view</h2><p class="sub" id="s-sv"></p><div class="tw"><table id="t-sv"></table></div></div>
+    <div class="card"><h2 id="h-hi">History</h2><p class="sub">Net sales over time with the number of salespeople who sold each day. The line is the average number of salespeople per selling day. Uses the store you picked above, the Year slicer for week, month and day views, and all years for the year view.</p>
+      <div class="chips" id="hg"></div><div id="hch"></div><div class="tw"><table id="t-hi"></table></div></div>
     <div class="card"><h2>Average sales per day</h2><p class="sub">Net sales on that weekday divided by the number of days of that weekday that had sales. Days with no sales (closed days, such as Christmas) are not counted.</p><div class="tw"><table id="t-av"></table></div></div>
     <div class="card"><h2>Net sales by weekday</h2><div class="tw"><table id="t-sd"></table></div></div>
-    <div class="card meth"><h3>How to read this</h3><ul><li>Pick a year, then optionally a month or a week. Leave Month and Week on “All” for the full year.</li><li>Weeks are Monday–Sunday and numbered like the other sales reports.</li><li>“+ WH” adds the warehouse and employee sales. Hidden by default.</li><li>“vs last year” compares with the same month or week of the previous year.</li><li>The current, unfinished day is left out so it does not skew the picture.</li></ul></div>
+    <div class="card meth"><h3>How to read this</h3><ul><li>Pick a year, then optionally a month or a week. Leave Month and Week on “All” for the full year.</li><li>Weeks are Monday–Sunday and numbered like the other sales reports.</li><li>“+ WH” adds the warehouse and employee sales. Hidden by default.</li><li>“vs last year” compares with the same month or week of the previous year.</li><li>“Salespeople” = people who sold at least $1 that day in the store (e-commerce excluded). It shows who actually sold, not who was scheduled.</li><li>The current, unfinished day is left out so it does not skew the picture.</li></ul></div>
   </div>
 </main>
 <script src="dh-session.js"></script>
@@ -99,8 +102,9 @@ async function year(y){
   if(CACHE[y])return CACHE[y];
   const r=await DH.rpcR('vsal_rango',{p_desde:y+'-01-01',p_hasta:y+'-12-31'});
   if(!r||r.error)throw new Error(r&&r.error||'x');
-  const day={};
-  for(const x of r.rows){const k=x[0]+'|'+x[1];day[k]=(day[k]||0)+(+x[4]||0)}
+  const day={},sl={};
+  for(const x of r.rows){const k=x[0]+'|'+x[1],v=+x[4]||0;day[k]=(day[k]||0)+v;if(v>0&&x[1]!=='EC'){(sl[k]=sl[k]||new Set()).add(x[2])}}
+  Object.defineProperty(day,'__s',{value:sl,enumerable:false});
   return CACHE[y]=day;
 }
 function inSel(f,y){
@@ -110,12 +114,12 @@ function inSel(f,y){
 }
 function calc(day,y){
   const today=iso(new Date()),stores=ST0.concat(SEL.wh?['WH']:[]);
-  const A={};stores.concat(['ALL']).forEach(s=>A[s]=WD.map(()=>({sum:0,n:0})));
+  const A={};stores.concat(['ALL']).forEach(s=>A[s]=WD.map(()=>({sum:0,n:0,sl:0})));
   const tot={};
   for(const k in day){const [f,s]=k.split('|');if(f.slice(0,4)!==String(y)||f>=today||!inSel(f,y)||!stores.includes(s))continue;
     const w=(pd(f).getDay()+6)%7,v=day[k];
-    if(v>0){A[s][w].sum+=v;A[s][w].n++}
-    tot[f]=(tot[f]||0)+v;A.ALL[w].sum+=v}
+    const ns=day.__s[k]?day.__s[k].size:0;if(v>0){A[s][w].sum+=v;A[s][w].n++;A[s][w].sl+=ns}
+    tot[f]=(tot[f]||0)+v;A.ALL[w].sum+=v;if(v>0)A.ALL[w].sl+=ns}
   for(const f in tot){if(tot[f]>0)A.ALL[(pd(f).getDay()+6)%7].n++}
   return {A,stores};
 }
@@ -159,12 +163,54 @@ async function render(){
   WD.forEach((d,i)=>{t+=`<tr><td>${d}</td>`+cols.map(s=>`<td>${money(A[s][i].sum)}</td>`).join('')+'</tr>'});
   t+='<tr class="tot"><td>Total</td>'+cols.map(s=>`<td>${money(A[s].reduce((a,c)=>a+c.sum,0))}</td>`).join('')+'</tr>';
   $('t-sd').innerHTML=t;
+  // staffing view for selected store
+  {const a=A[sel];let t2='<tr><th>Day</th><th>% of sales</th><th>Avg $ per day</th><th>Avg salespeople</th><th>$ per salesperson</th></tr>';
+   const tt={sum:0,n:0,sl:0};
+   WD.forEach((d,i)=>{const c=a[i];tt.sum+=c.sum;tt.n+=c.n;tt.sl+=c.sl;t2+=`<tr><td>${d}</td><td>${pc(sh[i])}</td><td>${c.n?money(c.sum/c.n):'—'}</td><td>${c.n&&sel!=='ALL'?(c.sl/c.n).toFixed(1):c.n?(c.sl/c.n).toFixed(1):'—'}</td><td>${c.sl?money(c.sum/c.sl):'—'}</td></tr>`});
+   t2+=`<tr class="tot"><td>All days</td><td>100.0%</td><td>${tt.n?money(tt.sum/tt.n):'—'}</td><td>${tt.n?(tt.sl/tt.n).toFixed(1):'—'}</td><td>${tt.sl?money(tt.sum/tt.sl):'—'}</td></tr>`;
+   $('t-sv').innerHTML=t2;$('s-sv').textContent=(sel==='ALL'?'All stores':SN[sel])+' · '+lab+'. Avg salespeople = people who sold that weekday, averaged over the days counted. $ per salesperson = net sales ÷ salesperson-days.'}
+  history();
   // chips
   $('chips').innerHTML=['ALL'].concat(C.stores).map(s=>`<button class="chip${sel===s?' on':''}" data-s="${s}">${s==='ALL'?'All stores':esc(SN[s])}</button>`).join('')
     +`<button class="chip${SEL.wh?' on':''}" id="b-wh">${SEL.wh?'WH included':'+ WH'}</button><button class="chip${SEL.ly?' on':''}" id="b-ly">${SEL.ly?'vs last year ✓':'+ vs last year'}</button>`;
   $('chips').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{SEL.st=b.dataset.s;render()});
   $('b-wh').onclick=()=>{SEL.wh=!SEL.wh;if(!SEL.wh&&SEL.st==='WH')SEL.st='ALL';render()};
   $('b-ly').onclick=()=>{SEL.ly=!SEL.ly;render()};
+}
+async function history(){
+  const g=SEL.g||'week',stores=SEL.st==='ALL'?ST0.concat(SEL.wh?['WH']:[]):[SEL.st];
+  $('hg').innerHTML=[['day','Day'],['week','Week'],['month','Month'],['year','Year']].map(x=>`<button class="chip${g===x[0]?' on':''}" data-g="${x[0]}">${x[1]}</button>`).join('')+`<button class="chip${SEL.av?' on':''}" id="b-av">${SEL.av?'Average per selling day':'Total sales'}</button>`;
+  $('hg').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SEL.g=b.dataset.g;history()});
+  $('b-av').onclick=()=>{SEL.av=!SEL.av;history()};
+  const today=iso(new Date());let yrs=g==='year'?[]:[SEL.y];
+  if(g==='year'){for(let y=+String(EST.desde||'2021').slice(0,4);y<=+EST.hasta.slice(0,4);y++)yrs.push(y)}
+  let D=[];try{for(const y of yrs){const d=await year(y);const ds={};
+    for(const k in d){const [f,st]=k.split('|');if(!stores.includes(st)||f>=today)continue;const o=ds[f]=ds[f]||{net:0,sl:0};o.net+=d[k];o.sl+=d.__s[k]?d.__s[k].size:0}
+    for(const f in ds)D.push([f,ds[f].net,ds[f].sl])}}catch(e){$('hch').innerHTML='<div class="err">Could not load.</div>';return}
+  D=D.filter(r=>r[1]>0).sort((a,b)=>a[0]<b[0]?-1:1);
+  if(g==='day'){if(SEL.w)D=D.filter(r=>inSel(r[0],SEL.y));else if(SEL.m)D=D.filter(r=>inSel(r[0],SEL.y));else D=D.slice(-45)}
+  else if(g==='week'){D=D.filter(r=>SEL.m?inSel(r[0],SEL.y):true)}
+  const key=f=>g==='day'?f:g==='week'?monday(f):g==='month'?f.slice(0,7):f.slice(0,4);
+  const B=new Map();for(const r of D){const k=key(r[0]);const b=B.get(k)||{net:0,sl:0,n:0};b.net+=r[1];b.sl+=r[2];b.n++;B.set(k,b)}
+  const rows=[...B.entries()].map(([k,b])=>({k,net:b.net,n:b.n,sl:b.sl,avg:b.net/b.n,sp:b.sl/b.n,pp:b.sl?b.net/b.sl:0}));
+  const lbl=k=>g==='day'?(()=>{const d=pd(k);return WD[(d.getDay()+6)%7].slice(0,3)+' '+(d.getMonth()+1)+'/'+d.getDate()})():g==='week'?'W'+(Math.floor((pd(k)-pd(wk1(+k.slice(0,4)+(k<wk1(+k.slice(0,4))?-1:0))))/604800000)+1)+' '+k.slice(5).replace('-','/'):g==='month'?MON[+k.slice(5)-1].slice(0,3)+' '+k.slice(2,4):k;
+  const val=r=>SEL.av?r.avg:r.net,tot=rows.reduce((a,r)=>a+r.net,0);
+  const W=Math.max(300,$('hch').clientWidth||320),bwid=Math.max(g==='day'||g==='week'?34:56,W/Math.max(rows.length,1)),CW=Math.max(W,bwid*rows.length),H=290,pb=44,pt=40;
+  const mx=Math.max(1,...rows.map(val)),ms=Math.max(1,...rows.map(r=>r.sp));let o='';
+  rows.forEach((r,i)=>{const x=i*bwid+bwid*.15,w=bwid*.7,h=(H-pb-pt)*val(r)/mx,y0=H-pb-h;
+    o+=`<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="3" fill="#1B3A6B"/>`;
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y0-5).toFixed(1)}" text-anchor="middle" font-size="12.5" fill="#1E2735">${val(r)>=1e6?'$'+(val(r)/1e6).toFixed(2)+'M':'$'+Math.round(val(r)/1000)+'k'}</text>`;
+    const ly=pt-6+(1-r.sp/ms)*0;
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-pb+16}" text-anchor="middle" font-size="12.5" fill="#5f6b7a" transform="rotate(-35 ${(x+w/2).toFixed(1)} ${H-pb+16})">${esc(lbl(r.k))}</text>`});
+  // seller line (scaled to its own axis)
+  const pts=rows.map((r,i)=>[i*bwid+bwid/2,pt+(H-pb-pt)*(1-r.sp/ms)*.9]);
+  o+=`<polyline fill="none" stroke="#C8922A" stroke-width="3" points="${pts.map(p=>p[0].toFixed(1)+','+(p[1]-0).toFixed(1)).join(' ')}"/>`+pts.map((p,i)=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#C8922A"/><text x="${p[0].toFixed(1)}" y="${(p[1]-8).toFixed(1)}" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8a6414">${rows[i].sp.toFixed(1)}</text>`).join('');
+  $('hch').innerHTML=rows.length?`<div style="overflow-x:auto"><svg width="${CW}" height="${H}">${o}</svg></div><div class="sub" style="margin:4px 0 8px">Blue bars = ${SEL.av?'average sales per selling day':'net sales'} · gold line = average salespeople per selling day.</div>`:'<div class="sub">No data for this selection.</div>';
+  let t='<tr><th>Period</th><th>Net sales</th><th>% of total</th><th>Selling days</th><th>Avg $ per day</th><th>Avg salespeople</th><th>$ per salesperson</th></tr>';
+  for(const r of rows)t+=`<tr><td>${esc(lbl(r.k))}</td><td>${money(r.net)}</td><td>${tot?pc(r.net/tot):'—'}</td><td>${r.n}</td><td>${money(r.avg)}</td><td>${r.sp.toFixed(1)}</td><td>${money(r.pp)}</td></tr>`;
+  const n=rows.reduce((a,r)=>a+r.n,0),sl=rows.reduce((a,r)=>a+r.sl,0);
+  if(rows.length)t+=`<tr class="tot"><td>Total</td><td>${money(tot)}</td><td>100.0%</td><td>${n}</td><td>${money(tot/n)}</td><td>${(sl/n).toFixed(1)}</td><td>${sl?money(tot/sl):'—'}</td></tr>`;
+  $('t-hi').innerHTML=t;
 }
 function fillWeeks(){
   const n=weeksIn(SEL.y);$('s-w').innerHTML='<option value="0">All</option>'+Array.from({length:n},(_,i)=>{const a=addd(wk1(SEL.y),7*i);return `<option value="${i+1}">Week ${i+1} (${a.slice(5).replace('-','/')})</option>`}).join('');$('s-w').value=SEL.w;
