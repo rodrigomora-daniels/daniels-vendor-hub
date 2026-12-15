@@ -118,6 +118,7 @@
   #ko button:active{background:#1d3a68}
   #ko .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   #ko .acts .g{background:#14663a;border-color:#2fbf71}#ko .acts .r{background:#6b2230;border-color:#d4566d}#ko .acts .x{grid-column:1/-1;background:#0b1424;font-size:20px}
+  #ko .big{display:flex;flex-direction:column;gap:12px}#ko .big button{width:100%;min-height:84px;font-size:28px;padding:18px 20px;text-align:center}#ko .big button:focus{outline:4px solid #ffd44d;outline-offset:2px}#ko .big .g{background:#14663a;border-color:#2fbf71}#ko .big .r{background:#6b2230;border-color:#d4566d}#ko .big .x{background:#0b1424;font-size:22px;min-height:64px}
   #ko .er{color:#ff8a9b;font-size:18px;min-height:24px;margin-top:12px}
   @media print{body{background:#fff;color:#000}}
 </style>
@@ -145,13 +146,13 @@
 window.addEventListener('load',function(){
   if(!WALL)return;
   const $k=id=>document.getElementById(id),ko=$k('ko'),bx=$k('kbx'),kp=$k('kzp'),kn=$k('kn'),kq=$k('kq');
-  let pin='',busy=false,tm=null,who=null,names=[];
+  let pin='',busy=false,tm=null,who=null,names=[],kbs=[];
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const call=(fn,a)=>DH.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_key:WALL},a||{}))});
   const MSG={estado:'Not allowed right now.',pin:'Wrong PIN. Try again.',bloqueado:'Too many tries. Wait one minute.',up_abierto:'Close the customer first.',resultado:'Choose Sale or No sale.',motivo:'Pick a reason.',forbidden:'This display is not authorized.',en_uso:'That PIN is taken. Choose another.',muy_facil:'Too easy. Choose another.',formato:'Use exactly 4 digits.',ya_tiene:'This name already has a PIN. Ask your manager to reset it.',no_roster:'Pick your name first.'};
   const say=(id,t,ok)=>{const e=$k(id);e.textContent=t||'';e.style.color=ok?'#6fe3a0':'#ff8a9b'};
   function arm(sec){clearTimeout(tm);tm=setTimeout(close,sec*1000)}
-  function close(){clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false;kp.value='';kp.focus()}
+  function close(){kbs=[];clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false;kp.value='';kp.focus()}
   async function loadNames(){
     try{const r=await call('board_kiosco_nombres');
       if(!r||!r.personas){$k('kl').textContent='Could not load names. Retrying…';return}
@@ -175,36 +176,51 @@ window.addEventListener('load',function(){
     try{r=await call('board_kiosco_alternar',{p_pin:pin})}catch(e){r={error:'red'}}
     busy=false;kp.value='';
     if(!r||r.error){pin='';say('km',MSG[r&&r.error]||'No connection. Try again.');return}
-    if(r.up){who=r;menu();return}   // a customer is open (assigned from the tablet): close it first
+    who=r;
+    if(r.up){menu('up');return}
+    if(r.volver){menu('volver');return}
     pin='';
-    if(r.estado==='disponible')done(r.nombre,'You are in line. Good luck!');
+    if(r.repetido)done(r.nombre,'Already saved.');
+    else if(r.estado==='disponible')done(r.nombre,'You are in line. Good luck!');
     else done(r.nombre,'You are out of line. See you soon!');
   }
-  function menu(){
-    const e=who.estado,up=who.up;let b='';
-    if(up)b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button><button type="button" class="x" id="kreg">Not a buyer — back to line</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
-    else{
-      ['break','lunch','admin','otro'].forEach(m=>{b+='<button type="button" class="r" data-a="ocupado" data-m="'+m+'">'+({break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other'})[m]+'</button>'});
-    }
-    bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+(up?'With a customer':'You are in line. Leaving the floor?')+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
+  function show(title,sub,btns){
+    bx.innerHTML='<h2>'+esc(title)+'</h2><div class="sb">'+esc(sub)+'</div><div class="big">'+btns.map((x,i)=>'<button type="button" class="'+(x.c||'')+'" data-i="'+i+'">'+esc(x.t)+'</button>').join('')+'</div><div class="er" id="ker"></div>';
     ko.classList.add('on');
-    function bind(){
-      bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=async()=>{
-        if(busy)return;busy=true;const q=await set(x.dataset.a,x.dataset.m,x.dataset.r);busy=false;
-        if(!q||q.error){$k('ker').textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
-        const T={disponible:'You are in line.',off:'You are clocked out.',ocupado:'Status saved.'};
-        let txt=x.dataset.a==='cerrar'?'Saved. You are back in line.':T[q.estado]||'Saved.';
-        if(x.dataset.a==='regreso')txt=q.conservo_lugar?'Back in line — you kept your place.':'Back in line — at the end of the line.';
-        pin='';done(q.nombre,txt);
-      });
-      const c=bx.querySelector('#kc');if(c)c.onclick=close;
+    const bs=[...bx.querySelectorAll('.big button')];
+    bs.forEach((el,i)=>el.onclick=()=>btns[i].f());
+    kbs=bs;if(bs[0])bs[0].focus();arm(15);
+  }
+  async function go(fn,args,okTxt){
+    if(busy)return;busy=true;let q;
+    try{q=await call(fn,Object.assign({p_pin:pin},args))}catch(e){q={error:'red'}}
+    busy=false;
+    if(!q||q.error){const e=$k('ker');if(e)e.textContent=MSG[q&&q.error]||'Could not save. Try again.';return}
+    const nm=q.nombre;pin='';done(nm,typeof okTxt==='function'?okTxt(q):okTxt);
+  }
+  function menu(kind){
+    const L=(t,c,f)=>({t,c,f}), X=L('Cancel','x',close);
+    if(kind==='volver'){
+      show(who.nombre,'Coming back to the line',[
+        L('Back in line (end of the line)','g',()=>go('board_kiosco_volver',{p_motivo:'fila'},'You are in line. Good luck!')),
+        L('Customer wanted a Manager — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'manager'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
+        L('Customer wanted Service — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'servicio'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
+        L('Customer wanted another salesperson — keep my place','g',()=>go('board_kiosco_volver',{p_motivo:'vendedor'},q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.')),
+        X]);
+    }else if(who.up.tipo==='cliente'||who.up.tipo==='be_back'){
+      const rg=m=>q=>q.conservo_lugar?'Back in line — you kept your place.':'Back in line — end of the line.';
+      show(who.nombre,'With a customer',[
+        L('Sale','g',()=>go('board_kiosco_set',{p_accion:'cerrar',p_resultado:'venta'},'Saved. You are back in line.')),
+        L('No sale','r',()=>go('board_kiosco_set',{p_accion:'cerrar',p_resultado:'look'},'Saved. You are back in line.')),
+        L('Wanted a Manager — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'manager'},rg())),
+        L('Wanted Service — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'servicio'},rg())),
+        L('Wanted another salesperson — keep my place','g',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'vendedor'},rg())),
+        L('Payment — end of the line','r',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'pago'},rg())),
+        L('Just looking — end of the line','r',()=>go('board_kiosco_set',{p_accion:'regreso',p_motivo:'mirando'},rg())),
+        X]);
+    }else{
+      show(who.nombre,'With a customer',[L('Done','g',()=>go('board_kiosco_set',{p_accion:'cerrar'},'Saved. You are back in line.')),X]);
     }
-    const rg=bx.querySelector('#kreg');
-    if(rg)rg.onclick=()=>{
-      bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">Why are you coming back?</div><div class="acts"><button type="button" class="g" data-a="regreso" data-m="pago">Payment</button><button type="button" class="g" data-a="regreso" data-m="manager">Manager</button><button type="button" class="g" data-a="regreso" data-m="proveedor">Vendor</button><button type="button" class="g" data-a="regreso" data-m="otro">Other</button><button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
-      bind();arm(15);
-    };
-    bind();arm(10);
   }
   async function enroll(){
     if(busy)return;const rid=kn.value,p=kq.value.trim();
@@ -219,7 +235,11 @@ window.addEventListener('load',function(){
   }
   kp.addEventListener('input',()=>{kp.value=kp.value.replace(/\D/g,'');if(kp.value.length===4)checkin()});
   kq.addEventListener('input',()=>{kq.value=kq.value.replace(/\D/g,'');if(kq.value.length===4)enroll()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ko.classList.contains('on'))close()});
+  document.addEventListener('keydown',e=>{
+    if(!ko.classList.contains('on'))return;
+    if(e.key==='Escape'){close();return}
+    if((e.key==='ArrowDown'||e.key==='ArrowUp')&&kbs.length){e.preventDefault();const i=kbs.indexOf(document.activeElement);const n=e.key==='ArrowDown'?(i+1)%kbs.length:(i<=0?kbs.length-1:i-1);kbs[n].focus();arm(15)}
+  });
   loadNames();setInterval(loadNames,60000);setTimeout(loadNames,3000);kp.focus();
   document.addEventListener('click',e=>{if(!ko.classList.contains('on')&&!e.target.closest('#ks'))kp.focus()});
 });
