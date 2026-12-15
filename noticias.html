@@ -73,7 +73,7 @@
   <div class="mast"><div class="kick">Daniel's Home Center</div><h2>What's New &amp; Tips / Novedades y Tips</h2><div class="dl" data-no-i18n><span id="mdate"></span><span id="mcount"></span></div></div>
   <div class="tabs" id="kinds"></div>
   <div class="tabs" id="tabs"></div>
-  <div id="pubbar" class="hide" style="margin-bottom:12px"><button class="btn" onclick="edit(null)">+ New post / Nueva publicación</button></div>
+  <div id="pubbar" class="hide" style="margin-bottom:12px"><button class="btn" onclick="edit(null)">+ New post / Nueva publicación</button> <button class="btn ghost hide" id="delexp" style="color:#b3261e;border-color:#e3b4b0" onclick="delExpired()"></button></div>
   <div id="edit" class="card hide"></div>
   <div id="list"></div>
   <div id="perm" class="card hide" style="margin-top:20px"></div>
@@ -105,7 +105,7 @@ async function load(){
   try{D=await DH.rpc('noticias_listar');}catch(e){err('Could not load news. / No se pudieron cargar las noticias.');return;}
   try{URLS=await DH.files.sign((D.items||[]).map(i=>i.imagen_archivo_id));}catch(e){URLS={};}
   $('pubbar').classList.toggle('hide',!D.puede_publicar);
-  render();
+  render();syncDelExp();
   try{var _m=(location.hash||'').match(/^#e-(.+)$/); if(_m&&D.puede_publicar&&(D.items||[]).some(function(x){return x.id===_m[1]})){history.replaceState(null,'',location.pathname); edit(_m[1]);}}catch(e){}
 }
 function blocks(t){ // light formatting: "UPPERCASE HEADING" + lines => little boxed sections
@@ -128,7 +128,7 @@ function story(n,lead){
     <div class="by" data-no-i18n>${fmt(n.publicada_en)}${n.autor?' · '+esc(n.autor):''}${n.expira_en?' · until '+fmt(n.expira_en):''}</div>
     <div data-no-i18n>${body(n,long)}</div>
     ${long?`<button class="more" onclick="more('${n.id}')">Read more / Leer más</button>`:''}
-    ${D.puede_publicar?`<div class="adm"><button class="btn ghost sm" onclick="edit('${n.id}')">Edit</button></div>`:''}</article>`;
+    ${D.puede_publicar?`<div class="adm"><button class="btn ghost sm" onclick="edit('${n.id}')">Edit</button> <button class="btn ghost sm" style="color:#b3261e;border-color:#e3b4b0" onclick="del('${n.id}')">Delete / Borrar</button></div>`:''}</article>`;
 }
 function more(id){const n=D.items.find(x=>x.id===id),el=$('s-'+id);if(!el)return;el.outerHTML=story(n,false).replace('class="st side"','class="st side open"').replace(/<button class="more"[\s\S]*?<\/button>/,'').replace('class="tx clamp"','class="tx"');}
 function render(){
@@ -169,9 +169,23 @@ function edit(id){
    ${ROLES.map(x=>`<label style="font-weight:400"><input type="checkbox" class="f-r" value="${x}" ${roles.includes(x)?'checked':''}> ${x}</label>`).join('')}</div>
    <div class="row"><label style="font-weight:400"><input type="checkbox" id="f-p" ${n.fijada?'checked':''}> 📌 Important communication: pin to top / Comunicado importante: fijar arriba</label>
    <label style="font-weight:400"><input type="checkbox" id="f-a" ${n.activo?'checked':''}> Visible</label></div>
-   <div style="margin-top:12px"><button class="btn" id="f-save" onclick="save('${id||''}')">Save / Guardar</button> <button class="btn ghost" onclick="$('edit').classList.add('hide')">Cancel</button></div>`;
+   <div style="margin-top:12px"><button class="btn" id="f-save" onclick="save('${id||''}')">Save / Guardar</button> <button class="btn ghost" onclick="$('edit').classList.add('hide')">Cancel</button>${id?` <button class="btn ghost" style="color:#b3261e;border-color:#e3b4b0;float:right" onclick="del('${id}')">Delete / Borrar</button>`:''}</div>`;
   e.scrollIntoView({behavior:'smooth'});
 }
+
+async function del(id){
+  const n=(D.items||[]).find(x=>x.id===id); if(!n)return;
+  if(!confirm('Delete this post permanently?\n\n'+n.titulo+'\n\n¿Borrar esta publicación para siempre?'))return;
+  try{const r=await DH.rpc('admin_noticia_borrar',{p_id:id}); if(r&&r.error){err(r.error==='forbidden'?'You cannot delete posts. / No puedes borrar.':r.error);return}
+    $('edit').classList.add('hide'); ok('Deleted. / Borrado.'); await load();}catch(e){err(e.message||'Could not delete.');}
+}
+async function delExpired(){
+  const ex=(D.items||[]).filter(x=>x.estado==='vencida'); if(!ex.length)return;
+  if(!confirm('Delete '+ex.length+' expired post(s) permanently?\n\n'+ex.map(x=>'• '+x.titulo).join('\n')+'\n\n¿Borrar '+ex.length+' publicación(es) vencida(s)?'))return;
+  let bad=0; for(const x of ex){try{const r=await DH.rpc('admin_noticia_borrar',{p_id:x.id}); if(r&&r.error)bad++}catch(e){bad++}}
+  if(bad)err(bad+' could not be deleted. / '+bad+' no se pudieron borrar.'); else ok('Deleted. / Borrado.'); await load();
+}
+function syncDelExp(){const b=$('delexp');if(!b)return;const n=(D.items||[]).filter(x=>x.estado==='vencida').length;b.classList.toggle('hide',!n||!D.puede_publicar);b.textContent='🗑 Delete expired ('+n+') / Borrar vencidas';}
 async function save(id){
   const btn=$('f-save'), file=$('f-f').files[0], cur=id?D.items.find(x=>x.id===id):null;
   if(!$('f-t').value.trim()){err('Title is required. / Falta el título.');return;}
