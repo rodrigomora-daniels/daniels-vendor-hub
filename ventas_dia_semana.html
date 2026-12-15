@@ -75,7 +75,7 @@
     <div class="card"><h2 id="h-ch"></h2><p class="sub" id="s-ch"></p><div id="ch"></div></div>
     <div class="card"><h2>Share of net sales by weekday</h2><p class="sub">Each store column adds up to 100%. The highlighted cell is that store's busiest day. “Suggested shifts” spreads the number you type above across the days, using the store selected in the chart.</p><div class="tw"><table id="t-sh"></table></div></div>
     <div class="card"><h2>Weekday staffing view</h2><p class="sub" id="s-sv"></p><div class="tw"><table id="t-sv"></table></div></div>
-    <div class="card"><h2 id="h-hi">History</h2><p class="sub">Net sales over time with the number of salespeople who sold each day. The line is the average number of salespeople per selling day. Uses the store you picked above, the Year slicer for week, month and day views, and all years for the year view.</p>
+    <div class="card"><h2 id="h-hi">History</h2><p class="sub">Net sales over time with the number of salespeople who sold each day. The line is the average number of salespeople per selling day. Has its own store buttons below. Uses the Year slicer for week, month and day views, and all years for the year view.</p>
       <div class="chips" id="hg"></div><div id="hch"></div><div class="tw"><table id="t-hi"></table></div></div>
     <div class="card"><h2>Average sales per day</h2><p class="sub">Net sales on that weekday divided by the number of days of that weekday that had sales. Days with no sales (closed days, such as Christmas) are not counted.</p><div class="tw"><table id="t-av"></table></div></div>
     <div class="card"><h2>Net sales by weekday</h2><div class="tw"><table id="t-sd"></table></div></div>
@@ -178,9 +178,10 @@ async function render(){
   $('b-ly').onclick=()=>{SEL.ly=!SEL.ly;render()};
 }
 async function history(){
-  const g=SEL.g||'week',stores=SEL.st==='ALL'?ST0.concat(SEL.wh?['WH']:[]):[SEL.st];
-  $('hg').innerHTML=[['day','Day'],['week','Week'],['month','Month'],['year','Year']].map(x=>`<button class="chip${g===x[0]?' on':''}" data-g="${x[0]}">${x[1]}</button>`).join('')+`<button class="chip${SEL.av?' on':''}" id="b-av">${SEL.av?'Average per selling day':'Total sales'}</button>`;
+  const g=SEL.g||'week';if(SEL.hst==='WH'&&!SEL.wh)SEL.hst='ALL';const hs=SEL.hst||'ALL',stores=hs==='ALL'?ST0.concat(SEL.wh?['WH']:[]):[hs];
+  $('hg').innerHTML=[['day','Day'],['week','Week'],['month','Month'],['year','Year']].map(x=>`<button class="chip${g===x[0]?' on':''}" data-g="${x[0]}">${x[1]}</button>`).join('')+`<span style="flex-basis:100%;height:0"></span>`+['ALL'].concat(ST0,SEL.wh?['WH']:[]).map(x=>`<button class="chip${hs===x?' on':''}" data-hs="${x}">${x==='ALL'?'All stores':esc(SN[x])}</button>`).join('')+`<button class="chip${SEL.av?' on':''}" id="b-av">${SEL.av?'Average per selling day':'Total sales'}</button>`;
   $('hg').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{SEL.g=b.dataset.g;history()});
+  $('hg').querySelectorAll('[data-hs]').forEach(b=>b.onclick=()=>{SEL.hst=b.dataset.hs;history()});
   $('b-av').onclick=()=>{SEL.av=!SEL.av;history()};
   const today=iso(new Date());let yrs=g==='year'?[]:[SEL.y];
   if(g==='year'){for(let y=+String(EST.desde||'2021').slice(0,4);y<=+EST.hasta.slice(0,4);y++)yrs.push(y)}
