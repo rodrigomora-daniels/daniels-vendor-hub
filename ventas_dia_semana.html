@@ -136,16 +136,16 @@ async function render(){
   $('h-ch').textContent=(sel==='ALL'?'All stores':SN[sel])+' — share of net sales by weekday';
   $('s-ch').textContent=lab+(SEL.ly?' · bars = this period, gold marks = same period last year':'')+'.';
   // chart
-  const W=Math.min(1100,Math.max(300,($('ch').clientWidth||320))),H=282,pl=8,pb=66,bw=(W-pl*2)/7,mx=Math.max(.01,...sh,...(shL||[0]));
+  const W=Math.min(1100,Math.max(300,($('ch').clientWidth||320))),H=300,pl=8,pb=90,bw=(W-pl*2)/7,mx=Math.max(.01,...sh,...(shL||[0]));
   let o='';const best=sh.indexOf(Math.max(...sh));
   sh.forEach((v,i)=>{const h=(H-pb-26)*v/mx,x=pl+i*bw+bw*.14,w=bw*.72,y0=H-pb-h;
     o+=`<rect x="${x.toFixed(1)}" y="${y0.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="${i===best?'#C8922A':'#1B3A6B'}"/>`;
     o+=`<text x="${(x+w/2).toFixed(1)}" y="${(y0-6).toFixed(1)}" text-anchor="middle" font-size="15" font-weight="700" fill="#1E2735">${pc(v)}</text>`;
     if(shL){const yy=H-pb-(H-pb-26)*shL[i]/mx;o+=`<line x1="${x-4}" x2="${x+w+4}" y1="${yy.toFixed(1)}" y2="${yy.toFixed(1)}" stroke="#C0392B" stroke-width="3"/>`}
-    o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-12}" text-anchor="middle" font-size="${W<520?13.5:15}" fill="#5f6b7a">${W<520?WD[i].slice(0,3):WD[i]}</text>`;
+    o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-pb+20}" text-anchor="middle" font-size="${W<520?13.5:15}" fill="#5f6b7a">${W<520?WD[i].slice(0,3):WD[i]}</text>`;
     const c=A[sel][i],sp=c.n?c.sl/c.n:null;
-    o+=`<rect x="${(x+w/2-26).toFixed(1)}" y="${H-44}" width="52" height="26" rx="13" fill="#FFF4DC" stroke="#C8922A"/><text x="${(x+w/2).toFixed(1)}" y="${H-26}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#8a6414">${sp==null?'—':sp.toFixed(1)}</text>`;
-    if(L){const cl=L.A[sel][i],sl2=cl.n?cl.sl/cl.n:null;o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-3}" text-anchor="middle" font-size="12.5" fill="#C0392B">LY ${sl2==null?'—':sl2.toFixed(1)}</text>`}});
+    o+=`<rect x="${(x+w/2-26).toFixed(1)}" y="${H-pb+32}" width="52" height="26" rx="13" fill="#FFF4DC" stroke="#C8922A"/><text x="${(x+w/2).toFixed(1)}" y="${H-pb+51}" text-anchor="middle" font-size="14.5" font-weight="700" fill="#8a6414">${sp==null?'—':sp.toFixed(1)}</text>`;
+    if(L){const cl=L.A[sel][i],sl2=cl.n?cl.sl/cl.n:null;o+=`<text x="${(x+w/2).toFixed(1)}" y="${H-pb+78}" text-anchor="middle" font-size="13" fill="#C0392B">LY ${sl2==null?'—':sl2.toFixed(1)}</text>`}});
   $('ch').innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Share of net sales by weekday">${o}</svg>`+'<div class="sub" style="margin:4px 0 0">Gold badge = average number of salespeople who sold that weekday in the selected period'+(SEL.ly?' (red = same period last year)':'')+'. It changes with the year, month or week you pick, using the sales reports.'+(SEL.ly?' Red marks on the bars = same period last year.':'')+'</div>';
   // share table
   const SHR={};cols.forEach(s=>SHR[s]=share(A[s]));
