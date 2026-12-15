@@ -74,6 +74,7 @@
 <header><h1>Daniels Board</h1><div class="st" id="hd"></div></header>
 <main>
   <div id="err" class="err hide" role="alert"></div>
+  <div id="monwrap"></div>
   <div class="top">
     <div class="card next" id="next" data-no-i18n></div>
     <div class="card"><div class="sum" id="sum" data-no-i18n></div></div>
@@ -121,7 +122,7 @@ async function load(){
 
 function render(){
   const p=S.personas, yo=S.yo;
-  $('hd').textContent=S.tienda;if((S.gerente||S.tienda==='Euclid / Anaheim')&&!document.getElementById('mon')){const a=document.createElement('a');a.id='mon';a.href='board_monitor.html';a.textContent='📡 Floor monitor';a.style.cssText='display:inline-block;margin-left:12px;color:#fff;font-weight:700;font-size:14px;text-decoration:underline';$('hd').after(a)}
+  $('hd').textContent=S.tienda;$('monwrap').innerHTML=(S.gerente||S.tienda==='Euclid / Anaheim')?'<a href="board_monitor.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px;background:linear-gradient(135deg,#0b1830,#173a72);color:#fff;font:800 16px Segoe UI,Arial,sans-serif;letter-spacing:.08em;text-decoration:none;border:1.5px solid #3aa0ff;box-shadow:0 0 16px rgba(58,160,255,.45);margin-bottom:12px"><span style="width:11px;height:11px;border-radius:50%;background:#27e07a;box-shadow:0 0 10px #27e07a"></span>OPEN FLOOR MONITOR · LIVE</a>':'';
   const sig=S.siguiente;
   $('next').innerHTML=`<div class="k">${esc(T('Next up','Sigue'))}</div><div class="n" data-no-i18n>${sig?esc(sig.nombre):esc(T('Nobody available','Nadie disponible'))}</div><button class="btn gold" id="b-new">${esc(T('New customer','Cliente nuevo'))}</button>`;
   $('b-new').onclick=()=>pickSource({title:T('New customer','Cliente nuevo'),desc:sig?T('Goes to ','Le toca a ')+sig.nombre:T('Nobody is available yet.','Todavía no hay nadie disponible.'),go:(f,n)=>assign('cliente',f,n,null)});
