@@ -129,8 +129,8 @@
 <div class="wallbar"><div class="livebadge"><span class="dot"></span>FLOOR MONITOR · LIVE</div><div><button class="btn" id="b-exit">Exit wall display</button> <span class="clock" id="clk2"></span></div></div>
 <aside id="ks">
   <h3>Check in</h3>
-  <label for="kp">Your PIN</label>
-  <input id="kp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
+  <label for="kzp">Your PIN</label>
+  <input id="kzp" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••">
   <div id="km" class="km"></div>
   <hr>
   <h3>First time?</h3>
@@ -142,9 +142,9 @@
 </aside>
 <div id="ko" role="dialog" aria-modal="true"><div class="bx" id="kbx"></div></div>
 <script>
-(function(){
+window.addEventListener('load',function(){
   if(!WALL)return;
-  const $k=id=>document.getElementById(id),ko=$k('ko'),bx=$k('kbx'),kp=$k('kp'),kn=$k('kn'),kq=$k('kq');
+  const $k=id=>document.getElementById(id),ko=$k('ko'),bx=$k('kbx'),kp=$k('kzp'),kn=$k('kn'),kq=$k('kq');
   let pin='',busy=false,tm=null,who=null,names=[];
   const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const call=(fn,a)=>DH.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_key:WALL},a||{}))});
@@ -208,9 +208,9 @@
   kq.addEventListener('input',()=>{kq.value=kq.value.replace(/\D/g,'');if(kq.value.length===4)enroll()});
   kn.addEventListener('change',()=>{say('kr','');kq.focus()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ko.classList.contains('on'))close()});
-  loadNames();setInterval(loadNames,60000);kp.focus();
+  loadNames();setInterval(loadNames,60000);setTimeout(loadNames,3000);kp.focus();
   document.addEventListener('click',e=>{if(!ko.classList.contains('on')&&!e.target.closest('#ks'))kp.focus()});
-})();
+});
 </script>
 <main>
   <div id="err" class="err hide" role="alert"></div>
