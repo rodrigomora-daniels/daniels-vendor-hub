@@ -99,7 +99,7 @@ const SRC_ES={'Billboard':'Espectacular','Daniels Website':'Sitio web de Daniels
 const srcL=s=>LANG()==='es'?(SRC_ES[s]||s):s;
 const MOT={break:['Break','Descanso'],lunch:['Lunch','Lunch'],admin:['Admin','Administrativo'],otro:['Other','Otro'],cliente:['With customer','Con cliente'],be_back:['With be-back','Con be-back'],pago:['Payment','Pago'],proveedor:['Vendor','Proveedor']};
 const motL=m=>MOT[m]?T(MOT[m][0],MOT[m][1]):'';
-const ERR={nadie_disponible:['Nobody is available right now.','No hay nadie disponible por ahora.'],no_disponible:['That person is not available.','Esa persona no está disponible.'],forbidden:['Only a manager can do that.','Solo un gerente puede hacer eso.'],up_abierto:['Finish the current customer first.','Termina primero con el cliente actual.'],fuente:['Pick how the customer found us.','Elige cómo nos encontró el cliente.'],nota:['Add a short note for "Other".','Agrega una nota corta para "Otro".'],resultado:['Pick Sale or No sale.','Elige Venta o Sin venta.'],no_roster:['You are not on this store’s sales list.','No estás en la lista de vendedores de esta tienda.']};
+const ERR={kiosco:['Use the kiosk with your PIN for that.','Usa el kiosco con tu PIN para eso.'],nadie_disponible:['Nobody is available right now.','No hay nadie disponible por ahora.'],no_disponible:['That person is not available.','Esa persona no está disponible.'],forbidden:['Only a manager can do that.','Solo un gerente puede hacer eso.'],up_abierto:['Finish the current customer first.','Termina primero con el cliente actual.'],fuente:['Pick how the customer found us.','Elige cómo nos encontró el cliente.'],nota:['Add a short note for "Other".','Agrega una nota corta para "Otro".'],resultado:['Pick Sale or No sale.','Elige Venta o Sin venta.'],no_roster:['You are not on this store’s sales list.','No estás en la lista de vendedores de esta tienda.']};
 const errL=c=>ERR[c]?T(ERR[c][0],ERR[c][1]):T('Something went wrong. Try again.','Algo salió mal. Intenta de nuevo.');
 
 function showErr(t,ok){const e=$('err');if(!t){e.classList.add('hide');return}e.textContent=t;e.className='err'+(ok?' ok':'');}
@@ -122,7 +122,7 @@ async function load(){
 
 function render(){
   const p=S.personas, yo=S.yo;
-  $('hd').textContent=S.tienda;$('monwrap').innerHTML=(S.gerente)?'<a href="board_monitor.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px;background:linear-gradient(135deg,#0b1830,#173a72);color:#fff;font:800 16px Segoe UI,Arial,sans-serif;letter-spacing:.08em;text-decoration:none;border:1.5px solid #3aa0ff;box-shadow:0 0 16px rgba(58,160,255,.45);margin-bottom:12px"><span style="width:11px;height:11px;border-radius:50%;background:#27e07a;box-shadow:0 0 10px #27e07a"></span>OPEN FLOOR MONITOR · LIVE</a>':'';
+  $('hd').textContent=S.tienda;$('monwrap').innerHTML=(S.gerente)?'<button class="btn ghost" id="b-pins" style="width:100%;margin-bottom:8px">'+esc(T('Seller PINs (kiosk)','PINs de vendedores (kiosco)'))+'</button>'+('<a href="board_monitor.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px;background:linear-gradient(135deg,#0b1830,#173a72);color:#fff;font:800 16px Segoe UI,Arial,sans-serif;letter-spacing:.08em;text-decoration:none;border:1.5px solid #3aa0ff;box-shadow:0 0 16px rgba(58,160,255,.45);margin-bottom:12px"><span style="width:11px;height:11px;border-radius:50%;background:#27e07a;box-shadow:0 0 10px #27e07a"></span>OPEN FLOOR MONITOR · LIVE</a>')+'':'';
   const sig=S.siguiente;
   $('next').innerHTML=`<div class="k">${esc(T('Next up','Sigue'))}</div><div class="n" data-no-i18n>${sig?esc(sig.nombre):esc(T('Nobody available','Nadie disponible'))}</div><button class="btn gold" id="b-new"${sig?'':' disabled style="opacity:.45"'}>${esc(T('New customer','Cliente nuevo'))}</button>`;
   $('b-new').onclick=()=>pickSource({title:T('New customer','Cliente nuevo'),desc:sig?T('Goes to ','Le toca a ')+sig.nombre:T('Nobody is available yet.','Todavía no hay nadie disponible.'),go:(f,n)=>assign('cliente',f,n,null)});
@@ -138,6 +138,7 @@ function render(){
     else if(yo.up_id){const tipo=yo.motivo; big=T('Not available — ','No disponible — ')+motL(tipo);sub=T('For ','Desde hace ')+dur(yo.desde);
       btns=(tipo==='cliente'||tipo==='be_back')?`<button class="btn g" data-a="close" data-r="venta">${esc(T('Sale','Venta'))}</button><button class="btn r" data-a="close" data-r="look">${esc(T('No sale (Look)','Sin venta (Look)'))}</button>`:`<button class="btn g" data-a="close" data-r="">${esc(T('Done','Terminé'))}</button>`}
     else{big=T('Not available — ','No disponible — ')+motL(yo.motivo);sub=T('For ','Desde hace ')+dur(yo.desde);btns=`<button class="btn g" data-a="disp">${esc(T('I’m back','Ya regresé'))}</button>`}
+    if(!S.gerente){btns='';sub=(sub?sub+' · ':'')+T('Change your status at the kiosk with your PIN.','Cambia tu estado en el kiosco con tu PIN.')}
     mc.innerHTML=`<div class="card me ${cls}"><div class="big" data-no-i18n>${esc(big)}</div><div class="sub" data-no-i18n>${esc(sub)}</div><div class="row">${btns}</div></div>`;
     mc.querySelectorAll('button').forEach(b=>b.onclick=()=>mine(b.dataset));
     ac.innerHTML=(yo.estado==='disponible')?`<button class="btn ghost" id="b-bb">${esc(T('Be-back (returning customer)','Be-back (cliente que regresa)'))}</button><button class="btn ghost" id="b-pay">${esc(T('Payment customer','Cliente de pago'))}</button><button class="btn ghost" id="b-ven">${esc(T('Vendor / solicitor','Proveedor / solicitante'))}</button>`:'';
@@ -157,6 +158,20 @@ function render(){
   $('h-o').textContent=T('Clocked out','Fuera de turno');
   $('o').innerHTML=off.length?off.map(card).join(''):'';
   document.querySelectorAll('[data-m]').forEach(b=>{if(b.closest('.p'))b.onclick=()=>manage(b.dataset.m)});
+  const bp=document.getElementById('b-pins');if(bp)bp.onclick=pinsUI;
+}
+async function pinsUI(){
+  const r=await call('board_pin_lista',{}); if(!r)return;
+  const rows=(r.personas||[]).map(x=>`<div style="display:flex;gap:8px;align-items:center;margin:6px 0"><div style="flex:1" data-no-i18n>${esc(x.nombre)}</div><span class="tag ${x.tiene_pin?'disponible':'off'}">${esc(x.tiene_pin?T('PIN set','Con PIN'):T('No PIN','Sin PIN'))}</span><button class="btn ghost sm" data-p="${x.roster_id}" data-n="${esc(x.nombre)}">${esc(x.tiene_pin?T('Reset','Cambiar'):T('Set','Asignar'))}</button></div>`).join('');
+  const o=overlay(`<h3>${esc(T('Seller PINs','PINs de vendedores'))}</h3><div class="d">${esc(T('4 digits, unique per seller. Used only at the kiosk. Not their app password.','4 dígitos, único por vendedor. Solo para el kiosco. No es su contraseña de la app.'))}</div>${rows}<div class="foot col"><button class="btn ghost" id="x">${esc(T('Close','Cerrar'))}</button></div>`);
+  o.querySelector('#x').onclick=closeO;
+  o.querySelectorAll('[data-p]').forEach(b=>b.onclick=async()=>{
+    const v=window.prompt(T('New 4-digit PIN for ','Nuevo PIN de 4 dígitos para ')+b.dataset.n+T(' (leave empty to remove):',' (vacío para quitar):'));
+    if(v===null)return;
+    const E={muy_facil:T('Too easy. Pick another.','Muy fácil. Elige otro.'),en_uso:T('Someone already has that PIN.','Otro vendedor ya tiene ese PIN.'),formato:T('Use exactly 4 digits.','Usa exactamente 4 dígitos.')};
+    const q=await DH.rpc('board_pin_set',{p_roster:b.dataset.p,p_pin:v.trim()});
+    if(q&&q.ok){toast(T('Saved.','Guardado.'));o._close();pinsUI()}else toast(E[q&&q.error]||errL(q&&q.error));
+  });
 }
 async function mine(d){
   const yo=S.yo; let r;

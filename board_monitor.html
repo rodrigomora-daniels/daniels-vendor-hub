@@ -100,6 +100,21 @@
   body.wall .wallbar{display:flex}
   body.wallkey #b-exit,body.wallkey .tabs{display:none}
   .wallbar{display:none;justify-content:space-between;align-items:center;padding:10px 18px}
+
+  #kb{display:none;position:fixed;right:22px;bottom:22px;z-index:50;padding:18px 30px;font:800 22px Segoe UI,Arial,sans-serif;border-radius:16px;border:2px solid #3aa0ff;background:linear-gradient(135deg,#0b1830,#173a72);color:#fff;cursor:pointer;box-shadow:0 0 22px rgba(58,160,255,.5)}
+  body.wallkey #kb{display:block}
+  #ko{display:none;position:fixed;inset:0;z-index:100;background:rgba(5,10,20,.94);align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif;color:#fff}
+  #ko.on{display:flex}
+  #ko .bx{width:min(560px,94vw);text-align:center}
+  #ko h2{margin:0 0 6px;font-size:30px}#ko .sb{color:#9fb0c8;font-size:18px;margin-bottom:18px;min-height:24px}
+  #ko .dots{display:flex;gap:16px;justify-content:center;margin:10px 0 22px}
+  #ko .dots i{width:26px;height:26px;border-radius:50%;border:2px solid #6c88b5}#ko .dots i.f{background:#3aa0ff;border-color:#3aa0ff}
+  #ko .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  #ko button{font:700 28px Segoe UI,Arial,sans-serif;padding:18px;border-radius:14px;border:1.5px solid #2c4a7c;background:#12233f;color:#fff;cursor:pointer}
+  #ko button:active{background:#1d3a68}
+  #ko .acts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #ko .acts .g{background:#14663a;border-color:#2fbf71}#ko .acts .r{background:#6b2230;border-color:#d4566d}#ko .acts .x{grid-column:1/-1;background:#0b1424;font-size:20px}
+  #ko .er{color:#ff8a9b;font-size:18px;min-height:24px;margin-top:12px}
   @media print{body{background:#fff;color:#000}}
 </style>
 <meta name="dh-i18n" content="off">
@@ -108,6 +123,67 @@
 <body>
 <header><h1>Floor monitor</h1><span class="livebadge" id="lb"><span class="dot"></span>LIVE</span><button class="btn" id="b-wall">⛶ Wall display</button><div class="clock" id="clk"></div></header>
 <div class="wallbar"><div class="livebadge"><span class="dot"></span>FLOOR MONITOR · LIVE</div><div><button class="btn" id="b-exit">Exit wall display</button> <span class="clock" id="clk2"></span></div></div>
+<button id="kb" type="button">Enter PIN</button>
+<div id="ko" role="dialog" aria-modal="true"><div class="bx" id="kbx"></div></div>
+<script>
+(function(){
+  if(!WALL)return;
+  const kb=document.getElementById('kb'),ko=document.getElementById('ko'),bx=document.getElementById('kbx');
+  let pin='',busy=false,tm=null,who=null;
+  const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const call=(fn,a)=>DH.rest('rpc/'+fn,{method:'POST',body:JSON.stringify(Object.assign({p_key:WALL},a))});
+  const MSG={pin:'Wrong PIN. Try again.',bloqueado:'Too many tries. Wait one minute.',up_abierto:'Close the customer first.',resultado:'Choose Sale or No sale.',motivo:'Pick a reason.',forbidden:'This display is not authorized.'};
+  function arm(sec){clearTimeout(tm);tm=setTimeout(close,sec*1000)}
+  function close(){clearTimeout(tm);ko.classList.remove('on');pin='';who=null;busy=false}
+  function pad(err){
+    who=null;
+    bx.innerHTML='<h2>Enter your PIN</h2><div class="sb">4 digits</div><div class="dots">'+[0,1,2,3].map(i=>'<i class="'+(i<pin.length?'f':'')+'"></i>').join('')+'</div><div class="pad">'+[1,2,3,4,5,6,7,8,9,'C',0,'⌫'].map(k=>'<button type="button" data-k="'+k+'">'+k+'</button>').join('')+'</div><div class="er">'+esc(err||'')+'</div><button type="button" id="kx" style="margin-top:14px;font-size:20px;width:100%">Cancel</button>';
+    bx.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));
+    bx.querySelector('#kx').onclick=close;arm(30);
+  }
+  async function key(k){
+    if(busy)return;
+    if(k==='C')pin='';else if(k==='⌫')pin=pin.slice(0,-1);else if(/^[0-9]$/.test(k)&&pin.length<4)pin+=k;
+    if(pin.length<4){pad();return}
+    busy=true;let r;
+    try{r=await call('board_kiosco_id',{p_pin:pin})}catch(e){r={error:'red'}}
+    busy=false;
+    if(!r||r.error){pin='';pad(MSG[r&&r.error]||'No connection. Try again.');return}
+    who=r;menu();
+  }
+  function menu(msg){
+    const e=who.estado,up=who.up;let b='';
+    if(up){
+      b=(up.tipo==='cliente'||up.tipo==='be_back')?'<button type="button" class="g" data-a="cerrar" data-r="venta">Sale</button><button type="button" class="r" data-a="cerrar" data-r="look">No sale</button>':'<button type="button" class="g" data-a="cerrar">Done</button>';
+    }else{
+      if(e!=='disponible')b+='<button type="button" class="g" data-a="disponible">'+(e==='off'?'I am available':'I am back')+'</button>';
+      if(e==='disponible'||e==='ocupado'){['break','lunch','admin','otro'].forEach(m=>{if(!(e==='ocupado'&&who.motivo===m))b+='<button type="button" class="r" data-a="ocupado" data-m="'+m+'">'+({break:'Break',lunch:'Lunch',admin:'Admin',otro:'Other'})[m]+'</button>'});}
+      if(e!=='off')b+='<button type="button" class="x" data-a="off">Clock out</button>';
+    }
+    const st=up?'With a customer':e==='disponible'?'Available':e==='off'?'Clocked out':'Not available';
+    bx.innerHTML='<h2>'+esc(who.nombre)+'</h2><div class="sb">'+esc(msg||st)+'</div><div class="acts">'+b+'<button type="button" class="x" id="kc">Cancel</button></div><div class="er" id="ker"></div>';
+    bx.querySelectorAll('[data-a]').forEach(x=>x.onclick=()=>act(x.dataset));
+    bx.querySelector('#kc').onclick=close;arm(15);
+  }
+  async function act(d){
+    if(busy)return;busy=true;
+    let r;try{r=await call('board_kiosco_set',{p_pin:pin,p_accion:d.a,p_motivo:d.m||null,p_resultado:d.r||null})}catch(e){r={error:'red'}}
+    busy=false;
+    if(!r||r.error){document.getElementById('ker').textContent=MSG[r&&r.error]||'Could not save. Try again.';return}
+    const T={disponible:'You are in line. Good luck!',off:'You are clocked out.',ocupado:'Status saved.'};
+    bx.innerHTML='<h2>'+esc(r.nombre)+'</h2><div class="sb" style="font-size:24px;color:#6fe3a0">'+esc(d.a==='cerrar'?'Saved. You are back in line.':T[r.estado]||'Saved.')+'</div>';
+    pin='';clearTimeout(tm);tm=setTimeout(close,2500);
+    if(typeof load==='function')load();
+  }
+  kb.onclick=()=>{pin='';ko.classList.add('on');pad()};
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&ko.classList.contains('on')){close();return}
+    if(!ko.classList.contains('on')){if(/^[0-9]$/.test(e.key)){pin='';ko.classList.add('on');pad();key(e.key)}return}
+    if(who||busy)return;
+    if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');
+  });
+})();
+</script>
 <main>
   <div id="err" class="err hide" role="alert"></div>
   <div id="app" class="hide">
