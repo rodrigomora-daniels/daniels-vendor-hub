@@ -172,15 +172,13 @@ window.addEventListener('load',function(){
   async function checkin(){
     if(busy)return;pin=kp.value.trim();if(pin.length<4)return;
     busy=true;say('km','');let r;
-    try{r=await call('board_kiosco_id',{p_pin:pin})}catch(e){r={error:'red'}}
-    if(!r||r.error){busy=false;kp.value='';say('km',MSG[r&&r.error]||'No connection. Try again.');return}
-    who=r;
-    if(!r.up&&r.estado!=='disponible'){ // PIN alone puts you in line
-      const q=await set('disponible');busy=false;kp.value='';pin='';
-      if(q&&q.ok)done(q.nombre,'You are in line. Good luck!');else say('km',MSG[q&&q.error]||'Could not save. Try again.');
-      return;
-    }
-    busy=false;kp.value='';menu();
+    try{r=await call('board_kiosco_alternar',{p_pin:pin})}catch(e){r={error:'red'}}
+    busy=false;kp.value='';
+    if(!r||r.error){pin='';say('km',MSG[r&&r.error]||'No connection. Try again.');return}
+    if(r.up){who=r;menu();return}   // a customer is open (assigned from the tablet): close it first
+    pin='';
+    if(r.estado==='disponible')done(r.nombre,'You are in line. Good luck!');
+    else done(r.nombre,'You are out of line. See you soon!');
   }
   function menu(){
     const e=who.estado,up=who.up;let b='';
