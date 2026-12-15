@@ -109,7 +109,7 @@ function dur(iso){const s=Math.max(0,Math.floor((now()-Date.parse(iso))/1000));c
 
 async function call(name,args){
   if(BUSY)return null; BUSY=true;
-  try{const r=await DH.rpc(name,args||{});BUSY=false;if(r&&r.error){showErr(errL(r.error));await load();return null}showErr('');return r||{}}
+  try{const r=await DH.rpc(name,args||{});BUSY=false;if(r&&r.error){showErr(errL(r.error));toast(errL(r.error));await load();return null}showErr('');return r||{}}
   catch(e){BUSY=false;showErr(T('No connection. Try again.','Sin conexión. Intenta de nuevo.'));return null}
 }
 async function load(){
@@ -124,7 +124,7 @@ function render(){
   const p=S.personas, yo=S.yo;
   $('hd').textContent=S.tienda;$('monwrap').innerHTML=(S.gerente||S.tienda==='Euclid / Anaheim')?'<a href="board_monitor.html" style="display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:12px;background:linear-gradient(135deg,#0b1830,#173a72);color:#fff;font:800 16px Segoe UI,Arial,sans-serif;letter-spacing:.08em;text-decoration:none;border:1.5px solid #3aa0ff;box-shadow:0 0 16px rgba(58,160,255,.45);margin-bottom:12px"><span style="width:11px;height:11px;border-radius:50%;background:#27e07a;box-shadow:0 0 10px #27e07a"></span>OPEN FLOOR MONITOR · LIVE</a>':'';
   const sig=S.siguiente;
-  $('next').innerHTML=`<div class="k">${esc(T('Next up','Sigue'))}</div><div class="n" data-no-i18n>${sig?esc(sig.nombre):esc(T('Nobody available','Nadie disponible'))}</div><button class="btn gold" id="b-new">${esc(T('New customer','Cliente nuevo'))}</button>`;
+  $('next').innerHTML=`<div class="k">${esc(T('Next up','Sigue'))}</div><div class="n" data-no-i18n>${sig?esc(sig.nombre):esc(T('Nobody available','Nadie disponible'))}</div><button class="btn gold" id="b-new"${sig?'':' disabled style="opacity:.45"'}>${esc(T('New customer','Cliente nuevo'))}</button>`;
   $('b-new').onclick=()=>pickSource({title:T('New customer','Cliente nuevo'),desc:sig?T('Goes to ','Le toca a ')+sig.nombre:T('Nobody is available yet.','Todavía no hay nadie disponible.'),go:(f,n)=>assign('cliente',f,n,null)});
   $('sum').innerHTML=`<div><b>${S.hoy.ups}</b><span>${esc(T('Customers today','Clientes hoy'))}</span></div><div><b>${S.hoy.ventas}</b><span>${esc(T('Sales','Ventas'))}</span></div><div><b>${S.hoy.look}</b><span>${esc(T('No sale','Sin venta'))}</span></div>`;
   // my card
