@@ -102,7 +102,7 @@ async function load(){
   const [a,b]=gridRange(), t=todayS();
   try{
     const [r1,r2]=await Promise.all([DH.rpc('agenda_ver',{p_desde:a,p_hasta:b}),DH.rpc('agenda_ver',{p_desde:t,p_hasta:addD(t,45)})]);
-    if(!r1||r1.error){const e=$('err');e.textContent=T('You do not have access to the Manager Agenda.','No tienes acceso a la agenda de gerentes.');e.classList.remove('hide');$('app').classList.add('hide');return;}
+    if(!r1||r1.error){const e=$('err');e.textContent=T('You do not have access to the Stores Agenda.','No tienes acceso a la agenda de tiendas.');e.classList.remove('hide');$('app').classList.add('hide');return;}
     D=r1;U=r2&&!r2.error?r2:{tareas:[]};
   }catch(e){const el=$('err');el.textContent=T('Could not load the agenda. Try again.','No se pudo cargar la agenda. Intenta de nuevo.');el.classList.remove('hide');return;}
   $('err').classList.add('hide');$('app').classList.remove('hide');render();
