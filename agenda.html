@@ -127,7 +127,7 @@ function render(){
   let h=wd.map(x=>`<div class="dw" data-no-i18n>${x}</div>`).join('');
   for(let i=0;i<42;i++){
     const d=addD(a,i), ts=by[d]||[], out=d.slice(0,7)!==MON.slice(0,7);
-    h+=`<button class="dc ${out?'out':''} ${d===T0?'today':''} ${d===SEL?'sel':''}" data-d="${d}" onclick="pick(this.dataset.d)" data-no-i18n><span>${+d.slice(8)}</span><span class="dd">${ts.slice(0,6).map(t=>`<i class="${t.estado==='hecha'?'x':''}" style="background:${tkColor(t)}"></i>`).join('')}</span></button>`;
+    h+=`<button class="dc ${out?'out':''} ${d===T0?'today':''} ${d===SEL?'sel':''}" data-d="${d}" onclick="dayTap(this.dataset.d)" data-no-i18n><span>${+d.slice(8)}</span><span class="dd">${ts.slice(0,6).map(t=>`<i class="${t.estado==='hecha'?'x':''}" style="background:${tkColor(t)}"></i>`).join('')}</span></button>`;
   }
   $('grid').innerHTML=h;
   $('dh').textContent=fd(SEL,{weekday:'long',month:'long',day:'numeric'});
@@ -138,6 +138,12 @@ function render(){
   $('up').innerHTML=up.length?up.map(t=>tk(t,true)).join(''):`<div class="empty">${esc(T('No pending tasks coming up.','No hay tareas pendientes próximas.'))}</div>`;
 }
 function setF(id){FILT=id;render();}
+let LAST={d:'',t:0};
+function dayTap(d){ // second tap/click on the same day within 0.45s = new task for that day (works with mouse and touch)
+  const n=Date.now();
+  if(LAST.d===d&&n-LAST.t<450){LAST={d:'',t:0};SEL=d;if(d.slice(0,7)!==MON.slice(0,7)){MON=d.slice(0,7)+'-01';}render();openTask(null);return;}
+  LAST={d,t:n};pick(d);
+}
 function pick(d){SEL=d;if(d.slice(0,7)!==MON.slice(0,7)){MON=d.slice(0,7)+'-01';load();}else render();}
 function tk(t,showDate){
   const when=(showDate?fd(t.dia,{weekday:'short',month:'short',day:'numeric'})+' · ':'')+(t.hora?ft(t.hora)+(t.hora_fin?' – '+ft(t.hora_fin):''):T('All day','Todo el día'))+(t.tienda?' · '+t.tienda:'');
