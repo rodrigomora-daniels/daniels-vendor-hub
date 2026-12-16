@@ -59,6 +59,21 @@
   .cell.off{font-weight:800;color:#444;font-size:14px}
   .cell.empty{color:#b3bac6;font-weight:400;font-size:20px}
   .cell.ro{cursor:default}
+  td.c{position:relative}
+  .pit{position:absolute;top:3px;right:3px;width:24px;height:24px;border:0;padding:0;cursor:pointer;background:linear-gradient(135deg,#FFEC8E 0 62%,#F2CB4B 62% 100%);box-shadow:0 2px 3px rgba(0,0,0,.35);transform:rotate(5deg);clip-path:polygon(0 0,100% 0,100% 70%,70% 100%,0 100%);z-index:1}
+  .pit::before{content:'';position:absolute;left:5px;right:7px;top:7px;height:2px;background:#C9A326;box-shadow:0 5px 0 #C9A326}
+  .pit:hover,.pit:focus-visible{transform:rotate(0) scale(1.12);outline:2px solid #12284A}
+  .note-t{white-space:pre-wrap;word-break:break-word;background:#FFF3A8;border-radius:4px;padding:12px 14px;font-size:15px;line-height:1.45;color:#3d3300;box-shadow:0 2px 4px rgba(0,0,0,.2)}
+  .note-m{font-size:12px;color:var(--gray);margin-top:8px}
+  textarea#f-note{width:100%;min-height:110px;font:inherit;font-size:15px;padding:10px;border:1px solid #c5ccd8;border-radius:8px;box-sizing:border-box;resize:vertical}
+  td.nm.g-approver{border-left:6px solid #2F6FD6}
+  td.nm.g-collections{border-left:6px solid #E8832A}
+  td.nm.g-service{border-left:6px solid #2E9E5B}
+  td.nm.g-manager{border-left:6px solid #6B7686}
+  .gt{display:inline-block;font:700 11px 'Segoe UI',Arial,sans-serif;border-radius:8px;padding:1px 7px;margin-top:2px;color:#fff}
+  .gt.approver{background:#2F6FD6}.gt.collections{background:#E8832A}.gt.service{background:#2E9E5B}.gt.manager{background:#6B7686}
+  .legend{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:13px}
+  .legend .gt{margin:0}
   td.me .cell{box-shadow:inset 0 0 0 2px var(--gold)}
   td.today .cell.off,td.today .cell.empty{background:#FFF9E8}
   tfoot td{background:#F4F6FA;font:700 16px Georgia,serif;color:var(--rail);padding:9px 4px}
@@ -234,6 +249,7 @@ const LA='America/Los_Angeles', L=()=>(DH.i18n&&DH.i18n.lang==='es')?'es-US':'en
 const todayS=()=>new Date().toLocaleDateString('en-CA',{timeZone:LA});
 const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
 const fd=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString(L(),Object.assign({timeZone:'UTC'},o));
+const GRP={approver:'Credit approver',collections:'Collections',service:'Service',manager:'Manager'};
 let S=null, TIENDA=null, SEM=null, BUSY=false, EDIT=null;
 const PAL=['#DDF0DA','#F6D9EE','#FBE0CC','#D3E5FA','#E6E6E6','#FFE9A8','#CBE8C4','#E9D5F2','#BFE3F0','#F9D4D4'];
 function hue(key){let h=0;for(let i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))>>>0;return PAL[h%PAL.length];}
@@ -357,17 +373,20 @@ function render(){
       const body=!c?'—':c.libre?esc(tr('OFF / LIBRE')):shiftLines(c.t).map(esc).join('<br>');
       return `<div class="c ${d.d===T?'t':''} ${c&&c.libre?'o':''}"><b data-no-i18n>${esc(dn[i])} ${esc(fd(d.d,{day:'numeric'}))}</b>${body}</div>`;}).join('')}</div></div>`;
   }
+  const NM={};(S.notas||[]).forEach(n=>{NM[n.fila_id+'|'+n.dia]=n;});
+  if(rows.some(r=>r.grupo)){const seen=[...new Set(rows.map(r=>r.grupo).filter(Boolean))];h+=`<div class="legend noprint">${seen.map(g=>`<span class="gt ${g}">${esc(GRP[g])}</span>`).join('')}</div>`;}
   h+=`<div class="sc"><table><thead><tr><th class="nm">${esc(tr('Name / Nombre'))}</th>${days.map((d,i)=>`<th class="${d.d===T?'t':''}" data-no-i18n>${esc(dn[i])}<small>${esc(fd(d.d,{month:'short',day:'numeric'}))}</small>${(d.fiestas||[]).length?`<div class="fe">${d.fiestas.map(holidayBadge).join('')}</div>`:''}</th>`).join('')}</tr></thead><tbody>`;
   rows.forEach(r=>{
     const me=mine&&mine.id===r.id;
-    h+=`<tr><td class="nm ${me?'me':''}"><button class="nm" onclick="openPerson('${r.id}')" data-no-i18n>${esc(r.nombre)}${r.abrev?`<small>${esc(r.abrev)}</small>`:''}</button></td>`;
+    h+=`<tr><td class="nm ${me?'me':''} ${r.grupo?'g-'+r.grupo:''}"><button class="nm" onclick="openPerson('${r.id}')" data-no-i18n>${esc(r.nombre)}${r.abrev?`<small>${esc(r.abrev)}</small>`:''}${r.grupo?`<span class="gt ${r.grupo}">${esc(GRP[r.grupo]||'')}</span>`:''}</button></td>`;
     days.forEach(d=>{
       const c=(r.celdas||{})[d.d], cls=(d.d===T?'today ':'')+(me?'me':'');
       let inner,sty='',cc='cell';
       if(!c){inner=S.puede_editar?'+':'';cc+=' empty';}
       else if(c.libre){inner=esc(tr('OFF / LIBRE'));cc+=' off';}
       else{inner=shiftLines(c.t).map(esc).join('<br>');sty=`background:${hue(c.t.join())}`;}
-      h+=`<td class="c ${cls}">${S.puede_editar?`<button class="${cc}" style="${sty}" onclick="openCell('${r.id}','${d.d}')" data-no-i18n aria-label="${esc(r.nombre+' '+d.d)}">${inner}</button>`:`<div class="${cc} ro" style="${sty}" data-no-i18n>${inner}</div>`}</td>`;
+      const nt=NM[r.id+'|'+d.d], pit=nt?`<button class="pit noprint-keep" data-f="${r.id}" data-d="${d.d}" onclick="showNote(this.dataset.f,this.dataset.d)" aria-label="${esc(tr('Note / Nota'))}"></button>`:'';
+      h+=`<td class="c ${cls}">${pit}${S.puede_editar?`<button class="${cc}" style="${sty}" onclick="openCell('${r.id}','${d.d}')" data-no-i18n aria-label="${esc(r.nombre+' '+d.d)}">${inner}</button>`:`<div class="${cc} ro" style="${sty}" data-no-i18n>${inner}</div>`}</td>`;
     });
     h+='</tr>';
   });
@@ -388,6 +407,7 @@ async function openHist(){
   const dd=d=>new Date(d+'T12:00:00Z').toLocaleDateString(DH.i18n&&DH.i18n.lang==='es'?'es-US':'en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
   const line=i=>{
     if(i.accion==='cell')return `${esc(dd(i.dia))} · <b>${esc(i.fila)}</b>: ${esc(i.antes)} → <b>${esc(i.despues)}</b>`;
+    if(i.accion==='note')return `📝 ${esc(dd(i.dia))} · <b>${esc(i.fila)}</b>: ${esc(String(i.antes||'—').slice(0,80))} → <b>${esc(String(i.despues||'—').slice(0,80))}</b>`;
     if(i.accion==='row_add')return esc(tr('Added person / Agregó a'))+` <b>${esc(i.fila)}</b>`;
     if(i.accion==='row_del')return esc(tr('Removed person / Quitó a'))+` <b>${esc(i.fila)}</b>`;
     if(i.accion==='row_edit')return esc(tr('Renamed / Renombró'))+`: ${esc(i.antes)} → <b>${esc(i.despues)}</b>`;
@@ -425,7 +445,7 @@ function drawCell(r,idx,dn){
   const E=EDIT, ps=presets(), lab4=['In / Entrada','Lunch out / Sale a comer','Lunch in / Regresa','Out / Salida'], lab2=['In / Entrada','Out / Salida'];
   const labs=E.mode===4?lab4:lab2;
   showDlg(`<h2 data-no-i18n>${esc(r.nombre)}</h2><div class="sub" data-no-i18n>${esc(dn[idx])} ${esc(fd(E.day,{month:'short',day:'numeric'}))}</div>
-  <div class="acts" style="margin-top:0"><button class="btn" onclick="setOff()">${esc(tr('Day off / Día libre'))}</button><button class="btn d" onclick="clearCells()">${esc(tr('Clear / Borrar'))}</button></div>
+  <div class="acts" style="margin-top:0"><button class="btn" onclick="setOff()">${esc(tr('Day off / Día libre'))}</button><button class="btn d" onclick="clearCells()">${esc(tr('Clear / Borrar'))}</button><button class="btn" onclick="openNote()">${esc(tr('Sticky note / Nota'))}</button></div>
   ${ps.length?`<label>${esc(tr('Shifts used this week / Turnos usados esta semana'))}</label><div class="chips">${ps.map(p=>`<button class="chip" data-t="${p.join()}" onclick="usePreset(this.dataset.t)" data-no-i18n>${shiftLines(p).map(esc).join('<br>')}</button>`).join('')}</div>`:''}
   <label>${esc(tr('Custom shift / Turno personalizado'))}</label>
   <div class="chips" style="margin-bottom:8px"><button class="chip ${E.mode===4?'on':''}" onclick="setMode(4)">${esc(tr('With lunch / Con comida'))}</button><button class="chip ${E.mode===2?'on':''}" onclick="setMode(2)">${esc(tr('Straight / Corrido'))}</button></div>
@@ -434,6 +454,26 @@ function drawCell(r,idx,dn){
   <div class="err hide" id="f-e"></div>
   <div class="acts"><button class="btn pri" onclick="saveShift()">${esc(tr('Save / Guardar'))}</button><button class="btn" onclick="closeDlg()">${esc(tr('Cancel / Cancelar'))}</button></div>`);
 }
+function noteOf(f,d){return (S.notas||[]).find(n=>n.fila_id===f&&n.dia===d)||null;}
+function showNote(f,d){
+  const n=noteOf(f,d);if(!n)return;const r=S.filas.find(x=>x.id===f),dn=DAYN(),i=S.dias.findIndex(x=>x.d===d);
+  showDlg(`<h2 data-no-i18n>${esc(r?r.nombre:'')}</h2><div class="sub" data-no-i18n>${esc(dn[i]||'')} ${esc(fd(d,{month:'short',day:'numeric'}))}</div>
+  <div class="note-t" data-no-i18n>${esc(n.texto)}</div><div class="note-m" data-no-i18n>${n.autor?esc(n.autor):''}</div>
+  <div class="acts">${S.puede_editar?`<button class="btn pri" onclick="EDIT={fid:'${f}',day:'${d}'};openNote()">${esc(tr('Edit / Editar'))}</button>`:''}<button class="btn" onclick="closeDlg()">${esc(tr('Close / Cerrar'))}</button></div>`);
+}
+function openNote(){
+  const E=EDIT,r=S.filas.find(x=>x.id===E.fid),n=noteOf(E.fid,E.day),dn=DAYN(),i=S.dias.findIndex(x=>x.d===E.day);
+  showDlg(`<h2 data-no-i18n>${esc(r.nombre)}</h2><div class="sub" data-no-i18n>${esc(dn[i])} ${esc(fd(E.day,{month:'short',day:'numeric'}))}</div>
+  <label for="f-note">${esc(tr('Sticky note / Nota'))}</label><textarea id="f-note" maxlength="400" data-no-i18n>${esc(n?n.texto:'')}</textarea>
+  <div class="err hide" id="f-e"></div>
+  <div class="acts"><button class="btn pri" onclick="saveNote()">${esc(tr('Save / Guardar'))}</button>${n?`<button class="btn d" onclick="delNote()">${esc(tr('Remove / Quitar'))}</button>`:''}<button class="btn" onclick="closeDlg()">${esc(tr('Cancel / Cancelar'))}</button></div>`);
+  setTimeout(()=>{const t=$('f-note');if(t)t.focus();},50);
+}
+async function saveNote(){
+  const E=EDIT,t=($('f-note').value||'').trim();if(!t){errBox(tr('Write the note or tap Cancel. / Escribe la nota o toca Cancelar.'));return;}
+  const r=await call('horarios_nota_set',{p_fila:E.fid,p_dia:E.day,p_texto:t});if(r){closeDlg();await load();}
+}
+async function delNote(){const E=EDIT;const r=await call('horarios_nota_set',{p_fila:E.fid,p_dia:E.day,p_texto:''});if(r){closeDlg();await load();}}
 function rowIdx(){return S.dias.findIndex(d=>d.d===EDIT.day);}
 function setMode(m){const E=EDIT;E.mode=m;E.t=m===4?(E.t.length===4?E.t:['11:00',E.t[1]||'15:00','16:00',E.t[1]||'20:00']):[E.t[0],E.t[E.t.length-1]];drawCell(S.filas.find(x=>x.id===E.fid),rowIdx(),DAYN());}
 function togDay(d){const s=EDIT.days;if(s.has(d)){if(s.size>1)s.delete(d);}else s.add(d);drawCell(S.filas.find(x=>x.id===EDIT.fid),rowIdx(),DAYN());}
