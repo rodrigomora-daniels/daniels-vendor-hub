@@ -125,6 +125,13 @@
   #ko .row button{font-size:22px;padding:10px 16px;min-width:56px;border-radius:10px}
   #ko .lo{position:fixed;right:22px;top:16px;z-index:130;background:#c4152e!important;border:3px solid #ff7a8d!important;font-size:34px!important;font-weight:900!important;padding:22px 40px!important;border-radius:16px!important;box-shadow:0 0 24px rgba(255,60,90,.6)}
   #ko .er{color:#ff8a9b;font-size:18px;min-height:24px;margin-top:12px}
+  #ko.ovr{top:78px}
+  #kmb{display:none;position:fixed;left:0;right:0;top:0;height:78px;z-index:140;background:#0b1424;border-bottom:2px solid #2c4a7c;align-items:center;gap:12px;padding:0 18px;box-sizing:border-box;font-family:Segoe UI,Arial,sans-serif;color:#fff}
+  body.mgr #kmb{display:flex}body.mgr{padding-top:78px}body.mgr #ks{top:78px;pointer-events:none;opacity:.25}
+  #kmb .tb{font:700 24px Segoe UI,Arial,sans-serif;padding:12px 24px;border-radius:12px;border:2px solid #2c4a7c;background:#12233f;color:#fff;cursor:pointer}
+  #kmb .tb.on{background:#3aa0ff;border-color:#9fd0ff;color:#06101f}
+  #kmb .nm{flex:1;color:#9fb0c8;font-size:18px;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #kmb .lo{background:#c4152e;border:3px solid #ff7a8d;color:#fff;font:900 30px Segoe UI,Arial,sans-serif;padding:10px 34px;border-radius:14px;cursor:pointer;box-shadow:0 0 20px rgba(255,60,90,.55)}
   @media print{body{background:#fff;color:#000}}
 </style>
 <meta name="dh-i18n" content="off">
@@ -205,14 +212,41 @@ window.addEventListener('load',function(){
     const nm=q.nombre;pin='';done(nm,typeof okTxt==='function'?okTxt(q):okTxt);
   }
   let ovT=null,ovPoll=null,ovIdle=null;
-  function ovLogout(){clearInterval(ovPoll);clearTimeout(ovIdle);ovT=null;pin='';who=null;ko.classList.remove('ovr');const o=document.getElementById('kolo');if(o)o.remove();close()}
+  let ovView='line';
+  function ovLogout(){clearInterval(ovPoll);clearTimeout(ovIdle);ovT=null;pin='';who=null;ovView='line';ko.classList.remove('ovr');const o=document.getElementById('kmb');if(o)o.remove();document.body.classList.remove('mgr');close()}
+  function ovBar(){
+    let b=document.getElementById('kmb');
+    if(!b){b=document.createElement('div');b.id='kmb';
+      b.innerHTML='<button type="button" class="tb" data-v="line">Override</button><button type="button" class="tb" data-v="pins">Reset PINs</button><button type="button" class="tb" data-v="mon">Monitor</button><span class="nm"></span><button type="button" class="lo" id="kolo">LOG OUT</button>';
+      document.body.appendChild(b);
+      b.querySelectorAll('.tb').forEach(x=>x.onclick=()=>ovSet(x.dataset.v));
+      b.querySelector('#kolo').onclick=ovLogout}
+    b.querySelector('.nm').textContent=who?who.nombre:'';
+    document.body.classList.add('mgr');ovTabs()}
+  function ovTabs(){const b=document.getElementById('kmb');if(b)b.querySelectorAll('.tb').forEach(x=>x.classList.toggle('on',x.dataset.v===ovView))}
+  function ovSet(v){
+    ovView=v;ovBump();ovTabs();
+    if(v==='mon'){ko.classList.remove('on','ovr');return}
+    ko.classList.add('on','ovr');ovT='';bx.innerHTML='<h2>'+(v==='pins'?'Reset PINs':'Override')+'</h2><div class="sb">Loading…</div>';
+    if(v==='pins')pinsLoad();else ovLoad()}
+  async function pinsLoad(){
+    let r;try{r=await call('board_kiosco_nombres')}catch(e){return}
+    if(!r||!r.personas||ovView!=='pins')return;
+    const L=r.personas.filter(x=>!/\(Manager\)$/.test(x.nombre));
+    bx.innerHTML='<h2>Reset PINs</h2><div class="sb">Reset clears the seller’s PIN. They then tap “First time?” on the left and choose a new one.</div>'
+      +L.map(x=>'<div class="row" style="cursor:default"><div class="nm">'+esc(x.nombre)+'</div>'+(x.tiene_pin?'<button type="button" class="r" data-p="'+x.roster_id+'">Reset PIN</button>':'<span class="st">No PIN yet</span>')+'</div>').join('')
+      +'<div class="er" id="ker"></div>';
+    bx.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+      if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Tap again to confirm';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent='Reset PIN'}},4000);ovBump();return}
+      mgr('pin_reset',b.dataset.p)});
+  }
   function ovBump(){clearTimeout(ovIdle);ovIdle=setTimeout(ovLogout,10*60*1000)}
   async function mgr(a,rid,pos){ovBump();let q;try{q=await call('board_kiosco_mgr',{p_pin:pin,p_accion:a,p_roster:rid||null,p_pos:pos||null})}catch(e){q={error:'red'}}
     if(!q||q.error){const e=$k('ker');if(e)e.textContent=MSG[q&&q.error]||'Could not save. Try again.';}
-    ovLoad()}
+    if(ovView==='pins')pinsLoad();else ovLoad()}
   async function ovLoad(){
     let r;try{r=await call('board_wall')}catch(e){return}
-    if(!r||!r.personas||ovT===null)return;
+    if(!r||!r.personas||ovT===null||ovView!=='line')return;
     const P=r.personas,inl=P.filter(x=>x.estado==='disponible').sort((a,b)=>String(a.fila).localeCompare(String(b.fila))),rest=P.filter(x=>x.estado!=='disponible');
     const stl=x=>x.estado==='off'?'Not in line':x.motivo==='cliente'||x.motivo==='be_back'?'With customer':'Out';
     const html='<h2>Override — '+esc(who.nombre)+'</h2><div class="sb">Drag a name, or use ▲ ▼, to reorder the line. Log out when you finish.</div>'
@@ -231,9 +265,9 @@ window.addEventListener('load',function(){
     });
   }
   function ovStart(){
-    ovT='';clearTimeout(tm);ko.classList.add('on','ovr');bx.innerHTML='<h2>Override — '+esc(who.nombre)+'</h2><div class="sb">Loading the line…</div>';
-    if(!document.getElementById('kolo')){const b=document.createElement('button');b.id='kolo';b.className='lo';b.type='button';b.textContent='LOG OUT';b.onclick=ovLogout;ko.appendChild(b)}
-    ovLoad();clearInterval(ovPoll);ovPoll=setInterval(()=>{if(ovT!==null)ovLoad()},3000);ovBump();
+    ovT='';ovView='line';clearTimeout(tm);ko.classList.add('on','ovr');bx.innerHTML='<h2>Override — '+esc(who.nombre)+'</h2><div class="sb">Loading the line…</div>';
+    ovBar();
+    ovLoad();clearInterval(ovPoll);ovPoll=setInterval(()=>{if(ovT!==null&&ovView==='line')ovLoad()},3000);ovBump();
   }
   function corr(){
     const L=(t,c,f)=>({t,c,f}),kp_=q=>'Back in line — you kept your place.';
