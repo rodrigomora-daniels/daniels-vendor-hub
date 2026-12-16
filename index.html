@@ -110,7 +110,6 @@
   #fl-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:0 0 18px}
   #fl-quick.hide{display:none}
   #fl-quick a{display:flex;align-items:center;gap:14px;min-height:84px;padding:14px 18px;border-radius:14px;text-decoration:none;color:#fff;box-shadow:0 10px 26px -14px rgba(10,22,45,.7);position:relative;overflow:hidden}
-  #fl-quick a.fq-board{background:linear-gradient(135deg,#1B3A6B,#2a5298)}
   #fl-quick a.fq-mon{background:linear-gradient(135deg,#0a1630,#13294d);border:2px solid #C9A24B}
   #fl-quick .fq-ic{font-size:34px;line-height:1}
   #fl-quick b{display:block;font-size:20px;letter-spacing:.02em}
@@ -791,7 +790,6 @@ document.addEventListener('DOMContentLoaded',function(){
       </div>
       </div>
       <section id="fl-quick" class="hide" data-no-i18n aria-label="Floor tools">
-        <a class="fq-board hide" id="fq-board" href="board.html"><span class="fq-ic">🟢</span><span><b>Daniels Board</b><small id="fq-bs">Clock in · take your turn · breaks</small></span><span class="fq-go">›</span></a>
         <a class="fq-mon hide" id="fq-mon" href="board_monitor.html"><span class="fq-ic">📡</span><span><b><i class="fq-dot"></i>Floor Monitor · LIVE</b><small id="fq-ms">Who is next in line</small></span><span class="fq-go">›</span></a>
       </section>
       <div id="home-grid">
@@ -1417,10 +1415,9 @@ async function loadDashboard() {
   // "How They Found Us" are store tools: only Sales / Store Management, admins, and the owners (Ted, Karen).
   const canSeeStoreTools = ['sales', 'store_management', 'senior_management'].includes(emp.departamento) || emp.es_admin || /^(ted|karen)\s+rosenberg/i.test(emp.nombre_completo || '');
   ['card-prescreen', 'card-leadsource', 'nl-prescreen', 'nl-leadsource'].forEach(id => { const c = document.getElementById(id); if (c) c.style.display = canSeeStoreTools ? '' : 'none'; });
-  // Daniels Board stays "Soon" for everyone except the people the server allows (admins, Ted, Héctor...).
-  try{ (function flQuick(){ var box=document.getElementById('fl-quick'),B=document.getElementById('fq-board'),M=document.getElementById('fq-mon'); if(!box)return;
-    function show(){ box.classList.toggle('hide',B.classList.contains('hide')&&M.classList.contains('hide')); }
-    DH.rpc('board_puede').then(function(ok){ if(ok===true){ B.classList.remove('hide'); show(); } }).catch(function(){});
+  // Only the Floor Monitor shows here (Daniels Board was retired 12/16/2026; the kiosk PIN flow replaced it).
+  try{ (function flQuick(){ var box=document.getElementById('fl-quick'),M=document.getElementById('fq-mon'); if(!box)return;
+    function show(){ box.classList.toggle('hide',M.classList.contains('hide')); }
     function poll(){ if(document.hidden||!DH.token())return; DH.rpc('board_monitor_resumen').then(function(r){ if(!r||!r.ok)return; M.classList.remove('hide'); show();
       var T=r.tiendas||[], one=T.length===1; var txt=T.map(function(x){ var n=x.sig?('Next: '+x.sig):'Nobody in line'; return (one?'':(x.t.split(' ')[0]+' · '))+n+' · '+x.disp+' available'; }).join('  |  ');
       document.getElementById('fq-ms').textContent=txt||'Who is next in line'; }).catch(function(){}); }
@@ -1650,7 +1647,6 @@ const TOOL_URLS = {
   leadsource: 'Daniels_Lead_Source_Form.html',
   clientes: 'clientes.html',
   reportes: 'reportes.html',
-  board: 'board.html',
   organigrama: 'Daniels_Organigrama.html',
   recursos: 'recursos.html',
   promociones: 'promociones.html',
