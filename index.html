@@ -2421,6 +2421,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeNews();
 
 function navigateToTool(toolName) {
   let url = TOOL_URLS[toolName];
+  try { if (toolName === 'prescreen' && window.DH && DH.usoPing) DH.usoPing('prescreen', true); } catch (e) {}
   window.location.href = url;
 }
 

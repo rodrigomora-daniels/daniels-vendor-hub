@@ -312,12 +312,13 @@
       if (/board_monitor|offline/i.test(pg)) return;
       var mod = pg.replace(/\.html$/i, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 40) || 'home';
       if (mod === 'index') mod = 'home';
-      var ping = function () {
+      DH.usoPing = function (m, force) {
         if (!DH.token()) return;
-        var k = 'dh_up_' + mod, now = Date.now();
-        try { var l = +sessionStorage.getItem(k) || 0; if (now - l < 5 * 60 * 1000) return; sessionStorage.setItem(k, String(now)); } catch (e) {}
-        try { var q = DH.rest('rpc/uso_ping', { method: 'POST', body: JSON.stringify({ p_token: DH.token(), p_modulo: mod }) }); if (q && q.catch) q.catch(function () {}); } catch (e) {}
+        var k = 'dh_up_' + m, now = Date.now();
+        try { var l = +sessionStorage.getItem(k) || 0; if (now - l < (force ? 30 * 1000 : 5 * 60 * 1000)) return; sessionStorage.setItem(k, String(now)); } catch (e) {}
+        try { var q = DH.rest('rpc/uso_ping', { method: 'POST', keepalive: true, body: JSON.stringify({ p_token: DH.token(), p_modulo: m }) }); if (q && q.catch) q.catch(function () {}); } catch (e) {}
       };
+      var ping = function () { DH.usoPing(mod); };
       setTimeout(ping, 2500);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(ping, 500); });
     } catch (e) {}
