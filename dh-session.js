@@ -305,5 +305,22 @@
     function go() { (window.requestIdleCallback || function (f) { setTimeout(f, 800); })(load, { timeout: 4000 }); }
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
   })();
+  // ---- Usage ping: one count per module per day per person (feeds the "App activity" report). Skips the wall kiosk (no sign-in). ----
+  (function () {
+    try {
+      var pg = (location.pathname.split('/').pop() || 'index.html');
+      if (/board_monitor|offline/i.test(pg)) return;
+      var mod = pg.replace(/\.html$/i, '').toLowerCase().replace(/[^a-z0-9_-]/g, '_').slice(0, 40) || 'home';
+      if (mod === 'index') mod = 'home';
+      var ping = function () {
+        if (!DH.token()) return;
+        var k = 'dh_up_' + mod, now = Date.now();
+        try { var l = +sessionStorage.getItem(k) || 0; if (now - l < 5 * 60 * 1000) return; sessionStorage.setItem(k, String(now)); } catch (e) {}
+        try { var q = DH.rest('rpc/uso_ping', { method: 'POST', body: JSON.stringify({ p_token: DH.token(), p_modulo: mod }) }); if (q && q.catch) q.catch(function () {}); } catch (e) {}
+      };
+      setTimeout(ping, 2500);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) setTimeout(ping, 500); });
+    } catch (e) {}
+  })();
   window.DH = DH;
 })();

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — App activity</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff}
+  header h1{font:700 19px Georgia,'Times New Roman',serif}
+  main{max-width:1100px;margin:0 auto;padding:16px 14px 70px}
+  .note{background:#fff7e6;border-left:4px solid var(--gold);border-radius:8px;padding:12px 14px;font-size:14px;line-height:1.5;margin-bottom:12px}
+  .ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+  .ctl select{font:600 14px 'Segoe UI',Arial,sans-serif;min-height:44px;padding:0 10px;border:1px solid #cfd6e2;border-radius:8px;background:#fff;color:var(--navy)}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+  .k{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 0 var(--line)}
+  .k b{display:block;font:700 26px Georgia,serif;color:var(--navy)}
+  .k span{font-size:13px;color:var(--gray)}
+  .k.w b{color:var(--red)}
+  .tw{overflow:auto;background:#fff;border-radius:12px;box-shadow:0 1px 0 var(--line)}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:860px}
+  th,td{padding:9px 10px;border-bottom:1px solid #eef1f6;text-align:left;white-space:nowrap}
+  th{position:sticky;top:0;background:#D6E4F7;color:var(--navy);font-size:13px;z-index:2}
+  th:first-child,td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--line)}
+  th:first-child{background:#D6E4F7;z-index:3}
+  td.r,th.r{text-align:right}
+  .pl{display:inline-block;border-radius:10px;padding:2px 9px;font:700 12px 'Segoe UI',Arial,sans-serif}
+  .p-ok{background:#DDF3E4;color:#1E6B34}.p-baja{background:#FBE3E0;color:#B03024}.p-nunca,.p-sin_cuenta{background:#FBE3E0;color:#B03024}
+  .p-bloqueado{background:#FFF1D6;color:#8a5a00}.p-recopilando{background:#eef1f6;color:var(--gray)}
+  .s{font-size:12px;color:var(--gray)}
+  .empty,.err{background:#fff;border-radius:14px;padding:20px;color:var(--gray);font-size:15px;line-height:1.5}
+  .err{background:#fdecea;color:var(--red)}
+  .hide{display:none!important}
+  /* reports are view-only: no download buttons, no printing */
+  #csv,#csv-yy,#b-print,#b-pdf,#b-xls{display:none!important}
+  @media print{body:not(.printing){display:none!important}}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+<script src="dh-secure.js" defer></script>
+</head>
+<body>
+<header><h1>📶 App activity / Actividad en la app</h1></header>
+<main>
+  <div id="note" class="note hide" data-no-i18n></div>
+  <div class="ctl">
+    <select id="win" aria-label="Period"><option value="14">14 days</option><option value="30" selected>30 days</option><option value="60">60 days</option></select>
+    <select id="tienda" aria-label="Store"></select>
+    <select id="est" aria-label="Status"></select>
+  </div>
+  <div id="err" class="err hide" role="alert"></div>
+  <div id="kp" class="kp" data-no-i18n></div>
+  <div id="list" data-no-i18n></div>
+</main>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LANG=()=>{try{return localStorage.getItem('dh_lang')==='es'?'es':'en'}catch(e){return 'en'}};
+const T=(en,es)=>LANG()==='es'?es:en;
+const LA='America/Los_Angeles';
+const laDay=d=>new Date(d).toLocaleDateString('en-CA',{timeZone:LA});
+const ST={ok:['OK','OK'],baja:['Low use','Poco uso'],nunca:['Never signed in','Nunca ha entrado'],sin_cuenta:['No account','Sin cuenta'],bloqueado:['Locked','Bloqueada'],recopilando:['Collecting data','Recopilando datos']};
+let D=null;
+function seen(ts){
+  if(!ts)return '—';
+  const n=Math.round((new Date(laDay(new Date()))-new Date(laDay(ts)))/864e5);
+  return n<=0?T('Today','Hoy'):n===1?T('Yesterday','Ayer'):T(n+' days ago','Hace '+n+' días');
+}
+function render(){
+  if(!D)return;
+  const ts=$('tienda').value, es=$('est').value;
+  let P=D.personas.filter(p=>(!ts||p.tienda===ts)&&(!es||p.bandera===es));
+  const all=D.personas.filter(p=>!ts||p.tienda===ts);
+  const c=f=>all.filter(f).length;
+  const old=p=>!p.ultimo||(new Date()-new Date(p.ultimo))>7*864e5;
+  const k=(n,l,w)=>'<div class="k'+(w&&n>0?' w':'')+'"><b>'+n+'</b><span>'+esc(l)+'</span></div>';
+  $('kp').innerHTML=k(all.length,T('People','Personas'))
+    +k(c(p=>p.bandera==='baja'),T('Low use','Poco uso'),1)
+    +k(c(p=>old(p)&&p.bandera!=='sin_cuenta'),T('Not seen in 7 days','Sin entrar en 7 días'),1)
+    +k(c(p=>p.resets90>0),T('Password resets, last 90 days','Restablecimientos, últimos 90 días'),0)
+    +k(c(p=>p.bandera!=='sin_cuenta'&&!p.push),T('Notifications off','Sin notificaciones'),1)
+    +k(c(p=>p.bandera==='sin_cuenta'),T('No account yet','Sin cuenta todavía'),1);
+  if(!P.length){$('list').innerHTML='<div class="empty">'+esc(T('Nobody matches these filters.','Nadie coincide con estos filtros.'))+'</div>';return}
+  const th=(a,b,r)=>'<th'+(r?' class="r"':'')+'>'+esc(T(a,b))+'</th>';
+  $('list').innerHTML='<div class="tw"><table><thead><tr>'+th('Name','Nombre')+th('Store','Tienda')+th('Last seen','Última vez')
+    +th('Days active','Días activo',1)+th('Sign-ins','Entradas',1)+th('Chat opens','Chats abiertos',1)+th('Resets (90d / all)','Resets (90d / total)',1)+th('Failed','Fallidos',1)+th('Push','Push')+th('SAL','SAL',1)+th('Status','Estado')+'</tr></thead><tbody>'
+    +P.map(p=>{
+      const days=p.dias_prog>0?p.dias_prog_activos+' / '+p.dias_prog+' '+T('scheduled','prog.'):p.dias_activos;
+      return '<tr><td><b>'+esc(p.nombre)+'</b><div class="s">'+esc(p.puesto||'')+'</div></td><td>'+esc(p.tienda||'')+'</td><td>'+esc(seen(p.ultimo))+'</td>'
+        +'<td class="r">'+days+'</td><td class="r">'+p.logins+'</td><td class="r">'+(D.seguimiento_desde?p.chat:'—')+'</td>'
+        +'<td class="r">'+p.resets90+' / '+p.resets+'</td><td class="r">'+p.fallos+'</td><td>'+(p.bandera==='sin_cuenta'?'—':p.push?'✓':'✗')+'</td><td class="r">'+p.sal+'</td>'
+        +'<td><span class="pl p-'+p.bandera+'">'+esc(T(ST[p.bandera][0],ST[p.bandera][1]))+'</span></td></tr>';
+    }).join('')+'</tbody></table></div>';
+}
+async function load(){
+  try{
+    const r=await DH.rpc('actividad_reporte',{p_dias:+$('win').value});
+    if(!r||r.error){const e=$('err');e.textContent=T('You do not have access to this report.','No tienes acceso a este reporte.');e.classList.remove('hide');return}
+    D=r;
+    const tiendas=[...new Set(r.personas.map(p=>p.tienda).filter(Boolean))].sort();
+    const cur=$('tienda').value;
+    $('tienda').innerHTML='<option value="">'+esc(T('All stores','Todas las tiendas'))+'</option>'+tiendas.map(t=>'<option'+(t===cur?' selected':'')+'>'+esc(t)+'</option>').join('');
+    if(r.alcance!=='*')$('tienda').classList.add('hide');
+    const ce=$('est').value;
+    $('est').innerHTML='<option value="">'+esc(T('All statuses','Todos los estados'))+'</option>'+Object.keys(ST).map(s=>'<option value="'+s+'"'+(s===ce?' selected':'')+'>'+esc(T(ST[s][0],ST[s][1]))+'</option>').join('');
+    const n=$('note');
+    const sd=r.seguimiento_desde;
+    n.innerHTML=sd?(r.listo?esc(T('Module and chat counts have been tracked since '+sd+'. Low-use flags compare each person against the days they were scheduled to work.','Los conteos de módulos y chats se llevan desde '+sd+'. Las banderas de poco uso comparan a cada persona contra sus días programados.'))
+      :esc(T('Usage tracking started '+sd+'. Low-use flags turn on after 7 days of data, so nobody is flagged unfairly.','El seguimiento de uso empezó el '+sd+'. Las banderas de poco uso se activan con 7 días de datos, para no señalar a nadie injustamente.')))
+      :esc(T('Usage tracking has not recorded any activity yet.','El seguimiento de uso todavía no registra actividad.'));
+    n.classList.remove('hide');
+    $('err').classList.add('hide');
+    render();
+  }catch(e){const el=$('err');el.textContent=T('Could not load the report. Try again.','No se pudo cargar el reporte. Intenta de nuevo.');el.classList.remove('hide')}
+}
+$('win').onchange=load;$('tienda').onchange=render;$('est').onchange=render;
+(function(){ if(!DH.token()){location.href='index.html';return} load(); })();
+</script>
+</body>
+</html>
