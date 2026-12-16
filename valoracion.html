@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Quick Appraisal</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff}
+  header h1{font:700 19px Georgia,'Times New Roman',serif}
+  main{max-width:720px;margin:0 auto;padding:14px 12px 80px}
+  .card{background:#fff;border-radius:14px;padding:16px;box-shadow:0 1px 0 var(--line);margin-bottom:12px}
+  .card h2{font:700 18px Georgia,serif;color:var(--navy);margin-bottom:6px}
+  .sub{font-size:14px;color:var(--gray);line-height:1.45}
+  input[type=search],input[type=date],textarea,select{width:100%;font:inherit;font-size:16px;padding:11px;border:1px solid #c5ccd8;border-radius:10px;background:#fff}
+  textarea{min-height:150px;resize:vertical;line-height:1.45}
+  .p{display:flex;align-items:center;gap:10px;padding:12px 6px;border-bottom:1px solid #eef1f6;min-height:56px;cursor:pointer}
+  .p:last-child{border-bottom:0}
+  .p .g{flex:1;min-width:0}.p b{display:block;font-size:16px}.p small{color:var(--gray);font-size:13px}
+  .pill{font:700 12px 'Segoe UI',Arial,sans-serif;border-radius:10px;padding:3px 9px;white-space:nowrap}
+  .pill.good{background:#DDF3E4;color:#1E6B34}.pill.bad{background:#FBE3E0;color:#B03024}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+  .big button{min-height:110px;border:3px solid transparent;border-radius:16px;font:800 18px 'Segoe UI',Arial,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.2}
+  .big .good{background:#E4F5E8;color:#1E6B34}.big .bad{background:#FCE7E4;color:#B03024}
+  .big .good.on{border-color:#2E7D32;background:#CDEED6}.big .bad.on{border-color:#C0392B;background:#F8D0CB}
+  .big span{font-size:38px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+  .chip{border:1px solid #c5ccd8;background:#fff;color:var(--navy);border-radius:999px;padding:0 14px;min-height:42px;font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  label{display:block;font:700 13px 'Segoe UI',Arial,sans-serif;color:var(--navy);margin:14px 0 5px}
+  .btn{border:1px solid #c5ccd8;background:#fff;color:var(--navy);border-radius:10px;padding:0 16px;min-height:48px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn:disabled{opacity:.5}
+  .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+  .ok{background:#E4F5E8;color:#1E6B34;border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}
+  .err{background:#fdecea;color:var(--red);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+  .hide{display:none!important}
+  .priv{font-size:13px;color:var(--gray);line-height:1.45;margin-top:8px}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+</head>
+<body>
+<header><h1>⭐ Quick Appraisal / Valoración rápida</h1></header>
+<main>
+  <div id="msg"></div>
+  <div id="list" class="hide"></div>
+  <div id="form" class="hide"></div>
+</main>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ES=()=>DH.i18n&&DH.i18n.lang==='es';
+const T=(en,es)=>ES()?es:en;
+const todayS=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+const fmt=s=>s?new Date(s+'T12:00:00Z').toLocaleDateString(ES()?'es-US':'en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'}):'';
+let TEAM=[],Q='',CUR=null,RES=null,AREAS=new Set(),RECO='none',EDITED=false,BUSY=false;
+
+// Standard text, ready to save. The manager only adjusts what is different.
+const AREA_LABELS={good:[['att','Attendance and punctuality','Asistencia y puntualidad'],['qual','Quality of work','Calidad del trabajo'],['team','Teamwork','Trabajo en equipo'],['init','Initiative','Iniciativa'],['speed','Speed and productivity','Rapidez y productividad']],
+  bad:[['att','Attendance and punctuality','Asistencia y puntualidad'],['qual','Quality of work','Calidad del trabajo'],['att2','Attitude','Actitud'],['safe','Safety and procedures','Seguridad y procedimientos'],['speed','Speed and productivity','Rapidez y productividad']]};
+function areasTxt(){
+  if(!AREAS.size)return '';
+  const names=AREA_LABELS[RES].filter(a=>AREAS.has(a[0])).map(a=>T(a[1],a[2]));
+  return RES==='good'?T('Strengths: ','Fortalezas: ')+names.join(', ')+'.':T('Areas to improve: ','Áreas a mejorar: ')+names.join(', ')+'.';
+}
+function stdText(){
+  const a=areasTxt();
+  if(RES==='good')return T('Performance meets or exceeds expectations. Reliable, does quality work and works well with the team. Keep it up.','El desempeño cumple o supera lo esperado. Es confiable, trabaja con calidad y colabora bien con el equipo. Que siga así.')+(a?'\n\n'+a:'');
+  return T('Performance is below expectations. Details of what was observed:\n\n\nWhat is expected going forward:\n\n\nFollow-up date: ','El desempeño está por debajo de lo esperado. Detalle de lo observado:\n\n\nQué se espera de aquí en adelante:\n\n\nFecha de seguimiento: ')+(a?'\n\n'+a:'');
+}
+function say(kind,t){const m=$('msg');m.innerHTML=t?`<div class="${kind}">${esc(t)}</div>`:'';if(t)window.scrollTo(0,0);}
+
+async function init(){
+  if(!DH.token()){location.href='index.html';return;}
+  try{const a=await DH.rpc('val_mi_acceso');if(!a||!a.ok){say('err',T('You do not have access to Quick Appraisal.','No tienes acceso a la valoración rápida.'));return;}}
+  catch(e){say('err',T('Could not load. Try again.','No se pudo cargar. Intenta de nuevo.'));return;}
+  await loadTeam();
+}
+async function loadTeam(){
+  try{const r=await DH.rpc('val_equipo');if(!r||r.error){say('err',T('Could not load your team.','No se pudo cargar tu equipo.'));return;}TEAM=r.items||[];}
+  catch(e){say('err',T('Could not load your team.','No se pudo cargar tu equipo.'));return;}
+  renderList();
+}
+function renderList(){
+  $('form').classList.add('hide');const box=$('list');box.classList.remove('hide');
+  const q=Q.trim().toLowerCase(),l=TEAM.filter(p=>!q||(p.nombre+' '+(p.puesto||'')).toLowerCase().includes(q));
+  box.innerHTML=`<div class="card"><h2>${esc(T('Who are you appraising?','¿A quién vas a valorar?'))}</h2><div class="sub">${esc(T('Independent from the 4-month evaluation cycle. Use it any time, for example for a raise decision. Each appraisal is saved in the employee\'s file.','Independiente del ciclo de evaluación de 4 meses. Úsala cuando la necesites, por ejemplo para decidir un aumento. Cada valoración se guarda en el expediente del empleado.'))}</div>
+    <input type="search" id="q" placeholder="${esc(T('Search name','Buscar nombre'))}" value="${esc(Q)}" oninput="Q=this.value;renderList2()" style="margin-top:10px"></div>
+    <div class="card" id="plist"></div>`;
+  renderList2();
+}
+function renderList2(){
+  const q=Q.trim().toLowerCase(),l=TEAM.filter(p=>!q||(p.nombre+' '+(p.puesto||'')).toLowerCase().includes(q));
+  $('plist').innerHTML=l.length?l.map(p=>`<div class="p" role="button" tabindex="0" onclick="pick('${p.roster_id}')" onkeydown="if(event.key==='Enter')pick('${p.roster_id}')"><div class="g"><b data-no-i18n>${esc(p.nombre)}</b><small data-no-i18n>${esc(p.puesto||'')}${p.ultima_fecha?' · '+esc(T('last appraisal','última valoración'))+' '+esc(fmt(p.ultima_fecha)):''}</small></div>${p.ultima_nivel?`<span class="pill ${p.ultima_nivel}">${p.ultima_nivel==='good'?'👍':'👎'}</span>`:''}<span aria-hidden="true">›</span></div>`).join(''):`<div class="sub">${esc(T('Nobody matches.','Nadie coincide.'))}</div>`;
+}
+function pick(id){CUR=TEAM.find(p=>p.roster_id===id);RES=null;AREAS=new Set();RECO='none';EDITED=false;say('','');renderForm();window.scrollTo(0,0);}
+function setRes(r){RES=r;AREAS=new Set();EDITED=false;renderForm();}
+function togArea(k){AREAS.has(k)?AREAS.delete(k):AREAS.add(k);if(!EDITED){$('tx').value=stdText();}renderForm(true);}
+function renderForm(keepText){
+  $('list').classList.add('hide');const f=$('form');f.classList.remove('hide');
+  const keep=keepText&&$('tx')?$('tx').value:null;
+  const reco=[['none','No recommendation','Sin recomendación'],['raise','Recommend a raise','Recomiendo aumento'],['hold','No raise now','Sin aumento por ahora'],['follow','Follow-up in 30 days','Seguimiento en 30 días']];
+  f.innerHTML=`<div class="card"><h2 data-no-i18n>${esc(CUR.nombre)}</h2><div class="sub" data-no-i18n>${esc(CUR.puesto||'')}${CUR.ubicacion?' · '+esc(CUR.ubicacion):''}</div>
+   <div class="big"><button class="good ${RES==='good'?'on':''}" onclick="setRes('good')"><span>👍</span>${esc(T('Good performance','Buen desempeño'))}</button><button class="bad ${RES==='bad'?'on':''}" onclick="setRes('bad')"><span>👎</span>${esc(T('Bad performance','Mal desempeño'))}</button></div>
+   ${RES?`<label>${esc(RES==='good'?T('Strengths (optional)','Fortalezas (opcional)'):T('Areas to improve (optional)','Áreas a mejorar (opcional)'))}</label>
+   <div class="chips">${AREA_LABELS[RES].map(a=>`<button class="chip ${AREAS.has(a[0])?'on':''}" onclick="togArea('${a[0]}')">${esc(T(a[1],a[2]))}</button>`).join('')}</div>
+   <label>${esc(T('Recommendation (optional)','Recomendación (opcional)'))}</label>
+   <div class="chips">${reco.map(r=>`<button class="chip ${RECO===r[0]?'on':''}" onclick="RECO='${r[0]}';renderForm(true)">${esc(T(r[1],r[2]))}</button>`).join('')}</div>
+   <label for="tx">${esc(T('Comments (already filled, edit if you need to)','Comentarios (ya vienen llenados, edítalos si necesitas)'))}</label>
+   <textarea id="tx" maxlength="4000" data-no-i18n oninput="EDITED=true"></textarea>
+   <label for="dt">${esc(T('Date','Fecha'))}</label><input type="date" id="dt" value="${todayS()}">
+   <div class="acts"><button class="btn pri" id="sv" onclick="save()">${esc(T('Save appraisal','Guardar valoración'))}</button><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>
+   <div class="priv">${esc(T('It is saved in the employee\'s file. Only their chain of command, HR and the owners can see it. The employee does not see it.','Se guarda en el expediente del empleado. Solo lo ven su cadena de mando, RH y los dueños. El empleado no lo ve.'))}</div>`
+   :`<div class="acts"><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>`}</div>`;
+  if(RES){$('tx').value=keep!==null?keep:stdText();}
+}
+function back(){CUR=null;RES=null;renderList();window.scrollTo(0,0);}
+async function save(){
+  if(BUSY||!RES)return;
+  const txt=$('tx').value.trim();
+  if(RES==='bad'&&txt.length<20){say('err',T('Add the details of what happened.','Agrega el detalle de lo que pasó.'));return;}
+  BUSY=true;$('sv').disabled=true;
+  try{
+    const r=await DH.rpc('val_guardar',{p_roster:CUR.roster_id,p_resultado:RES,p_texto:txt,p_reco:RECO==='none'?null:RECO,p_fecha:$('dt').value||null});
+    BUSY=false;
+    if(r&&r.error){$('sv').disabled=false;say('err',r.detalle||T('Could not save.','No se pudo guardar.'));return;}
+    const nm=CUR.nombre;say('ok',T('Saved in the file of ','Guardada en el expediente de ')+nm+'.');
+    await loadTeam();
+  }catch(e){BUSY=false;$('sv').disabled=false;say('err',T('Could not save. Try again.','No se pudo guardar. Intenta de nuevo.'));}
+}
+init();
+</script>
+</body>
+</html>

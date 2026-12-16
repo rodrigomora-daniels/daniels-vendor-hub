@@ -27,9 +27,9 @@
   .p b{display:block;color:var(--navy)} .p small{color:var(--gray);font-size:13px}
   .p .grow{flex:1;min-width:0}
   .tag{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:10px;font-weight:700;margin-left:4px;background:var(--lt);color:var(--navy)}
-  .tag.w{background:#fde8e8;color:#b03030} .tag.c{background:#fff3cd;color:#7a5b00} .tag.ok{background:#e3f4e5;color:var(--green)} .tag.n{background:#eef1f6;color:#55617a} .tag.b{background:#33404f;color:#fff}
+  .tag.w{background:#fde8e8;color:#b03030} .tag.c{background:#fff3cd;color:#7a5b00} .tag.ok{background:#e3f4e5;color:var(--green)} .tag.n{background:#eef1f6;color:#55617a} .tag.b{background:#33404f;color:#fff} .tag.v{background:#fff3cd;color:#7a5b00}
   .ev{border-left:5px solid var(--lt);padding:12px 14px;margin:0 0 12px;background:#fff;border-radius:0 10px 10px 0;box-shadow:0 1px 4px rgba(0,0,0,.06)}
-  .ev.warning{border-left-color:#c0392b} .ev.compromiso{border-left-color:var(--gold)} .ev.nota{border-left-color:#7a8aa6} .ev.baja{border-left-color:#33404f}
+  .ev.warning{border-left-color:#c0392b} .ev.compromiso{border-left-color:var(--gold)} .ev.nota{border-left-color:#7a8aa6} .ev.baja{border-left-color:#33404f} .ev.valoracion{border-left-color:#C8922A}
   .ev.void{opacity:.55} .ev.void h3,.ev.void .tx{text-decoration:line-through}
   .ev h3{font-size:16px;color:var(--navy);margin:2px 0 4px}
   .ev .m{font-size:13px;color:var(--gray);margin-bottom:6px}
@@ -66,8 +66,8 @@ const fmt=d=>{if(!d)return '';const p=String(d).slice(0,10).split('-');return p[
 const ES=()=>((window.DH&&DH.i18n&&DH.i18n.lang)==='es');
 const T=(en,es)=>ES()?es:en;
 let TEAM=[], CUR=null, TYPE=null, PENDING=[], FILES={}, Q='';
-const TL={compromiso:['📝 Commitment / Compromiso','c'],warning:['⚠️ Warning / Aviso disciplinario','w'],nota:['🗒 Note / Nota','n'],baja:['🚪 Separation / Baja','b']};
-const LV={verbal:'Verbal',escrito:'Written / Escrito',final:'Final'};
+const TL={compromiso:['📝 Commitment / Compromiso','c'],warning:['⚠️ Warning / Aviso disciplinario','w'],nota:['🗒 Note / Nota','n'],baja:['🚪 Separation / Baja','b'],valoracion:['⭐ Appraisal / Valoración','v']};
+const LV={verbal:'Verbal',escrito:'Written / Escrito',final:'Final',good:'👍 Good performance / Buen desempeño',bad:'👎 Bad performance / Mal desempeño'};
 function err(t){const m=$('msg');m.textContent=t;m.className='msg';window.scrollTo(0,0);}
 function ok(t){const m=$('msg');m.textContent=t;m.className='msg ok';setTimeout(()=>m.classList.add('hide'),4000);}
 function e2(e){const x=String((e&&e.message)||e||'');return /forbidden/i.test(x)?T('You do not have access to this. / No tienes acceso a esto.','No tienes acceso a esto.'):T('Something went wrong. Try again. / Algo salió mal. Intenta de nuevo.','Algo salió mal. Intenta de nuevo.');}
@@ -115,7 +115,7 @@ async function showPerson(){
   $('team').classList.add('hide'); const box=$('person'); box.classList.remove('hide');
   box.innerHTML=`<div class="top"><button class="btn ghost sm" onclick="backTeam()">← ${T('All people','Todos')}</button><div class="grow"><h2 style="margin:0" data-no-i18n>${esc(per.nombre||'')}</h2><div class="fl" data-no-i18n>${esc(per.puesto||'')}${per.ubicacion?' · '+esc(per.ubicacion):''}</div></div></div>
    <div class="priv">${T('Warnings, notes and separations are visible only to managers. The employee sees only their own commitments.','Los avisos, notas y bajas los ven solo los managers. El empleado ve únicamente sus propios compromisos.')}</div>
-   <div class="chips">${Object.keys(TL).map(k=>`<button class="chip" onclick="newEntry('${k}')">+ ${TL[k][0]}</button>`).join('')}</div>
+   <div class="chips">${Object.keys(TL).filter(k=>k!=='valoracion').map(k=>`<button class="chip" onclick="newEntry('${k}')">+ ${TL[k][0]}</button>`).join('')}</div>
    <div id="form" class="card hide"></div>
    <div id="items">${items.length?items.map(ev).join(''):'<div class="card empty">'+T('No entries yet. Use the buttons above to add one. / Todavía no hay entradas. Usa los botones de arriba para agregar una.','Todavía no hay entradas.')+'</div>'}</div>`;
   const ids=[].concat.apply([],items.map(i=>i.archivos||[])); FILES={};
