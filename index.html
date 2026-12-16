@@ -1235,6 +1235,9 @@ async function handleSignup() {
 
   errEl.classList.remove('show');
 
+  /* If the code lookup has not finished (slow phone) or failed, run it now so a reset/personal code never falls into the new-account form. */
+  if (!signupResetMode && !signupPersonalMode && code) { clearTimeout(signupCodeCheckTimer); try { await checkSignupCode(); } catch (e) {} if (signupResetMode || signupPersonalMode) { errEl.textContent = 'Code recognized. Review the form and tap the button again. / Código reconocido. Revisa el formulario y vuelve a tocar el botón.'; errEl.classList.add('show'); return; } }
+
   if (!signupResetMode && (!firstName || !lastName)) {
     errEl.textContent = 'Please enter both your first AND last name. / Por favor escribe tu nombre Y tu apellido.';
     errEl.classList.add('show');
