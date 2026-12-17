@@ -43,6 +43,14 @@
   .opt{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #d3e0f5;padding:8px 0}
   .info{background:#FFF8E6;border:1px solid #E3CF9A;border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0}
   dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(20,30,50,.5)}
+  .ck{display:flex;gap:10px;align-items:flex-start;padding:9px 4px;border-top:1px solid #edf0f5;cursor:pointer;font-size:14px;line-height:1.35}
+  .ck:first-of-type{border-top:0}.ck input{width:22px;min-height:22px;height:22px;margin-top:1px;flex:0 0 auto}.ck.done span.tx{color:var(--gray);text-decoration:line-through}.ck small{display:block;color:var(--gray);font-size:12px;text-decoration:none}
+  .warn{background:#FFF4E0;border:1px solid #E8C27A;border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 0;color:#7a4a00}
+  .rh select,.rh .hrs{min-height:38px;font-size:14px;padding:6px 8px;width:auto}.rh .hrs{width:84px}
+  table.t{width:100%;border-collapse:collapse;font-size:13px}table.t th,table.t td{border-bottom:1px solid #e3e8f0;padding:6px 5px;text-align:left;vertical-align:top}table.t th{color:var(--navy)}
+  details.card summary{cursor:pointer;font-weight:700;color:var(--navy)}
+  #pa{display:none}
+  @media print{body>*:not(#pa){display:none!important}#pa{display:block!important;color:#000;font-size:13pt}#pa .pg{page-break-after:always;padding:6mm}#pa h1{font-size:22pt;margin-bottom:6mm}#pa table{width:100%;border-collapse:collapse}#pa td,#pa th{border:1px solid #444;padding:5px;text-align:left}}
   @media(max-width:600px){.g3{grid-template-columns:1fr 1fr}.route .rh input{width:100%}}
 </style>
 <meta name="dh-i18n" content="on">
@@ -64,6 +72,29 @@ let NIV=null, FECHA=null, CAP=null, D=null, SUG={}, MSG='';
 const STORES=['Euclid','Cerritos','Chino','Warehouse'];
 const VEN={am:'Morning / Mañana',pm:'Afternoon / Tarde',any:'Any time / Cualquiera'};
 const ERR={full:'That day is full. Pick another day or ask dispatch. / Ese día está lleno. Elige otro día o consulta a despacho.',closed:'Deliveries for today or past days can only be changed by dispatch. / Las entregas de hoy o días pasados solo las cambia despacho.',locked:'This stop is already planned; ask dispatch to change it. / Esta entrega ya está planeada; pide a despacho que la cambie.',invalid:'Check the required fields. / Revisa los campos obligatorios.',auth:'Not allowed. / No permitido.',notfound:'Not found. / No encontrada.'};
+const TIPO={entrega:'Delivery / Entrega',servicio:'Service / Servicio',backorder:'Backorder'};
+const MTM={sold_as_is:'Sold as is / Vendido as is',not_in_wh:'Not in warehouse stock / No esta en almacen',special_order:'Special order / Orden especial',unable_to_schedule:'Unable to schedule / No se pudo programar',pending_verification:'Pending verification / Verificacion pendiente',outstanding_verification:'Outstanding verification / Verificacion por resolver',unpaid_cbd:'Unpaid CBD / CBD sin pagar'};
+const MTR={ok:'OK / Todo bien',tienda_envia:'Store sends product / La tienda envia',jalar_almacen:'Pull from warehouse / Jalar del almacen',posponer:'Postpone / Posponer'};
+const CONF={sin_llamar:'Not contacted / Sin contactar',texto:'Text sent / Texto enviado',confirmada:'Confirmed OK / Confirmada',vm:'Left message / Mensaje dejado',sin_resp:'No answer / Sin respuesta',cambio:'Change requested / Pidio cambio'};
+const STEPS=[
+ ['am','close_i141','Close the next delivery day in Infinity I141 so stores cannot add stops without telling shipping / Cierra el dia siguiente en Infinity I141 para que las tiendas no agreguen sin avisar'],
+ ['am','check_email','Check email for add-ons or postponements on today deliveries / Revisa el correo por agregados o pospuestos de hoy'],
+ ['am','i074','Create the I074 transfer for items that need assembly; print the puller task / Crea la transferencia I074 de articulos con ensamble; imprime la tarea del jalador'],
+ ['am','i081','I081 Delivery Desktop: Auto Schd Dlvs (Create CSV) / I081 Delivery Desktop: Auto Schd Dlvs (Create CSV)'],
+ ['am','manual','Schedule outstanding orders by hand (pending verification, CBD, special order, not available) and note each in the invoice Instructions tab / Programa a mano las ordenes pendientes y anota cada una en la pestana Instructions'],
+ ['am','dt_export','Export to DispatchTrack with the FUTURE date, never today (otherwise drivers see today orders as cancelled) / Exporta a DispatchTrack con la fecha FUTURA, nunca hoy (si no, los choferes ven las ordenes de hoy como canceladas)'],
+ ['am','dt_routes','Build routes in DispatchTrack and make sure times are calculated before saving / Arma las rutas en DispatchTrack y verifica que los tiempos esten calculados antes de guardar'],
+ ['am','rules','Check the route warnings below (independents need enough stops, in-house under the hour limit, services on in-house) / Revisa los avisos de ruta abajo'],
+ ['am','wave1','Import the DispatchTrack tab back into I081 as Wave 1 Standard / Importa la pestana de DispatchTrack a I081 como Wave 1 Standard'],
+ ['am','manifests','Print preliminary manifests and the final assembly list; hand the list to the puller / Imprime los manifiestos preliminares y la lista final de ensamble; entregala al jalador'],
+ ['am','cover','Cover sheets per route; stamp Original on driver copies, not on inventory copies / Portadas por ruta; sella Original en las copias del chofer, no en las de inventario'],
+ ['am','mt_sent','Send the MT list to store managers (and Purchasing) / Envia la lista MT a los gerentes de tienda (y Compras)'],
+ ['am','picks','Create picking tasks, then delete the assembly-bin tasks in I060 / Crea las tareas de picking y borra las del bin de ensamble en I060'],
+ ['pm','mt_answers','MT answers are in; update manifests, DispatchTrack and I081 / Ya llegaron las respuestas MT; actualiza manifiestos, DispatchTrack e I081'],
+ ['pm','text_wave','Send the text wave from the DispatchTrack Notification tab (each order needs Phone 2) / Manda la ola de textos desde Notification en DispatchTrack (cada orden necesita Phone 2)'],
+ ['pm','wait2h','Wait about 2 hours for replies / Espera unas 2 horas por respuestas'],
+ ['pm','calls','Call those who did not answer; mark OK on the Original manifests / Llama a quienes no contestaron; marca OK en los manifiestos Original'],
+ ['pm','log','Log results in the DispatchTrack Notification screen / Registra resultados en Notification de DispatchTrack']];
 const iso=d=>d.toISOString().slice(0,10);
 function laToday(){ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()); return p; }
 function addDays(s,n){ const d=new Date(s+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return iso(d); }
@@ -87,14 +118,19 @@ function capStrip(){
 function stopHtml(s,full,rutas){
   const cl=s.tarde?'late':s.estado==='entregada'?'done':s.estado==='fallida'?'fail':'';
   const chips=`<span class="chip">${esc(s.piezas)} ${tr('pcs / pzs')}</span><span class="chip">${s.equipo} ${tr('crew / ayudantes')}</span><span class="chip">${esc(tr(VEN[s.ventana]))}</span><span class="chip">${esc(s.zona)}</span>`
-    +(s.tarde?`<span class="chip bad">${tr('LATE ADD / AGREGADA TARDE')}</span>`:'')+(s.estado==='entregada'?`<span class="chip good">${tr('Delivered / Entregada')}</span>`:'')+(s.estado==='fallida'?`<span class="chip bad">${tr('Failed / Fallida')}${s.motivo?': '+esc(s.motivo):''}</span>`:'')+(s.estado==='cancelada'?`<span class="chip">${tr('Cancelled / Cancelada')}</span>`:'');
+    +(s.tarde?`<span class="chip bad">${tr('LATE ADD / AGREGADA TARDE')}</span>`:'')+(s.estado==='entregada'?`<span class="chip good">${tr('Delivered / Entregada')}</span>`:'')+(s.estado==='fallida'?`<span class="chip bad">${tr('Failed / Fallida')}${s.motivo?': '+esc(s.motivo):''}</span>`:'')+(s.estado==='cancelada'?`<span class="chip">${tr('Cancelled / Cancelada')}</span>`:'')
+    +(s.tipo&&s.tipo!=='entrega'?`<span class="chip amb">${esc(tr(TIPO[s.tipo]))}</span>`:'')+(s.ensamble?`<span class="chip amb">🔧 ${tr('Assembly / Ensamble')}</span>`:'')+(s.pies3?`<span class="chip">${esc(s.pies3)} ft³</span>`:'')
+    +(s.mt_motivo?`<span class="chip bad">MT: ${esc(tr(MTM[s.mt_motivo]))}</span>`:'')+(s.mt_resp?`<span class="chip good">${esc(tr(MTR[s.mt_resp]))}</span>`:'')
+    +(full&&s.estado==='planeada'&&s.conf&&s.conf!=='sin_llamar'?`<span class="chip ${s.conf==='confirmada'?'good':s.conf==='cambio'||s.conf==='sin_resp'?'bad':'amb'}">${esc(tr(CONF[s.conf]))}</span>`:'');
   let act='';
   if(full){
     if(s.estado==='nueva') act+=`<button class="btn sm" data-sug="${s.id}">${tr('Where does it fit? / ¿Dónde cabe?')}</button>`;
     if(s.estado==='planeada'){ act+=`<button class="btn sm g" data-st="${s.id}" data-v="entregada">${tr('Delivered / Entregada')}</button><button class="btn sm r" data-fail="${s.id}">${tr('Failed / Fallida')}</button><button class="btn sm alt" data-st="${s.id}" data-v="nueva">${tr('Unassign / Quitar de ruta')}</button><button class="btn sm alt" data-up="${s.id}">↑</button><button class="btn sm alt" data-dn="${s.id}">↓</button>`; }
     if(s.estado==='fallida'||s.estado==='entregada') act+=`<button class="btn sm alt" data-st="${s.id}" data-v="planeada">${tr('Undo / Deshacer')}</button>`;
+    if(s.estado==='nueva'||s.estado==='planeada') act+=`<button class="btn sm alt" data-post="${s.id}">${tr('Postpone / Posponer')}</button>`;
     if(s.estado!=='cancelada') act+=`<button class="btn sm alt" data-edit="${s.id}">${tr('Edit / Editar')}</button><button class="btn sm alt" data-st="${s.id}" data-v="cancelada">${tr('Cancel / Cancelar')}</button>`;
   } else if(s.mia&&s.estado==='nueva'){ act=`<button class="btn sm alt" data-edit="${s.id}">${tr('Edit / Editar')}</button><button class="btn sm alt" data-st="${s.id}" data-v="cancelada">${tr('Cancel / Cancelar')}</button>`; }
+  if(!full&&s.mt_motivo&&s.mia) act+=`<select data-mtr="${s.id}" style="width:auto;min-height:36px;font-size:14px"><option value="">${tr('Your answer on MT / Tu respuesta MT')}…</option>${Object.keys(MTR).map(k=>`<option value="${k}" ${s.mt_resp===k?'selected':''}>${esc(tr(MTR[k]))}</option>`).join('')}</select>`;
   const sg=SUG[s.id]?sugHtml(s):'';
   return `<div class="stop ${cl}"><div class="top"><div><div class="nm">${s.orden?s.orden+'. ':''}${esc(s.cliente)} <span class="mut">#${esc(s.factura)}</span></div><div class="sub">${esc(s.direccion||'')} ${esc(s.zip||'')}${s.tienda?' · '+esc(s.tienda):''}${s.telefono?' · '+esc(s.telefono):''}</div>${s.notas?`<div class="sub">📝 ${esc(s.notas)}</div>`:''}</div><div>${chips}</div></div><div class="row" style="margin-top:6px">${act}</div>${sg}</div>`;
 }
@@ -111,7 +147,7 @@ function sugHtml(s){
 }
 function render(){
   const full=NIV==='full'; if(!D||D.error){ $('app').innerHTML='<div class="card err">'+tr('Could not load. / No se pudo cargar.')+'</div>'; return; }
-  const P=D.paradas||[], R=D.rutas||[]; const act=P.filter(s=>s.estado!=='cancelada');
+  const P=D.paradas||[], R=D.rutas||[]; const act=P.filter(s=>s.estado!=='cancelada'&&s.estado!=='pospuesta'); const pospu=P.filter(s=>s.estado==='pospuesta');
   const nuevas=act.filter(s=>s.estado==='nueva'), pz=act.reduce((a,s)=>a+s.piezas,0), ent=act.filter(s=>s.estado==='entregada').length, fal=act.filter(s=>s.estado==='fallida').length;
   let h=`<div class="card"><h2>${tr('Capacity by day / Capacidad por día')}</h2>${capStrip()}</div>`;
   h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(dname(FECHA))} <span class="mut">${FECHA}</span></h2><div class="row"><button class="btn alt sm" id="prev">←</button><button class="btn alt sm" id="next">→</button><button class="btn" id="add">+ ${tr('Add delivery / Agregar entrega')}</button></div></div>`;
@@ -123,15 +159,79 @@ function render(){
     h+=`<p class="mut" style="margin-top:6px">${tr('SAL groups the day by zone, respects truck capacity and stop limits, and proposes routes. Nothing is final until you approve each route. Load them into DispatchTrack yourself. / SAL agrupa el día por zona, respeta capacidad y límite de paradas y propone rutas. Nada es final hasta que apruebes cada ruta. Tú las cargas en DispatchTrack.')}</p>`;
   }
   h+='</div>';
+  if(full) h+=checklistHtml(); 
   if(full&&nuevas.length) h+=`<div class="card"><h2>${tr('Not routed yet / Sin ruta todavía')} (${nuevas.length})</h2>${nuevas.map(s=>stopHtml(s,true,R)).join('')}</div>`;
   if(full){
     h+=R.map(r=>{ const sp=act.filter(s=>s.ruta_id===r.id); const pz2=sp.reduce((a,s)=>a+s.piezas,0);
       return `<div class="card"><div class="route ${r.estado==='aprobada'?'ok':''}"><div class="rh"><div><b>${esc(r.nombre)}</b> <span class="chip ${r.estado==='aprobada'?'good':'amb'}">${r.estado==='aprobada'?tr('Approved / Aprobada'):tr('Draft / Borrador')}</span> <span class="mut">${sp.length} ${tr('stops / paradas')} · ${pz2} ${tr('pcs / pzs')}</span></div>
-        <div class="row"><input data-chof="${r.id}" value="${esc(r.chofer||'')}" placeholder="${tr('Driver / Chofer')}"><button class="btn sm ${r.estado==='aprobada'?'alt':'g'}" data-ap2="${r.id}" data-to="${r.estado==='aprobada'?'0':'1'}">${r.estado==='aprobada'?tr('Reopen / Reabrir'):tr('Approve / Aprobar')}</button></div></div>${sp.map(s=>stopHtml(s,true,R)).join('')||'<p class="mut">'+tr('Empty / Vacía')+'</p>'}</div></div>`; }).join('');
+        <div class="row"><input data-chof="${r.id}" value="${esc(r.chofer||'')}" placeholder="${tr('Driver / Chofer')}"><select data-tipo="${r.id}" title="${tr('Driver type / Tipo de chofer')}"><option value="propio" ${r.tipo_chofer==='propio'?'selected':''}>${tr('In-house / Propio')}</option><option value="independiente" ${r.tipo_chofer==='independiente'?'selected':''}>${tr('Independent / Independiente')}</option></select><input class="hrs" type="number" step="0.1" min="0" max="24" data-hrs="${r.id}" value="${r.est_horas==null?'':esc(r.est_horas)}" placeholder="${tr('Est. hrs / Hrs est.')}" title="${tr('Estimated route hours from DispatchTrack / Horas estimadas de ruta en DispatchTrack')}"><button class="btn sm ${r.estado==='aprobada'?'alt':'g'}" data-ap2="${r.id}" data-to="${r.estado==='aprobada'?'0':'1'}">${r.estado==='aprobada'?tr('Reopen / Reabrir'):tr('Approve / Aprobar')}</button></div></div>${routeWarn(r,sp)}${sp.map(s=>stopHtml(s,true,R)).join('')||'<p class="mut">'+tr('Empty / Vacía')+'</p>'}</div></div>`; }).join('');
+    h+=mtHtml(act)+confHtml(act)+printHtml(act,R)+(pospu.length?`<details class="card"><summary>${tr('Postponed / Pospuestas')} (${pospu.length})</summary>${pospu.map(s=>`<div class="stop"><b>${esc(s.cliente)}</b> <span class="mut">#${esc(s.factura)}</span> ${s.reprog?'→ '+esc(s.reprog):'<span class="chip amb">'+tr('No new date / Sin fecha nueva')+'</span>'}${s.motivo?'<div class="sub">'+esc(s.motivo)+'</div>':''}</div>`).join('')}<p class="mut">${tr('Remember: remove it from the DispatchTrack route and from I081 (X button), mark it on the paper copies, and never remove it from the inventory copy. / Recuerda: quitarla de la ruta en DispatchTrack y de I081 (boton X), marcarla en las copias en papel, y nunca quitarla de la copia de inventario.')}</p></details>`:'');
   } else {
     h+=`<div class="card"><h2>${tr('My deliveries for this day / Mis entregas de este día')}</h2>${P.length?P.map(s=>stopHtml(s,false,R)).join(''):'<p class="mut">'+tr('None yet. / Ninguna todavía.')+'</p>'}<p class="mut">${tr('Enter deliveries before the cutoff so dispatch can route them. Once dispatch plans a stop you cannot edit it; ask dispatch. / Captura las entregas antes de la hora de corte para que despacho las rutee. Una vez planeada ya no la puedes editar; pídele a despacho.')}</p></div>`;
   }
   $('app').innerHTML=h; wire();
+}
+function tm(x){ try{ return new Date(x).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
+function checklistHtml(){
+  const done=Object.fromEntries((D.checklist||[]).map(c=>[c.paso,c])); const total=STEPS.length, n=STEPS.filter(x=>done[x[1]]).length;
+  const grp=(ph,title)=>`<h3 style="margin-top:10px">${title}</h3>`+STEPS.filter(x=>x[0]===ph).map(x=>{ const c=done[x[1]];
+    return `<label class="ck ${c?'done':''}"><input type="checkbox" data-ck="${x[1]}" ${c?'checked':''}><span><span class="tx">${esc(tr(x[2]))}</span>${c?`<small>✓ ${esc(c.por)} · ${esc(tm(c.en))}</small>`:''}</span></label>`; }).join('');
+  return `<details class="card" ${n<total?'open':''}><summary>${tr('Daily checklist / Lista del día')} — ${n}/${total}</summary><p class="mut" style="margin-top:6px">${tr('Tap to check off. It shows who did each step and when, so anyone covering the shift can pick up where it was left. / Toca para marcar. Muestra quien hizo cada paso y cuando, para que quien cubra el turno continue donde se quedo.')}</p>`+grp('am',tr('Morning: build the routes / Manana: armar las rutas'))+grp('pm',tr('Midday: confirm with customers / Mediodia: confirmar con clientes'))+'</details>';
+}
+function routeWarn(r,sp){
+  const C=D.config||{}; const w=[]; const minp=+C.min_paradas_indep||0, maxh=+C.max_horas_propio||0, capv=+C.cap_pies3||0;
+  if(r.tipo_chofer==='independiente'&&minp&&sp.length<minp) w.push(`${tr('Independent truck with only / Camion independiente con solo')} ${sp.length} ${tr('stops: it needs at least / paradas: necesita al menos')} ${minp} ${tr('to avoid the flat rate. / para evitar la tarifa fija.')}`);
+  if(r.tipo_chofer==='independiente'&&sp.some(x=>x.tipo&&x.tipo!=='entrega')) w.push(tr('Services and backorders go to in-house drivers unless told otherwise. / Servicios y backorders van con choferes propios salvo indicacion contraria.'));
+  if(r.tipo_chofer==='propio'&&maxh&&r.est_horas!=null&&+r.est_horas>maxh) w.push(`${tr('Estimated / Estimado')} ${r.est_horas} h > ${maxh} h: ${tr('overtime unless the Acting Manager approves. / horas extra salvo aprobacion del gerente en turno.')}`);
+  const ft=sp.reduce((a,x)=>a+(+x.pies3||0),0); if(capv&&ft>capv) w.push(`${ft} ft³ > ${capv} ft³: ${tr('truck may be overloaded. / el camion puede ir sobrecargado.')}`);
+  const bits=[]; if(ft) bits.push(`${Math.round(ft*10)/10} ft³`); const asm=sp.filter(x=>x.ensamble).length; if(asm) bits.push(`🔧 ${asm}`);
+  return (bits.length?`<p class="mut">${bits.join(' · ')}</p>`:'')+w.map(x=>`<div class="warn">⚠ ${esc(x)}</div>`).join('');
+}
+function mtRows(act){ const R=Object.fromEntries((D.rutas||[]).map(r=>[r.id,r])); return act.filter(s=>s.mt_motivo).map(s=>({s,r:R[s.ruta_id]||{}})); }
+function mtHtml(act){
+  const rows=mtRows(act);
+  return `<details class="card" ${rows.length?'open':''}><summary>${tr('MT list: merchandise transfer requests / Lista MT: solicitudes de transferencia')} (${rows.length})</summary>`+
+  (rows.length?`<div style="overflow-x:auto"><table class="t"><tr><th>${tr('Invoice / Factura')}</th><th>${tr('Item / Articulo')}</th><th>${tr('Line / Linea')}</th><th>${tr('Store / Tienda')}</th><th>${tr('Reason / Motivo')}</th><th>${tr('Answer / Respuesta')}</th></tr>`+
+   rows.map(({s,r})=>`<tr><td>${esc(s.factura)}<br><span class="mut">${esc(s.cliente)}</span></td><td>${esc(s.mt_modelo||'')}<br><span class="mut">${esc(s.mt_desc||'')}</span></td><td>${esc(r.nombre||'—')}<br><span class="mut">${esc(r.chofer||'')}</span></td><td>${esc(s.tienda||'')}</td><td>${esc(tr(MTM[s.mt_motivo]))}</td><td><select data-mtr="${s.id}" style="min-height:36px;font-size:14px"><option value="">—</option>${Object.keys(MTR).map(k=>`<option value="${k}" ${s.mt_resp===k?'selected':''}>${esc(tr(MTR[k]))}</option>`).join('')}</select></td></tr>`).join('')+`</table></div>
+   <div class="row" style="margin-top:8px"><button class="btn alt sm" id="mtcsv">⬇ CSV (MT)</button><button class="btn alt sm" id="mtcopy">${tr('Copy for email / Copiar para correo')}</button></div>
+   <p class="mut">${tr('Store managers can also answer in this page. Answers: send from store, postpone, or pull from the warehouse (then change the reservation in I081 and tell the puller). / Los gerentes tambien pueden responder aqui. Respuestas: enviar de tienda, posponer, o jalar del almacen (luego cambia la reservacion en I081 y avisa al jalador).')}</p>`
+  :`<p class="mut" style="margin-top:6px">${tr('Nothing flagged. When a stop has a problem (sold as is, not in warehouse, special order, pending verification, unpaid CBD…), open Edit and pick a reason under MT; it lands here. / Nada marcado. Cuando una parada tenga problema (as is, no esta en almacen, orden especial, verificacion pendiente, CBD sin pagar…), abre Editar y elige un motivo en MT; aparece aqui.')}</p>`)+'</details>';
+}
+function mtTable(act){ const rows=[['Invoice','Customer','Model / Item','Description','Line','Driver','Store','Comment','Answer']];
+  mtRows(act).forEach(({s,r})=>rows.push([s.factura,s.cliente,s.mt_modelo||'',s.mt_desc||'',r.nombre||'',r.chofer||'',s.tienda||'',MTM[s.mt_motivo].split(' / ')[0],s.mt_resp?MTR[s.mt_resp].split(' / ')[0]:''])); return rows; }
+function dl(name,rows){ const t=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); a.download=name; a.click(); }
+function confHtml(act){
+  const pl=act.filter(s=>s.estado==='planeada'); if(!pl.length) return '';
+  const cnt=k=>pl.filter(s=>s.conf===k).length; const nophone=pl.filter(s=>!(s.telefono||'').trim()).length;
+  return `<details class="card" open><summary>${tr('Customer confirmations / Confirmaciones de clientes')} — ${cnt('confirmada')}/${pl.length} ✓</summary>
+  <div class="kv"><div><b>${cnt('sin_llamar')}</b><span>${tr('not contacted / sin contactar')}</span></div><div><b>${cnt('texto')}</b><span>${tr('text sent / texto enviado')}</span></div><div><b>${cnt('confirmada')}</b><span>${tr('confirmed / confirmadas')}</span></div><div><b>${cnt('vm')+cnt('sin_resp')}</b><span>${tr('to call back / por llamar')}</span></div><div><b>${cnt('cambio')}</b><span>${tr('changes / cambios')}</span></div></div>
+  ${nophone?`<div class="warn">⚠ ${nophone} ${tr('stops have no phone: no text can go out. In DispatchTrack each order also needs Phone 2. / paradas sin telefono: no saldra texto. En DispatchTrack cada orden tambien necesita Phone 2.')}</div>`:''}
+  <div class="row"><button class="btn sm" id="textwave">${tr('I sent the text wave / Ya mande la ola de textos')}</button></div>
+  <p class="mut">${tr('Do this only after the MT answers are in. Wait about 2 hours, then call the ones who did not answer: say the day, the time window and the address, in a natural tone. / Hazlo solo cuando ya esten las respuestas MT. Espera unas 2 horas y llama a quienes no contestaron: di el dia, la ventana y la direccion, con tono natural.')}</p>`+
+  pl.map(s=>`<div class="stop"><div class="top"><div><div class="nm">${esc(s.cliente)} <span class="mut">#${esc(s.factura)}</span></div><div class="sub">${s.telefono?`<a href="tel:${esc(s.telefono)}">${esc(s.telefono)}</a>`:`<span class="err">${tr('No phone / Sin telefono')}</span>`} · ${esc(tr(VEN[s.ventana]))}${s.conf_nota?' · 📝 '+esc(s.conf_nota):''}</div></div><span class="chip ${s.conf==='confirmada'?'good':s.conf==='cambio'||s.conf==='sin_resp'?'bad':s.conf==='sin_llamar'?'':'amb'}">${esc(tr(CONF[s.conf]))}</span></div>
+   <div class="row" style="margin-top:6px">${['confirmada','vm','sin_resp','cambio','sin_llamar'].map(k=>`<button class="btn sm ${k===s.conf?'':'alt'}" data-conf="${s.id}" data-v="${k}">${esc(tr(CONF[k]))}</button>`).join('')}</div></div>`).join('')+'</details>';
+}
+function printHtml(act,R){
+  if(!act.length) return '';
+  return `<div class="card"><h2>${tr('Print pack / Paquete para imprimir')}</h2><div class="row"><button class="btn alt" data-print="cover">🖨 ${tr('Route cover sheets / Portadas de ruta')}</button><button class="btn alt" data-print="asm">🖨 ${tr('Assembly list / Lista de ensamble')}</button></div><p class="mut" style="margin-top:6px">${tr('Cover sheet: line, delivery date, driver company, driver and code. The manifests themselves still print from Infinity. / Portada: linea, fecha de entrega, empresa y nombre del chofer y codigo. Los manifiestos se siguen imprimiendo desde Infinity.')}</p></div>`;
+}
+function doPrint(kind){
+  const R=D.rutas||[]; const act=(D.paradas||[]).filter(s=>s.estado!=='cancelada'&&s.estado!=='pospuesta'); let h='';
+  if(kind==='cover'){
+    h=R.map(r=>{ const sp=act.filter(s=>s.ruta_id===r.id); if(!sp.length) return '';
+      return `<div class="pg"><h1>${esc(r.nombre)}</h1><table><tr><th>Delivery date</th><td>${esc(FECHA)}</td></tr><tr><th>Driver / company</th><td>${esc(r.chofer||'')} (${r.tipo_chofer==='independiente'?'Independent':'In-house'})</td></tr><tr><th>Driver code</th><td>&nbsp;</td></tr><tr><th>Stops</th><td>${sp.length}</td></tr><tr><th>Pieces</th><td>${sp.reduce((a,s)=>a+s.piezas,0)}</td></tr><tr><th>Assembly stops</th><td>${sp.filter(s=>s.ensamble).length}</td></tr></table><p style="margin-top:8mm">Invoices: ${sp.map(s=>esc(s.factura)).join(', ')}</p></div>`; }).join('');
+  } else {
+    const Rm=Object.fromEntries(R.map(r=>[r.id,r]));
+    h=`<div class="pg"><h1>Assembly list — ${esc(FECHA)}</h1><table><tr><th>Invoice</th><th>Customer</th><th>Line</th><th>Pieces</th><th>Not in WH (N)</th></tr>`+act.filter(s=>s.ensamble).map(s=>`<tr><td>${esc(s.factura)}</td><td>${esc(s.cliente)}</td><td>${esc((Rm[s.ruta_id]||{}).nombre||'')}</td><td>${s.piezas}</td><td>${s.mt_motivo==='not_in_wh'?'N':''}</td></tr>`).join('')+'</table></div>';
+  }
+  if(!h){ MSG=tr('Nothing to print yet. / Nada que imprimir todavia.'); render(); return; }
+  let pa=$('pa'); if(!pa){ pa=document.createElement('div'); pa.id='pa'; document.body.appendChild(pa); } pa.innerHTML=h; window.print();
+}
+function openPost(s){
+  const d=$('dlg'); d.innerHTML=`<h2>${tr('Postpone delivery / Posponer entrega')}</h2><p class="mut">${esc(s.cliente)} #${esc(s.factura)}</p><label>${tr('New delivery date (leave empty if not set yet) / Nueva fecha (vacia si aun no hay)')}</label><input type="date" id="p-f" min="${addDays(FECHA,1)}" value="${addDays(FECHA,1)}"><label>${tr('Reason / Motivo')}</label><input id="p-m" placeholder="${tr('customer request, product not in stock… / pedido del cliente, sin inventario…')}"><p class="err" id="p-err"></p><div class="row" style="margin-top:8px"><button class="btn" id="p-ok">${tr('Postpone / Posponer')}</button><button class="btn alt" id="p-no">${tr('Close / Cerrar')}</button></div>`;
+  d.showModal(); $('p-no').onclick=()=>d.close();
+  $('p-ok').onclick=async()=>{ const r=await rpc('dsp_posponer',{p_id:s.id,p_fecha_nueva:$('p-f').value||null,p_motivo:$('p-m').value}); if(!r.ok){ $('p-err').textContent=tr(ERR[r.error]||ERR.auth); return; }
+    d.close(); MSG=tr('Postponed. Now remove it from the DispatchTrack route and from I081 (X button), and mark it on the paper copies. Never remove it from the inventory copy. / Pospuesta. Ahora quitala de la ruta en DispatchTrack y de I081 (boton X), y marcala en las copias en papel. Nunca la quites de la copia de inventario.'); load(); };
 }
 function wire(){
   document.querySelectorAll('.dc').forEach(b=>b.onclick=()=>{FECHA=b.dataset.d;SUG={};MSG='';load();});
@@ -144,15 +244,25 @@ function wire(){
   document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=async()=>{await rpc('dsp_orden',{p_parada:b.dataset.dn,p_dir:1});load();});
   document.querySelectorAll('[data-sug]').forEach(b=>b.onclick=async()=>{ const r=await rpc('dsp_sugerir',{p_parada:b.dataset.sug}); SUG[b.dataset.sug]=(r&&r.opciones)||[]; render(); });
   document.querySelectorAll('[data-asg]').forEach(b=>b.onclick=async()=>{ if(b.dataset.ap==='aprobada'&&!confirm(tr('This route is already approved. After adding the stop, tell the driver. Continue? / Esta ruta ya está aprobada. Al agregar la parada, avisa al chofer. ¿Continuar?')))return;
-    const r=await rpc('dsp_asignar',{p_parada:b.dataset.asg,p_ruta:b.dataset.r}); delete SUG[b.dataset.asg]; MSG=r.avisar_chofer?tr('Added. Tell the driver / Agregada. Avisa al chofer')+(r.chofer?': '+r.chofer:'')+'.':''; load(); });
-  document.querySelectorAll('[data-chof]').forEach(i=>i.onchange=async()=>{await rpc('dsp_ruta_guardar',{p_id:i.dataset.chof,p_chofer:i.value});});
+    const r=await rpc('dsp_asignar',{p_parada:b.dataset.asg,p_ruta:b.dataset.r}); delete SUG[b.dataset.asg]; MSG=(r.avisar_chofer?tr('Added. Tell the driver / Agregada. Avisa al chofer')+(r.chofer?': '+r.chofer:'')+'. ':'')+(r.movida?tr('It moved from another route: update DispatchTrack, the Original and Inventory copies, and tell the puller. / Cambio de ruta: actualiza DispatchTrack, las copias Original e Inventario, y avisa al jalador.'):''); load(); });
+  document.querySelectorAll('[data-chof]').forEach(i=>i.onchange=async()=>{await rpc('dsp_ruta_guardar',{p_id:i.dataset.chof,p_chofer:i.value});load();});
   document.querySelectorAll('[data-ap2]').forEach(b=>b.onclick=async()=>{await rpc('dsp_ruta_guardar',{p_id:b.dataset.ap2,p_aprobar:b.dataset.to==='1'});load();});
+  document.querySelectorAll('[data-ck]').forEach(i=>i.onchange=async()=>{ await rpc('dsp_check',{p_fecha:FECHA,p_paso:i.dataset.ck,p_hecho:i.checked}); load(); });
+  document.querySelectorAll('[data-tipo]').forEach(i=>i.onchange=async()=>{ await rpc('dsp_ruta_guardar',{p_id:i.dataset.tipo,p_tipo:i.value}); load(); });
+  document.querySelectorAll('[data-hrs]').forEach(i=>i.onchange=async()=>{ await rpc('dsp_ruta_guardar',{p_id:i.dataset.hrs,p_horas:i.value===''?-1:+i.value}); load(); });
+  document.querySelectorAll('[data-post]').forEach(b=>b.onclick=()=>openPost(D.paradas.find(x=>x.id===b.dataset.post)));
+  document.querySelectorAll('[data-mtr]').forEach(i=>i.onchange=async()=>{ const r=await rpc('dsp_mt_resp',{p_id:i.dataset.mtr,p_resp:i.value||null}); if(r.error)MSG=tr(ERR[r.error]||ERR.auth); load(); });
+  document.querySelectorAll('[data-conf]').forEach(b=>b.onclick=async()=>{ let nota=null; if(b.dataset.v==='cambio'){ nota=prompt(tr('What does the customer want to change? / ¿Que quiere cambiar el cliente?')); if(nota===null)return; } await rpc('dsp_conf',{p_id:b.dataset.conf,p_conf:b.dataset.v,p_nota:nota}); load(); });
+  if($('textwave'))$('textwave').onclick=async()=>{ const r=await rpc('dsp_conf_texto',{p_fecha:FECHA}); MSG=r.ok?`${r.marcadas} ${tr('stops marked as text sent. / paradas marcadas como texto enviado.')}${r.sin_telefono?' '+r.sin_telefono+' '+tr('have no phone. / no tienen telefono.'):''}`:tr(ERR.auth); load(); };
+  document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>doPrint(b.dataset.print));
+  if($('mtcsv'))$('mtcsv').onclick=()=>dl('MT_'+FECHA+'.csv',mtTable((D.paradas||[]).filter(s=>s.estado!=='cancelada'&&s.estado!=='pospuesta')));
+  if($('mtcopy'))$('mtcopy').onclick=async()=>{ const t=mtTable((D.paradas||[]).filter(s=>s.estado!=='cancelada'&&s.estado!=='pospuesta')).map(r=>r.join('\t')).join('\n'); try{ await navigator.clipboard.writeText(t); MSG=tr('MT list copied. Paste it into the email or Excel. / Lista MT copiada. Pegala en el correo o Excel.'); }catch(e){ MSG=tr('Could not copy; use the CSV. / No se pudo copiar; usa el CSV.'); } render(); };
   if($('draft'))$('draft').onclick=async()=>{ const r=await rpc('dsp_borrador',{p_fecha:FECHA}); MSG=r.ok?`${tr('Draft ready: / Borrador listo:')} ${r.rutas} ${tr('routes / rutas')}, ${r.paradas} ${tr('stops / paradas')}${r.sin_chofer?'. '+tr('Some routes have no driver on the WH schedule. / Algunas rutas no tienen chofer en el horario WH.'):''}`:tr(ERR.auth); load(); };
   if($('csv'))$('csv').onclick=csv; if($('cfg'))$('cfg').onclick=openCfg;
 }
 function csv(){
-  const R=Object.fromEntries((D.rutas||[]).map(r=>[r.id,r])); const rows=[['Route','Driver','Seq','Invoice','Customer','Phone','Address','ZIP','Pieces','Crew','Window','Notes']];
-  (D.paradas||[]).filter(s=>s.estado!=='cancelada').forEach(s=>{const r=R[s.ruta_id]||{}; rows.push([r.nombre||'UNROUTED',r.chofer||'',s.orden||'',s.factura,s.cliente,s.telefono||'',s.direccion||'',s.zip||'',s.piezas,s.equipo,s.ventana,s.notas||'']);});
+  const R=Object.fromEntries((D.rutas||[]).map(r=>[r.id,r])); const rows=[['Route','Driver','Seq','Invoice','Customer','Phone','Address','ZIP','Pieces','Crew','Window','Notes','Type','Assembly','ft3','MT reason','Confirmation']];
+  (D.paradas||[]).filter(s=>s.estado!=='cancelada'&&s.estado!=='pospuesta').forEach(s=>{const r=R[s.ruta_id]||{}; rows.push([r.nombre||'UNROUTED',r.chofer||'',s.orden||'',s.factura,s.cliente,s.telefono||'',s.direccion||'',s.zip||'',s.piezas,s.equipo,s.ventana,s.notas||'',s.tipo||'entrega',s.ensamble?'Y':'',s.pies3||'',s.mt_motivo||'',s.conf||'']);});
   const t=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); a.download='dispatch_'+FECHA+'.csv'; a.click();
 }
 function openStop(s){
@@ -163,16 +273,19 @@ function openStop(s){
   <label>${tr('Address / Dirección')}</label><input id="f-dir" value="${esc(v.direccion||'')}">
   <div class="g3"><div><label>ZIP</label><input id="f-zip" inputmode="numeric" maxlength="5" value="${esc(v.zip||'')}"></div><div><label>${tr('Phone / Teléfono')}</label><input id="f-tel" inputmode="tel" value="${esc(v.telefono||'')}"></div><div><label>${tr('Pieces / Piezas')}</label><input id="f-pz" type="number" min="1" value="${v.piezas||1}"></div></div>
   <div class="g2"><div><label>${tr('Crew needed / Ayudantes')}</label><select id="f-eq">${[1,2,3].map(n=>`<option ${v.equipo===n?'selected':''}>${n}</option>`).join('')}</select></div><div><label>${tr('Time window / Ventana')}</label><select id="f-ven">${Object.keys(VEN).map(k=>`<option value="${k}" ${v.ventana===k?'selected':''}>${esc(tr(VEN[k]))}</option>`).join('')}</select></div></div>
+  <div class="g3"><div><label>${tr('Type / Tipo')}</label><select id="f-tipo">${Object.keys(TIPO).map(k=>`<option value="${k}" ${(v.tipo||'entrega')===k?'selected':''}>${esc(tr(TIPO[k]))}</option>`).join('')}</select></div><div><label>${tr('Cubic ft / Pies cubicos')}</label><input id="f-p3" type="number" min="0" step="0.1" value="${v.pies3==null?'':esc(v.pies3)}"></div><div><label>${tr('Needs assembly / Ensamble')}</label><select id="f-ens"><option value="0">${tr('No')}</option><option value="1" ${v.ensamble?'selected':''}>${tr('Yes / Si')}</option></select></div></div>
+  ${NIV==='full'?`<h3 style="margin-top:12px">MT</h3><div class="g2"><div><label>${tr('Problem (goes on the MT list) / Problema (va a la lista MT)')}</label><select id="f-mtm"><option value="">—</option>${Object.keys(MTM).map(k=>`<option value="${k}" ${v.mt_motivo===k?'selected':''}>${esc(tr(MTM[k]))}</option>`).join('')}</select></div><div><label>${tr('Item model / Modelo')}</label><input id="f-mmo" value="${esc(v.mt_modelo||'')}"></div></div><label>${tr('Item description / Descripcion')}</label><input id="f-mde" value="${esc(v.mt_desc||'')}">`:''}
   <label>${tr('Notes (stairs, gate code, call first…) / Notas (escaleras, código, llamar antes…)')}</label><textarea id="f-not" rows="2">${esc(v.notas||'')}</textarea>
   <p class="err" id="f-err"></p><div class="row" style="margin-top:8px"><button class="btn" id="f-ok">${tr('Save / Guardar')}</button><button class="btn alt" id="f-no">${tr('Close / Cerrar')}</button></div>`;
   d.showModal(); $('f-no').onclick=()=>d.close();
-  $('f-ok').onclick=async()=>{ const datos={fecha:$('f-fecha').value,tienda:$('f-tienda').value,factura:$('f-fac').value,cliente:$('f-cli').value,direccion:$('f-dir').value,zip:$('f-zip').value,telefono:$('f-tel').value,piezas:+$('f-pz').value||1,equipo:+$('f-eq').value,ventana:$('f-ven').value,notas:$('f-not').value};
+  $('f-ok').onclick=async()=>{ const datos={fecha:$('f-fecha').value,tienda:$('f-tienda').value,factura:$('f-fac').value,cliente:$('f-cli').value,direccion:$('f-dir').value,zip:$('f-zip').value,telefono:$('f-tel').value,piezas:+$('f-pz').value||1,equipo:+$('f-eq').value,ventana:$('f-ven').value,notas:$('f-not').value,tipo:$('f-tipo').value,pies3:$('f-p3').value,ensamble:$('f-ens').value==='1'};
+    if(NIV==='full'){ datos.mt_motivo=$('f-mtm').value; datos.mt_modelo=$('f-mmo').value; datos.mt_desc=$('f-mde').value; }
     const r=await rpc('dsp_parada_guardar',{p_datos:datos,p_id:s?s.id:null}); if(!r.ok){ $('f-err').textContent=tr(ERR[r.error]||ERR.auth); return; }
     d.close(); FECHA=datos.fecha; MSG=r.tarde?tr('Saved as a LATE ADD (after the cutoff). Dispatch will review it. / Guardada como AGREGADA TARDE (después del corte). Despacho la revisará.'):''; SUG={}; load(); };
 }
 function openCfg(){
-  const c=D.config||{}; const d=$('dlg'); const F=[['cap_piezas','Pieces per truck per day / Piezas por camión al día'],['max_paradas','Max stops per route / Máx. paradas por ruta'],['corte_hora','Cutoff hour for next-day (0-23, LA time) / Hora de corte para día siguiente (0-23, hora LA)'],['camiones_default','Trucks to assume when no drivers are scheduled / Camiones a suponer si no hay choferes en el horario']];
-  d.innerHTML=`<h2>${tr('Dispatch rules / Reglas de despacho')}</h2><p class="mut">${tr('These numbers drive capacity, the draft routes and the late-add flag. Adjust them as you learn. / Estos números controlan la capacidad, los borradores y la marca de agregada tarde. Ajústalos según aprendas.')}</p>`+F.map(f=>`<label>${tr(f[1])}</label><input type="number" min="0" max="999" data-k="${f[0]}" value="${esc(c[f[0]])}">`).join('')+`<div class="row" style="margin-top:10px"><button class="btn" id="c-ok">${tr('Save / Guardar')}</button><button class="btn alt" id="c-no">${tr('Close / Cerrar')}</button></div>`;
+  const c=D.config||{}; const d=$('dlg'); const F=[['cap_piezas','Pieces per truck per day / Piezas por camión al día'],['max_paradas','Max stops per route / Máx. paradas por ruta'],['corte_hora','Cutoff hour for next-day (0-23, LA time) / Hora de corte para día siguiente (0-23, hora LA)'],['camiones_default','Trucks to assume when no drivers are scheduled / Camiones a suponer si no hay choferes en el horario'],['min_paradas_indep','Min stops for an independent truck (avoids flat rate) / Min. paradas para camion independiente (evita tarifa fija)'],['max_horas_propio','Max route hours for in-house drivers / Max. horas de ruta para choferes propios'],['cap_pies3','Cubic ft per truck (0 = do not check) / Pies cubicos por camion (0 = no revisar)']];
+  d.innerHTML=`<h2>${tr('Dispatch rules / Reglas de despacho')}</h2><p class="mut">${tr('These numbers drive capacity, the draft routes and the late-add flag. Adjust them as you learn. / Estos números controlan la capacidad, los borradores y la marca de agregada tarde. Ajústalos según aprendas.')}</p>`+F.map(f=>`<label>${tr(f[1])}</label><input type="number" min="0" max="9999" data-k="${f[0]}" value="${esc(c[f[0]])}">`).join('')+`<div class="row" style="margin-top:10px"><button class="btn" id="c-ok">${tr('Save / Guardar')}</button><button class="btn alt" id="c-no">${tr('Close / Cerrar')}</button></div>`;
   d.showModal(); $('c-no').onclick=()=>d.close(); $('c-ok').onclick=async()=>{ for(const i of d.querySelectorAll('[data-k]')) await rpc('dsp_config_guardar',{p_k:i.dataset.k,p_v:String(i.value)}); d.close(); load(); };
 }
 document.addEventListener('dh-lang',()=>{ if(D) render(); });
