@@ -78,6 +78,7 @@
     'ops.html': [['Log an error or inefficiency: what happened, where and who is involved.', 'Registra un error o ineficiencia: qué pasó, dónde y quién participa.'],
       ['Follow open items until they are resolved.', 'Da seguimiento a lo abierto hasta que se resuelva.']],
     'inventario.html': [['Search by item or SKU. Filters narrow it by store or department.', 'Busca por artículo o SKU. Los filtros acotan por tienda o departamento.']],
+    'despacho.html': [['Pick a day at the top to see how full it is. Dispatch: press Build draft routes, review each route, then Approve. For a late delivery press Where does it fit? and choose one of the options. Store managers: press Add delivery before the cutoff.', 'Elige un día arriba para ver qué tan lleno está. Despacho: oprime Generar rutas borrador, revisa cada ruta y Aprueba. Para una entrega tardía oprime ¿Dónde cabe? y elige una opción. Gerentes de tienda: oprime Agregar entrega antes de la hora de corte.']],
     'logistica.html': [['Record receiving and next-day deliveries here. Pick the section at the top.', 'Registra aquí las recepciones y las entregas del día siguiente. Elige la sección arriba.']],
     'clientes.html': [['Tap to count each customer that walks in. Corrections are kept in the log.', 'Toca para contar cada cliente que entra. Las correcciones quedan en el historial.']],
     'notas.html': [['Your private notes. Add one with the new button; edit or delete from the list.', 'Tus notas privadas. Agrega una con el botón nuevo; edita o borra desde la lista.']],

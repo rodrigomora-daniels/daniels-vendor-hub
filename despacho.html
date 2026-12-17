@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — SAL Dispatch / SAL Despacho</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32;--amber:#B26A00}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
+  header .t{display:flex;align-items:center;gap:10px} header .t img{width:40px;height:40px;border-radius:50%;background:#fff}
+  header h1{font-size:17px;line-height:1.15} header small{display:block;font-size:13px;opacity:.8;font-weight:400} header a{color:#fff;font-size:14px}
+  main{max-width:1000px;margin:0 auto;padding:14px}
+  .card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 #dfe5ee}
+  h2{font-size:16px;margin-bottom:8px;color:var(--navy)} h3{font-size:14px;color:var(--navy);margin:0 0 6px} p{font-size:14px;line-height:1.5;margin-bottom:8px} .mut{color:var(--gray);font-size:13px}
+  label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+  input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cfd7e3;border-radius:8px;background:#fff;min-height:44px}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  .btn{background:var(--navy);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;cursor:pointer;min-height:44px}
+  .btn.alt{background:#fff;color:var(--navy);border:1px solid var(--navy)} .btn.g{background:var(--green)} .btn.r{background:var(--red)} .btn.sm{min-height:36px;padding:6px 12px;font-size:13.5px} .btn:disabled{opacity:.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hide{display:none!important} .err{color:var(--red);font-weight:700}
+  .days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .dc{flex:0 0 auto;min-width:104px;border:2px solid #dfe5ee;border-radius:12px;padding:8px 10px;background:#fff;cursor:pointer;text-align:left;font:inherit}
+  .dc.on{border-color:var(--navy);background:#EAF2FF} .dc b{display:block;font-size:14px} .dc span{font-size:13px;color:var(--gray)}
+  .bar{height:7px;border-radius:4px;background:#e3e8f0;margin-top:5px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
+  .dc.warn .bar i{background:var(--amber)}.dc.full .bar i{background:var(--red)}
+  .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.kv div{background:#F4F6FA;border-radius:10px;padding:9px;text-align:center}
+  .kv b{display:block;font-size:20px;color:var(--navy)}.kv span{font-size:12.5px;color:var(--gray)}
+  .stop{border:1px solid #dfe5ee;border-radius:10px;padding:9px 11px;margin:7px 0;background:#fff}
+  .stop.late{border-left:6px solid var(--red)} .stop.done{background:#F0F9F1} .stop.fail{background:#FDECEA}
+  .stop .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+  .stop .nm{font-weight:700;font-size:15px} .stop .sub{font-size:13px;color:var(--gray);margin-top:2px}
+  .chip{display:inline-block;border-radius:999px;padding:3px 9px;font-size:12.5px;font-weight:700;background:#eef1f6;color:var(--ink);margin-right:4px}
+  .chip.bad{background:#fde8e6;color:var(--red)}.chip.good{background:#e3f4e5;color:var(--green)}.chip.amb{background:#FFF4E0;color:var(--amber)}
+  .route{border:2px solid #cfd7e3;border-radius:12px;padding:12px;margin:10px 0;background:#FAFBFD}.route.ok{border-color:var(--green)}
+  .route .rh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+  .route .rh input{width:210px;min-height:38px;font-size:15px;padding:6px 10px}
+  .sug{background:#EAF2FF;border-radius:10px;padding:10px;margin:8px 0}
+  .opt{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #d3e0f5;padding:8px 0}
+  .info{background:#FFF8E6;border:1px solid #E3CF9A;border-radius:10px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+  dialog{border:0;border-radius:14px;padding:16px;width:min(560px,94vw);max-height:92vh;overflow:auto}dialog::backdrop{background:rgba(20,30,50,.5)}
+  @media(max-width:600px){.g3{grid-template-columns:1fr 1fr}.route .rh input{width:100%}}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+</head>
+<body>
+<header><div class="t"><img src="sal/sal-avatar-48.png" alt="SAL"><h1>SAL Dispatch<small>Assisted dispatching / Despacho asistido</small></h1></div><a href="index.html">← Home / Inicio</a></header>
+<main>
+  <div class="card hide" id="deny"><p class="err" id="denyt"></p></div>
+  <div id="app" class="hide" data-no-i18n></div>
+</main>
+<dialog id="dlg" data-no-i18n></dialog>
+<script src="dh-session.js?v=141"></script>
+<script>
+const $=id=>document.getElementById(id);
+const tr=s=>(window.DH&&DH.i18n)?DH.i18n.pick(s):s;
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let NIV=null, FECHA=null, CAP=null, D=null, SUG={}, MSG='';
+const STORES=['Euclid','Cerritos','Chino','Warehouse'];
+const VEN={am:'Morning / Mañana',pm:'Afternoon / Tarde',any:'Any time / Cualquiera'};
+const ERR={full:'That day is full. Pick another day or ask dispatch. / Ese día está lleno. Elige otro día o consulta a despacho.',closed:'Deliveries for today or past days can only be changed by dispatch. / Las entregas de hoy o días pasados solo las cambia despacho.',locked:'This stop is already planned; ask dispatch to change it. / Esta entrega ya está planeada; pide a despacho que la cambie.',invalid:'Check the required fields. / Revisa los campos obligatorios.',auth:'Not allowed. / No permitido.',notfound:'Not found. / No encontrada.'};
+const iso=d=>d.toISOString().slice(0,10);
+function laToday(){ const p=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles'}).format(new Date()); return p; }
+function addDays(s,n){ const d=new Date(s+'T12:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return iso(d); }
+function dname(s){ const d=new Date(s+'T12:00:00Z'); const es=DH.i18n&&DH.i18n.lang==='es'; return d.toLocaleDateString(es?'es-US':'en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'}); }
+async function rpc(n,a){ try{ return await DH.rpc(n,a||{}); }catch(e){ return {error:'auth'}; } }
+
+async function boot(){
+  const a=await rpc('dsp_mi_acceso'); NIV=a&&a.nivel;
+  if(!NIV){ $('deny').classList.remove('hide'); $('denyt').textContent=tr('This tool is for dispatch and store managers only. / Esta herramienta es solo para despacho y gerentes de tienda.'); return; }
+  $('app').classList.remove('hide'); FECHA=addDays(laToday(),1); await load();
+}
+async function load(){
+  const [c,d]=await Promise.all([rpc('dsp_capacidad',{p_desde:laToday(),p_dias:10}),rpc('dsp_dia',{p_fecha:FECHA})]);
+  CAP=c; D=d; render();
+}
+function capStrip(){
+  return '<div class="days">'+((CAP&&CAP.dias)||[]).map(x=>{ const pct=x.capacidad?Math.min(100,Math.round(100*x.piezas/x.capacidad)):0; const cl=pct>=100?'full':pct>=80?'warn':'';
+    return `<button class="dc ${cl} ${x.fecha===FECHA?'on':''}" data-d="${x.fecha}"><b>${esc(dname(x.fecha))}</b><span>${x.piezas}/${x.capacidad} ${tr('pcs / pzs')}</span><div class="bar"><i style="width:${pct}%"></i></div><span>${x.paradas} ${tr('stops / paradas')}${x.estimado?' ~':''}</span></button>`; }).join('')+'</div>'
+    +`<p class="mut" style="margin-top:6px">${tr('Capacity = trucks with a driver on the WH schedule × pieces per truck. "~" means no drivers are scheduled yet for that day, so the default truck count is used. / Capacidad = camiones con chofer en el horario WH × piezas por camión. "~" significa que aún no hay choferes ese día y se usa el número de camiones por defecto.')}</p>`;
+}
+function stopHtml(s,full,rutas){
+  const cl=s.tarde?'late':s.estado==='entregada'?'done':s.estado==='fallida'?'fail':'';
+  const chips=`<span class="chip">${esc(s.piezas)} ${tr('pcs / pzs')}</span><span class="chip">${s.equipo} ${tr('crew / ayudantes')}</span><span class="chip">${esc(tr(VEN[s.ventana]))}</span><span class="chip">${esc(s.zona)}</span>`
+    +(s.tarde?`<span class="chip bad">${tr('LATE ADD / AGREGADA TARDE')}</span>`:'')+(s.estado==='entregada'?`<span class="chip good">${tr('Delivered / Entregada')}</span>`:'')+(s.estado==='fallida'?`<span class="chip bad">${tr('Failed / Fallida')}${s.motivo?': '+esc(s.motivo):''}</span>`:'')+(s.estado==='cancelada'?`<span class="chip">${tr('Cancelled / Cancelada')}</span>`:'');
+  let act='';
+  if(full){
+    if(s.estado==='nueva') act+=`<button class="btn sm" data-sug="${s.id}">${tr('Where does it fit? / ¿Dónde cabe?')}</button>`;
+    if(s.estado==='planeada'){ act+=`<button class="btn sm g" data-st="${s.id}" data-v="entregada">${tr('Delivered / Entregada')}</button><button class="btn sm r" data-fail="${s.id}">${tr('Failed / Fallida')}</button><button class="btn sm alt" data-st="${s.id}" data-v="nueva">${tr('Unassign / Quitar de ruta')}</button><button class="btn sm alt" data-up="${s.id}">↑</button><button class="btn sm alt" data-dn="${s.id}">↓</button>`; }
+    if(s.estado==='fallida'||s.estado==='entregada') act+=`<button class="btn sm alt" data-st="${s.id}" data-v="planeada">${tr('Undo / Deshacer')}</button>`;
+    if(s.estado!=='cancelada') act+=`<button class="btn sm alt" data-edit="${s.id}">${tr('Edit / Editar')}</button><button class="btn sm alt" data-st="${s.id}" data-v="cancelada">${tr('Cancel / Cancelar')}</button>`;
+  } else if(s.mia&&s.estado==='nueva'){ act=`<button class="btn sm alt" data-edit="${s.id}">${tr('Edit / Editar')}</button><button class="btn sm alt" data-st="${s.id}" data-v="cancelada">${tr('Cancel / Cancelar')}</button>`; }
+  const sg=SUG[s.id]?sugHtml(s):'';
+  return `<div class="stop ${cl}"><div class="top"><div><div class="nm">${s.orden?s.orden+'. ':''}${esc(s.cliente)} <span class="mut">#${esc(s.factura)}</span></div><div class="sub">${esc(s.direccion||'')} ${esc(s.zip||'')}${s.tienda?' · '+esc(s.tienda):''}${s.telefono?' · '+esc(s.telefono):''}</div>${s.notas?`<div class="sub">📝 ${esc(s.notas)}</div>`:''}</div><div>${chips}</div></div><div class="row" style="margin-top:6px">${act}</div>${sg}</div>`;
+}
+function sugHtml(s){
+  const o=SUG[s.id]; if(!o.length) return `<div class="sug">${tr('There are no routes for this day yet. Build the draft first. / Aún no hay rutas este día. Genera primero el borrador.')}</div>`;
+  return '<div class="sug"><h3>'+tr('Best fits (you choose) / Mejores opciones (tú eliges)')+'</h3>'+o.slice(0,3).map((x,i)=>{
+    const why=[]; if(x.sobre_capacidad)why.push('<span class="chip bad">'+tr('Over capacity / Excede capacidad')+'</span>'); else why.push('<span class="chip good">'+x.espacio+' '+tr('pcs free / pzs libres')+'</span>');
+    if(x.sobre_paradas)why.push('<span class="chip bad">'+tr('Too many stops / Demasiadas paradas')+'</span>');
+    if(x.misma_zona>0)why.push('<span class="chip good">'+tr('Same zone as / Misma zona que')+' '+x.misma_zona+' '+tr('stops / paradas')+'</span>'); else if(x.dist_zip!=null)why.push('<span class="chip amb">'+tr('Nearest zip differs by / ZIP más cercano difiere en')+' '+x.dist_zip+'</span>');
+    if(x.misma_ventana>0)why.push('<span class="chip amb">'+x.misma_ventana+' '+tr('same window / misma ventana')+'</span>');
+    if(x.estado==='aprobada')why.push('<span class="chip amb">'+tr('Approved: tell the driver / Aprobada: avisa al chofer')+'</span>');
+    return `<div class="opt"><div><b>${i===0?'⭐ ':''}${esc(x.nombre)}</b> ${x.chofer?'· '+esc(x.chofer):'· '+tr('no driver / sin chofer')} <span class="mut">(${x.paradas} ${tr('stops / paradas')}, ${x.piezas} ${tr('pcs / pzs')})</span><div>${why.join('')}</div></div><button class="btn sm" data-asg="${s.id}" data-r="${x.ruta_id}" data-ap="${x.estado}" data-ch="${esc(x.chofer||'')}">${tr('Put it here / Meterla aquí')}</button></div>`;}).join('')
+    +`<p class="mut">${tr('Proximity uses ZIP codes for now; it will use real distances once the DispatchTrack export is loaded. / La cercanía usa ZIP por ahora; usará distancias reales cuando se cargue el export de DispatchTrack.')}</p></div>`;
+}
+function render(){
+  const full=NIV==='full'; if(!D||D.error){ $('app').innerHTML='<div class="card err">'+tr('Could not load. / No se pudo cargar.')+'</div>'; return; }
+  const P=D.paradas||[], R=D.rutas||[]; const act=P.filter(s=>s.estado!=='cancelada');
+  const nuevas=act.filter(s=>s.estado==='nueva'), pz=act.reduce((a,s)=>a+s.piezas,0), ent=act.filter(s=>s.estado==='entregada').length, fal=act.filter(s=>s.estado==='fallida').length;
+  let h=`<div class="card"><h2>${tr('Capacity by day / Capacidad por día')}</h2>${capStrip()}</div>`;
+  h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${esc(dname(FECHA))} <span class="mut">${FECHA}</span></h2><div class="row"><button class="btn alt sm" id="prev">←</button><button class="btn alt sm" id="next">→</button><button class="btn" id="add">+ ${tr('Add delivery / Agregar entrega')}</button></div></div>`;
+  if(MSG) h+=`<div class="info">${esc(MSG)}</div>`;
+  h+=`<div class="kv"><div><b>${act.length}</b><span>${tr('stops / paradas')}</span></div><div><b>${pz}</b><span>${tr('pieces / piezas')}</span></div>${full?`<div><b>${nuevas.length}</b><span>${tr('not routed / sin ruta')}</span></div><div><b>${ent}</b><span>${tr('delivered / entregadas')}</span></div><div><b>${fal}</b><span>${tr('failed / fallidas')}</span></div>`:''}</div>`;
+  if(full){
+    h+=`<div class="info">${(D.camiones||[]).length?tr('Drivers on the WH schedule this day / Choferes en el horario WH este día')+': <b>'+D.camiones.map(c=>esc(c.chofer)).join(', ')+'</b>':tr('No drivers are assigned on the WH schedule for this day yet. / Aún no hay choferes asignados en el horario WH este día.')}</div>`;
+    h+=`<div class="row"><button class="btn" id="draft" ${nuevas.length?'':'disabled'}>🪄 ${tr('Build draft routes / Generar rutas borrador')}</button><button class="btn alt" id="csv" ${act.length?'':'disabled'}>⬇ CSV</button><button class="btn alt" id="cfg">⚙ ${tr('Rules / Reglas')}</button></div>`;
+    h+=`<p class="mut" style="margin-top:6px">${tr('SAL groups the day by zone, respects truck capacity and stop limits, and proposes routes. Nothing is final until you approve each route. Load them into DispatchTrack yourself. / SAL agrupa el día por zona, respeta capacidad y límite de paradas y propone rutas. Nada es final hasta que apruebes cada ruta. Tú las cargas en DispatchTrack.')}</p>`;
+  }
+  h+='</div>';
+  if(full&&nuevas.length) h+=`<div class="card"><h2>${tr('Not routed yet / Sin ruta todavía')} (${nuevas.length})</h2>${nuevas.map(s=>stopHtml(s,true,R)).join('')}</div>`;
+  if(full){
+    h+=R.map(r=>{ const sp=act.filter(s=>s.ruta_id===r.id); const pz2=sp.reduce((a,s)=>a+s.piezas,0);
+      return `<div class="card"><div class="route ${r.estado==='aprobada'?'ok':''}"><div class="rh"><div><b>${esc(r.nombre)}</b> <span class="chip ${r.estado==='aprobada'?'good':'amb'}">${r.estado==='aprobada'?tr('Approved / Aprobada'):tr('Draft / Borrador')}</span> <span class="mut">${sp.length} ${tr('stops / paradas')} · ${pz2} ${tr('pcs / pzs')}</span></div>
+        <div class="row"><input data-chof="${r.id}" value="${esc(r.chofer||'')}" placeholder="${tr('Driver / Chofer')}"><button class="btn sm ${r.estado==='aprobada'?'alt':'g'}" data-ap2="${r.id}" data-to="${r.estado==='aprobada'?'0':'1'}">${r.estado==='aprobada'?tr('Reopen / Reabrir'):tr('Approve / Aprobar')}</button></div></div>${sp.map(s=>stopHtml(s,true,R)).join('')||'<p class="mut">'+tr('Empty / Vacía')+'</p>'}</div></div>`; }).join('');
+  } else {
+    h+=`<div class="card"><h2>${tr('My deliveries for this day / Mis entregas de este día')}</h2>${P.length?P.map(s=>stopHtml(s,false,R)).join(''):'<p class="mut">'+tr('None yet. / Ninguna todavía.')+'</p>'}<p class="mut">${tr('Enter deliveries before the cutoff so dispatch can route them. Once dispatch plans a stop you cannot edit it; ask dispatch. / Captura las entregas antes de la hora de corte para que despacho las rutee. Una vez planeada ya no la puedes editar; pídele a despacho.')}</p></div>`;
+  }
+  $('app').innerHTML=h; wire();
+}
+function wire(){
+  document.querySelectorAll('.dc').forEach(b=>b.onclick=()=>{FECHA=b.dataset.d;SUG={};MSG='';load();});
+  const mv=n=>{FECHA=addDays(FECHA,n);SUG={};MSG='';load();}; if($('prev'))$('prev').onclick=()=>mv(-1); if($('next'))$('next').onclick=()=>mv(1);
+  if($('add'))$('add').onclick=()=>openStop(null);
+  document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openStop(D.paradas.find(s=>s.id===b.dataset.edit)));
+  document.querySelectorAll('[data-st]').forEach(b=>b.onclick=async()=>{ const r=await rpc('dsp_parada_estado',{p_id:b.dataset.st,p_estado:b.dataset.v}); if(r.error)MSG=tr(ERR[r.error]||ERR.auth); load(); });
+  document.querySelectorAll('[data-fail]').forEach(b=>b.onclick=async()=>{ const m=prompt(tr('Reason for the failed delivery? (e.g. customer not home, wrong address, damaged) / ¿Motivo de la entrega fallida? (ej. cliente no estaba, dirección mal, dañado)')); if(m===null)return; await rpc('dsp_parada_estado',{p_id:b.dataset.fail,p_estado:'fallida',p_motivo:m}); load(); });
+  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=async()=>{await rpc('dsp_orden',{p_parada:b.dataset.up,p_dir:-1});load();});
+  document.querySelectorAll('[data-dn]').forEach(b=>b.onclick=async()=>{await rpc('dsp_orden',{p_parada:b.dataset.dn,p_dir:1});load();});
+  document.querySelectorAll('[data-sug]').forEach(b=>b.onclick=async()=>{ const r=await rpc('dsp_sugerir',{p_parada:b.dataset.sug}); SUG[b.dataset.sug]=(r&&r.opciones)||[]; render(); });
+  document.querySelectorAll('[data-asg]').forEach(b=>b.onclick=async()=>{ if(b.dataset.ap==='aprobada'&&!confirm(tr('This route is already approved. After adding the stop, tell the driver. Continue? / Esta ruta ya está aprobada. Al agregar la parada, avisa al chofer. ¿Continuar?')))return;
+    const r=await rpc('dsp_asignar',{p_parada:b.dataset.asg,p_ruta:b.dataset.r}); delete SUG[b.dataset.asg]; MSG=r.avisar_chofer?tr('Added. Tell the driver / Agregada. Avisa al chofer')+(r.chofer?': '+r.chofer:'')+'.':''; load(); });
+  document.querySelectorAll('[data-chof]').forEach(i=>i.onchange=async()=>{await rpc('dsp_ruta_guardar',{p_id:i.dataset.chof,p_chofer:i.value});});
+  document.querySelectorAll('[data-ap2]').forEach(b=>b.onclick=async()=>{await rpc('dsp_ruta_guardar',{p_id:b.dataset.ap2,p_aprobar:b.dataset.to==='1'});load();});
+  if($('draft'))$('draft').onclick=async()=>{ const r=await rpc('dsp_borrador',{p_fecha:FECHA}); MSG=r.ok?`${tr('Draft ready: / Borrador listo:')} ${r.rutas} ${tr('routes / rutas')}, ${r.paradas} ${tr('stops / paradas')}${r.sin_chofer?'. '+tr('Some routes have no driver on the WH schedule. / Algunas rutas no tienen chofer en el horario WH.'):''}`:tr(ERR.auth); load(); };
+  if($('csv'))$('csv').onclick=csv; if($('cfg'))$('cfg').onclick=openCfg;
+}
+function csv(){
+  const R=Object.fromEntries((D.rutas||[]).map(r=>[r.id,r])); const rows=[['Route','Driver','Seq','Invoice','Customer','Phone','Address','ZIP','Pieces','Crew','Window','Notes']];
+  (D.paradas||[]).filter(s=>s.estado!=='cancelada').forEach(s=>{const r=R[s.ruta_id]||{}; rows.push([r.nombre||'UNROUTED',r.chofer||'',s.orden||'',s.factura,s.cliente,s.telefono||'',s.direccion||'',s.zip||'',s.piezas,s.equipo,s.ventana,s.notas||'']);});
+  const t=rows.map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n'); const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'})); a.download='dispatch_'+FECHA+'.csv'; a.click();
+}
+function openStop(s){
+  const d=$('dlg'); const v=s||{fecha:FECHA,piezas:1,equipo:2,ventana:'any'}; if(s)v.fecha=FECHA;
+  d.innerHTML=`<h2>${s?tr('Edit delivery / Editar entrega'):tr('Add delivery / Agregar entrega')}</h2>
+  <div class="g2"><div><label>${tr('Delivery date / Fecha de entrega')}</label><input type="date" id="f-fecha" value="${v.fecha||FECHA}"></div><div><label>${tr('Store / Tienda')}</label><select id="f-tienda">${STORES.map(x=>`<option ${v.tienda===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+  <div class="g2"><div><label>${tr('Invoice # / Factura #')} *</label><input id="f-fac" value="${esc(v.factura||'')}"></div><div><label>${tr('Customer / Cliente')} *</label><input id="f-cli" value="${esc(v.cliente||'')}"></div></div>
+  <label>${tr('Address / Dirección')}</label><input id="f-dir" value="${esc(v.direccion||'')}">
+  <div class="g3"><div><label>ZIP</label><input id="f-zip" inputmode="numeric" maxlength="5" value="${esc(v.zip||'')}"></div><div><label>${tr('Phone / Teléfono')}</label><input id="f-tel" inputmode="tel" value="${esc(v.telefono||'')}"></div><div><label>${tr('Pieces / Piezas')}</label><input id="f-pz" type="number" min="1" value="${v.piezas||1}"></div></div>
+  <div class="g2"><div><label>${tr('Crew needed / Ayudantes')}</label><select id="f-eq">${[1,2,3].map(n=>`<option ${v.equipo===n?'selected':''}>${n}</option>`).join('')}</select></div><div><label>${tr('Time window / Ventana')}</label><select id="f-ven">${Object.keys(VEN).map(k=>`<option value="${k}" ${v.ventana===k?'selected':''}>${esc(tr(VEN[k]))}</option>`).join('')}</select></div></div>
+  <label>${tr('Notes (stairs, gate code, call first…) / Notas (escaleras, código, llamar antes…)')}</label><textarea id="f-not" rows="2">${esc(v.notas||'')}</textarea>
+  <p class="err" id="f-err"></p><div class="row" style="margin-top:8px"><button class="btn" id="f-ok">${tr('Save / Guardar')}</button><button class="btn alt" id="f-no">${tr('Close / Cerrar')}</button></div>`;
+  d.showModal(); $('f-no').onclick=()=>d.close();
+  $('f-ok').onclick=async()=>{ const datos={fecha:$('f-fecha').value,tienda:$('f-tienda').value,factura:$('f-fac').value,cliente:$('f-cli').value,direccion:$('f-dir').value,zip:$('f-zip').value,telefono:$('f-tel').value,piezas:+$('f-pz').value||1,equipo:+$('f-eq').value,ventana:$('f-ven').value,notas:$('f-not').value};
+    const r=await rpc('dsp_parada_guardar',{p_datos:datos,p_id:s?s.id:null}); if(!r.ok){ $('f-err').textContent=tr(ERR[r.error]||ERR.auth); return; }
+    d.close(); FECHA=datos.fecha; MSG=r.tarde?tr('Saved as a LATE ADD (after the cutoff). Dispatch will review it. / Guardada como AGREGADA TARDE (después del corte). Despacho la revisará.'):''; SUG={}; load(); };
+}
+function openCfg(){
+  const c=D.config||{}; const d=$('dlg'); const F=[['cap_piezas','Pieces per truck per day / Piezas por camión al día'],['max_paradas','Max stops per route / Máx. paradas por ruta'],['corte_hora','Cutoff hour for next-day (0-23, LA time) / Hora de corte para día siguiente (0-23, hora LA)'],['camiones_default','Trucks to assume when no drivers are scheduled / Camiones a suponer si no hay choferes en el horario']];
+  d.innerHTML=`<h2>${tr('Dispatch rules / Reglas de despacho')}</h2><p class="mut">${tr('These numbers drive capacity, the draft routes and the late-add flag. Adjust them as you learn. / Estos números controlan la capacidad, los borradores y la marca de agregada tarde. Ajústalos según aprendas.')}</p>`+F.map(f=>`<label>${tr(f[1])}</label><input type="number" min="0" max="999" data-k="${f[0]}" value="${esc(c[f[0]])}">`).join('')+`<div class="row" style="margin-top:10px"><button class="btn" id="c-ok">${tr('Save / Guardar')}</button><button class="btn alt" id="c-no">${tr('Close / Cerrar')}</button></div>`;
+  d.showModal(); $('c-no').onclick=()=>d.close(); $('c-ok').onclick=async()=>{ for(const i of d.querySelectorAll('[data-k]')) await rpc('dsp_config_guardar',{p_k:i.dataset.k,p_v:String(i.value)}); d.close(); load(); };
+}
+document.addEventListener('dh-lang',()=>{ if(D) render(); });
+window.addEventListener('load',()=>{ const t=setInterval(()=>{ if(window.DH&&DH.rpc){ clearInterval(t); boot(); } },80); });
+</script>
+</body>
+</html>
