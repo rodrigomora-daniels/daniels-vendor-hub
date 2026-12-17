@@ -230,6 +230,16 @@ document.addEventListener('drop',e=>{
   if(!DRAG)return; const b=e.target.closest&&e.target.closest('#chans .chan'); if(!b||b.dataset.id===CUR)return;
   e.preventDefault(); const ids=DRAG; DRAG=null; document.querySelectorAll('.chan.dz').forEach(x=>x.classList.remove('dz')); modMove(ids,b.dataset.id);
 });
+// Paste screenshots / copied images (Ctrl+V) and drop files onto the composer
+function fileBox(fs){return {files:fs,value:''};}
+document.addEventListener('paste',e=>{
+  const cb=e.clipboardData; if(!cb||!cb.items)return; const comp=$('comp'); if(!comp||$('camb').hidden||!$('comp').offsetParent)return;
+  const fs=[...cb.items].filter(i=>i.kind==='file'&&(/^image\//.test(i.type)||i.type==='application/pdf')).map(i=>i.getAsFile()).filter(Boolean);
+  if(!fs.length)return; e.preventDefault();
+  const n=Date.now(); pickPhotos(fileBox(fs.map((f,i)=>f.name&&f.name!=='image.png'?f:new File([f],'pasted-'+n+'-'+i+(f.type==='application/pdf'?'.pdf':'.png'),{type:f.type}))));
+});
+document.addEventListener('dragover',e=>{ if(DRAG)return; const t=e.dataTransfer; if(t&&[...(t.types||[])].includes('Files')&&e.target.closest&&e.target.closest('#comp,#msgs,#phbar'))e.preventDefault(); });
+document.addEventListener('drop',e=>{ if(DRAG)return; const t=e.dataTransfer; if(!t||!t.files||!t.files.length)return; if(!(e.target.closest&&e.target.closest('#comp,#msgs,#phbar')))return; e.preventDefault(); pickPhotos(fileBox([...t.files])); });
 async function init(){
   if(!DH.token()){location.href='index.html';return;}
   await loadChans(true);
