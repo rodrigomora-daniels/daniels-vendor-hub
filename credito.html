@@ -503,10 +503,11 @@ async function loadRecStats(){
     const pc=(a,b)=>b?Math.round(100*a/b)+'%':'—';
     const tbl=(title,rows,cols)=>rows&&rows.length?`<details style="margin:6px 0"><summary style="cursor:pointer"><b>${tr(title)}</b></summary><div style="overflow:auto"><table style="border-collapse:collapse;font-size:13px;margin-top:4px"><tr>${cols.map(c=>`<th style="text-align:left;padding:3px 8px;border-bottom:1px solid #d6dbe6">${tr(c[0])}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td style="padding:3px 8px;border-bottom:1px solid #eef1f6">${esc2(String(c[1](r)))}</td>`).join('')}</tr>`).join('')}</table></div></details>`:'';
     const K=['Group / Grupo',r=>r.k], N=['Cases / Casos',r=>r.n], AG=['Agreed / Coinciden',r=>(r.decididos?r.coinciden+'/'+r.decididos+' ('+pc(r.coinciden,r.decididos)+')':'—')];
-    $('recstats').innerHTML=`<p data-no-i18n><b>${o.total||0}</b> ${tr('cases analyzed since / casos analizados desde')} ${o.desde?new Date(o.desde).toLocaleDateString():'—'} · ${tr('human decision matched SAL / decisión humana coincidió con SAL')}: <b>${pc(o.coinciden,o.decididos)}</b> (${o.coinciden||0}/${o.decididos||0})</p>`
+    $('recstats').innerHTML=`<p data-no-i18n><b>${o.total||0}</b> ${tr('cases analyzed since / casos analizados desde')} ${o.desde?new Date(o.desde).toLocaleDateString():'—'} · ${tr('human decision matched SAL / decisión humana coincidió con SAL')}: <b>${pc(o.coinciden,o.decididos)}</b> (${o.coinciden||0}/${o.decididos||0})${o.sin_vendedor?' · '+tr('without salesperson / sin vendedor')+': '+o.sin_vendedor:''}</p>`
      +tbl('By month / Por mes',o.por_mes,[K,N,['Approve / Aprobar',r=>r.aprobar],['Conditions / Condiciones',r=>r.condiciones],['Escalate / Escalar',r=>r.escalar],['Decline / Rechazar',r=>r.rechazar],AG])
      +tbl('By FICO band / Por banda FICO',o.por_fico,[K,N,['Approve / Aprobar',r=>r.aprobar],['Decline / Rechazar',r=>r.rechazar],AG])
      +tbl('By amount / Por monto',o.por_monto,[K,N,['Approve / Aprobar',r=>r.aprobar],['Decline / Rechazar',r=>r.rechazar]])
+     +tbl('By salesperson / Por vendedor',o.por_vendedor,[K,N,['Approved / Aprobados',r=>r.aprobados],['Declined / Rechazados',r=>r.rechazados],['Open / Abiertos',r=>r.abiertos]])
      +tbl('By rule / Por regla',o.por_regla,[K,N,AG])
      +tbl('By product / Por producto',o.por_producto,[K,N])
      +tbl('Exception reason / Motivo de excepción',o.por_motivo,[K,N])
