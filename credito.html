@@ -106,6 +106,7 @@
         <button class="btn hide" type="button" id="read" style="margin-top:10px"></button>
         <p id="rmsg" role="status" style="margin-top:8px"></p>
       </div>
+      <div style="margin:10px 0 4px"><label id="l-vend" for="vend"></label><select id="vend"></select><p class="mut" id="s-vend" style="margin-top:4px"></p></div>
       <div class="ctx" id="ctxbox">
         <h3 id="h-ctx"></h3><p class="mut" id="p-ctx"></p>
         <div class="cq2" id="ctxchips"></div>
@@ -214,6 +215,7 @@ const T={
 T['h-q']='Need a final decision? / ¿Necesitas decisión final?';T['p-q']='Sends this case to Rodrigo, Maricela, Ted and Dani with a notification. They see the key data and SAL\'s suggestion and answer here. / Envía este caso a Rodrigo, Maricela, Ted y Dani con una notificación. Ven los datos clave y la sugerencia de SAL y responden aquí.';T['l-qk']='Key facts about the customer (optional) / Datos clave del cliente (opcional)';T['qsend']='⚖️ Send for final decision / Enviar a decisión final';
 T['newcase']=T['newcase2']='🔄 Next customer / Siguiente cliente';
 T['s-drop']='Press Ctrl+V (or Cmd+V) anywhere on this page, drop files here, or use the button. SAL reads them and gives its recommendation right away. If something is missing it tells you exactly what to add. Images are not saved. / Presiona Ctrl+V (o Cmd+V) en cualquier parte, arrastra archivos aquí o usa el botón. SAL los lee y te da su recomendación al momento. Si falta algo, te dice exactamente qué agregar. Las imágenes no se guardan.';
+T['l-vend']='Salesperson (who made this sale) / Vendedor (de quién es la venta)';T['s-vend']='SAL fills it when the screenshots show the salesperson. If not, pick who made the sale: it feeds the case statistics. / SAL lo llena cuando las capturas muestran al vendedor. Si no, elige quién hizo la venta: alimenta las estadísticas de casos.';
 T['l-manual']='Enter or correct data by hand (only if you have no screenshots or files) / Capturar o corregir datos a mano (solo si no tienes capturas ni archivos)';
 for(const k in T){const e=$(k); if(e) e.textContent=tr(T[k]);}
 const PR=[['furniture','Furniture / Muebles'],['mattress','Mattress / Colchón'],['appliances','Appliances / Electrodomésticos'],['electronics','Electronics / Electrónicos'],['seasonal','Seasonal / Estacionales'],['iphone','iPhone / Apple']];
@@ -303,7 +305,7 @@ $('go').addEventListener('click',async()=>{
     bad:$('bad').checked,autozone:$('autozone').checked,existente:$('existente').checked,motivo:$('motivo').value,ingreso:$('ingreso').value,deudas:$('deudas').value,dti:$('dti').value,util:$('util').value,saldod:$('saldod').value,fraude:$('fraude').checked,pdef:$('pdef').checked,repo:$('repo').checked,selfemp:$('selfemp').checked,infno:$('infno').checked,override:$('override').checked,posted:$('posted').checked,docs:$('docs').checked,ingdisp:$('ingdisp').value,pago_inf:$('pago_inf').value,consultas:$('consultas').value,ref:$('ref').value,nota:$('nota').value};
   const m=$('msg'); m.className='mut'; if((!d.fico&&!(d.nota||'').trim())||!d.monto){m.className='err';m.textContent=tr('Amount is required, and FICO too unless the note explains why it is missing. / El monto es obligatorio, y el FICO también salvo que la nota explique por qué falta.');return;}
   $('go').disabled=true; m.textContent=tr('Consulting… / Consultando…');
-  try{ const r=await DH.creditAssist(d); m.textContent=''; showRes(r); loadList(); }
+  try{ const r=await DH.creditAssist(d); m.textContent=''; showRes(r); if($('vend').value) saveVend(r.id); loadList(); }
   catch(x){ m.className='err'; m.textContent=(x.code==='PT403')?tr('No access. / Sin acceso.'):tr('Something went wrong. Try again. / Algo falló. Intenta de nuevo.'); }
   $('go').disabled=false;
 });
@@ -417,6 +419,7 @@ async function readShots(){
     const r=await DH.creditRead(SHOTS); const f=r.fields||{}; INF=f.infinity||null;
     fill('fico',f.fico);fill('score',f.score);fill('monto',f.monto);fill('dp',f.dp);fill('plazo',f.plazo);fill('late',f.late);fill('ingreso',f.ingreso);fill('deudas',f.deudas);fill('dti',f.dti);fill('util',f.util);fill('saldod',f.saldod);
     fill('producto',f.producto);fill('bad',f.bad,true);fill('fraude',f.fraude,true);fill('existente',f.existente,true);
+    { const mv=matchVend(f.vendedor); if(mv){ $('vend').value=mv.t+'|'+mv.c; $('vend').classList.add('fromshot'); } else if(f.vendedor){ $('s-vend').textContent=tr('SAL saw "'+String(f.vendedor).slice(0,40)+'" but could not match it to a salesperson: pick one. / SAL vio "'+String(f.vendedor).slice(0,40)+'" pero no lo pudo asociar a un vendedor: elige uno.'); } }
     if(PDFTEXT){ const pf=parseText(PDFTEXT); ['fico','score','late','dp','plazo','monto','saldod'].forEach(k=>{ if(pf[k]!=null&&pf[k]!==''&&!$(k).value) fill(k,pf[k]); }); if(pf.bad)fill('bad',true,true); if(pf.fraude)fill('fraude',true,true); if(pf.existente)fill('existente',true,true); }
     NOTAS=f.notas||''; m.className='ok'; m.textContent=tr('Read. SAL is giving its recommendation; yellow fields came from the files, check them. / Leído. SAL da su recomendación; los campos amarillos salieron de los archivos, revísalos.')+(f.notas?' — '+f.notas:''); $('read').disabled=false; afterRead(); return;
   }catch(x){ if(x.code==='NO_KEY'||x.code==='LLM_401'||x.code==='LLM_402'||x.code==='LLM_429'){ try{ await ocrFallback(); $('read').disabled=false; return; }catch(e2){} }
@@ -424,11 +427,30 @@ async function readShots(){
   $('read').disabled=false;
 }
 
+let VEND=[];
+const vnorm=x=>String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+async function loadVend(){
+  try{ VEND=await DH.rpc('credito_vendedores')||[]; }catch(e){ VEND=[]; }
+  const ST={EU:'Euclid',CN:'Chino',RR:'Cerritos',WH:'Warehouse'}; const by={}; VEND.forEach(v=>{(by[v.t]=by[v.t]||[]).push(v);});
+  $('vend').innerHTML='<option value="">'+esc(tr('Not known / No se sabe'))+'</option>'+['EU','CN','RR','WH'].filter(t=>by[t]).map(t=>'<optgroup label="'+ST[t]+'">'+by[t].map(v=>'<option value="'+esc(v.t+'|'+v.c)+'">'+esc(v.n)+' ('+esc(v.c)+')</option>').join('')+'</optgroup>').join('');
+}
+function matchVend(txt){
+  const q=vnorm(txt); if(!q||!VEND.length) return null;
+  let m=VEND.filter(v=>vnorm(v.c)===q); if(m.length===1) return m[0];
+  m=VEND.filter(v=>vnorm(v.n)===q); if(m.length===1) return m[0];
+  const qt=q.split(' ').filter(w=>w.length>1); if(!qt.length) return null;
+  m=VEND.filter(v=>{const nt=vnorm(v.n).split(' '); return qt.every(w=>nt.includes(w))||(nt.length>1&&nt.every(w=>q.split(' ').includes(w)));}); return m.length===1?m[0]:null;
+}
+async function saveVend(id){
+  if(!id) return; const v=$('vend').value.split('|');
+  try{ await DH.rpc('credito_vendedor_set',{p_caso:id,p_tienda:v[0]||null,p_codigo:v[1]||null}); }catch(e){}
+}
+$('vend').addEventListener('change',()=>{ $('vend').classList.remove('fromshot'); if(CUR&&CUR.id) saveVend(CUR.id); });
 // Clear everything so the next customer starts clean (the saved record stays for statistics; attachments are never saved).
 function resetCase(){
   SHOTS=[]; PDFTEXT=''; INF=null; CUR=null; NOTAS=''; qReset(false); drawTh();
   ['fico','monto','dp','plazo','ingreso','deudas','dti','util','saldod','ingdisp','pago_inf','consultas','ref','nota'].forEach(i=>{const e=$(i); if(e){e.value=''; e.classList.remove('fromshot');}});
-  $('late').value='0'; $('score').value='U'; $('score').classList.remove('fromshot');
+  $('late').value='0'; $('score').value='U'; $('score').classList.remove('fromshot'); $('vend').value=''; $('vend').classList.remove('fromshot');
   ['bad','fraude','autozone','existente','pdef','repo','selfemp','infno','override','docs','posted'].forEach(i=>{$(i).checked=false;});
   ['rmsg','msg','dmsg'].forEach(i=>{$(i).textContent='';$(i).className='';});
   const o=$('ocrtxt'); if(o) o.remove();
@@ -519,7 +541,7 @@ let _rt=null; $('recq').addEventListener('input',e=>{clearTimeout(_rt);_rt=setTi
   let st=null,ok=false; try{ st=await DH.rpc('credito_cola_estado'); }catch(e){} try{ ok=(await DH.rpc('credito_puede'))===true; }catch(e){}
   const dec=!!(st&&st.decisor);
   if(!ok&&!dec){ $('deny').classList.remove('hide'); $('denyt').textContent=tr('This section is only for credit approvers. / Esta sección es solo para aprobadores de crédito.'); return; }
-  $('app').classList.remove('hide');
+  $('app').classList.remove('hide'); if(ok) loadVend();
   try{ await DH.rpc('credito_registros_listar',{p_q:'',p_offset:0}); $('reccard').classList.remove('hide'); loadRecs(true); loadRecStats(); }catch(e){}
   if(ok) loadList(); else ['newcard','res','casescard','reccard','statscard'].forEach(i=>$(i).classList.add('hide'));
   if(window.CQ) window.CQ.start();
@@ -563,6 +585,7 @@ function chips(d){const o=[];
   const late=+d.late||0; o.push(late>0?'<span class="chip bad">'+esc(tr('Max '+late+' days late / Máx. '+late+' días de atraso'))+'</span>':'<span class="chip good">'+esc(tr('No late history seen / Sin atrasos vistos'))+'</span>');
   if(d.bad)o.push('<span class="chip bad">'+esc(tr('Returned check, charge-off or co-signer / Cheque devuelto, cargo incobrable o cofirmante'))+'</span>');
   if(d.autozone)o.push('<span class="chip">Auto-Zone</span>');
+  if(d.vend_nombre)o.push('<span class="chip">'+esc(tr('Seller / Vendedor'))+': '+esc(d.vend_nombre)+' ('+esc(d.vend_tienda||'')+')</span>');
   return '<div class="chips">'+o.join('')+'</div>';}
 function salBox(r,d){const rec=r.recomendacion||'escalado';
   const codes=(r.codes||[]).map(c=>'<li><code>'+esc(c.c)+'</code>'+esc(tr(c.t))+'</li>').join('');
