@@ -162,7 +162,7 @@ function openTask(id){
   const t=id?find(id):null, mg=D.mgrs||[];
   EDIT={id,para:new Set(t?(t.para||[]).map(p=>p.id):(D.admin?(FILT?[FILT]:[]):[D.yo])),ask:false};
   showDlg(`<h2>${esc(t?T('Edit task','Editar tarea'):(D.admin?T('New task','Nueva tarea'):T('Add to my agenda','Agregar a mi agenda')))}</h2>
-  ${D.admin?`<label>${esc(T('Who','Quién'))}</label><div class="chips" id="pp">${mg.map(m=>`<button type="button" class="chip ${EDIT.para.has(m.id)?'on':''}" data-id="${m.id}" onclick="togP(this)"><span class="dot" style="background:${colorOf(m.id)}"></span><span data-no-i18n>${esc(m.nombre)}${m.tienda?' · '+esc(m.tienda):''}</span></button>`).join('')}</div>`:''}
+  ${D.admin?`<label>${esc(T('Who','Quién'))}</label>${storesRow(mg)}<div class="chips" id="pp">${mg.map(m=>`<button type="button" class="chip ${EDIT.para.has(m.id)?'on':''}" data-id="${m.id}" onclick="togP(this)"><span class="dot" style="background:${colorOf(m.id)}"></span><span data-no-i18n>${esc(m.nombre)}${m.tienda?' · '+esc(m.tienda):''}</span></button>`).join('')}</div>`:''}
   <label for="f-t">${esc(T('Task','Tarea'))}</label><input id="f-t" maxlength="120" data-no-i18n value="${esc(t?t.titulo:'')}" placeholder="${esc(T('e.g. Move the display at Chino','p. ej. Mover la exhibición en Chino'))}">
   <label for="f-d">${esc(T('Details (optional)','Detalles (opcional)'))}</label><textarea id="f-d" maxlength="1000" data-no-i18n>${esc(t&&t.detalle?t.detalle:'')}</textarea>
   <div class="two"><div><label for="f-day">${esc(T('Date','Fecha'))}</label><input type="date" id="f-day" value="${esc(t?t.dia:SEL)}"></div><div><label for="f-l">${esc(T('Where (optional)','Dónde (opcional)'))}</label><input id="f-l" maxlength="60" data-no-i18n value="${esc(t&&t.tienda?t.tienda:'')}"></div></div>
@@ -170,6 +170,11 @@ function openTask(id){
   <div class="e hide" id="f-e"></div>
   <div class="acts"><button class="btn pri" onclick="saveTask()">${esc(T('Save','Guardar'))}</button>${t?`<button class="btn d" id="delb" onclick="delTask()">${esc(T('Delete','Eliminar'))}</button>`:''}<button class="btn" onclick="closeDlg()">${esc(T('Cancel','Cancelar'))}</button></div>`);
 }
+function storesRow(mg){const st=[...new Set(mg.map(m=>m.tienda).filter(Boolean))];if(st.length<2&&!st.length)return'';
+  return `<div class="chips" style="margin-bottom:6px">${st.map(x=>`<button type="button" class="chip" data-store="${esc(x)}" onclick="togStore(this)" data-no-i18n>🏬 ${esc(x)}</button>`).join('')}</div>`;}
+function togStore(b){const st=b.dataset.store,ids=(D.mgrs||[]).filter(m=>m.tienda===st).map(m=>m.id),all=ids.every(i=>EDIT.para.has(i));
+  ids.forEach(i=>all?EDIT.para.delete(i):EDIT.para.add(i));
+  document.querySelectorAll('#pp .chip').forEach(c=>c.classList.toggle('on',EDIT.para.has(c.dataset.id)));}
 function togP(b){const s=EDIT.para,id=b.dataset.id;if(s.has(id))s.delete(id);else s.add(id);b.classList.toggle('on');}
 const eb=m=>{const e=$('f-e');if(e){e.textContent=m;e.classList.remove('hide');}};
 async function call(n,a){
