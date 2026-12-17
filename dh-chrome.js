@@ -97,20 +97,20 @@
   function lang() { return (window.DH && DH.i18n && DH.i18n.lang) || ((navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'en'); }
   function render() {
     if (!box) return; var es = lang() === 'es';
-    box.querySelector('summary').textContent = es ? '💡 Cómo usar esta página' : '💡 How to use this page';
+    var op = box.open; box.querySelector('summary').innerHTML = '<span>' + (es ? '💡 Cómo usar esta página' : '💡 How to use this page') + '</span><span class="dh-hint">' + (op ? (es ? '▲ Toca para ocultar' : '▲ Tap to hide') : (es ? '▼ Toca para ver' : '▼ Tap to show')) + '</span>';
     box.querySelector('ol').innerHTML = steps.map(function (x) { return '<li>' + (es ? x[1] : x[0]) + '</li>'; }).join('');
   }
   function mount() {
     if (box) return;
     var bottom = steps.length > 4 || steps.join('').length > 520;
     var st = document.createElement('style');
-    st.textContent = '.dh-help{margin:10px auto;max-width:1100px;background:#FFF8E6;border:1px solid #E3CF9A;border-radius:10px;color:#3a3220;font:14px/1.45 Arial,sans-serif;padding:0 14px}.dh-help summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:#7a5a12}.dh-help ol{margin:0 0 10px;padding-left:20px}.dh-help li{margin:3px 0}@media print{.dh-help{display:none}}';
+    st.textContent = '.dh-help{margin:10px auto;max-width:1100px;background:#FFF8E6;border:1px solid #E3CF9A;border-radius:10px;color:#3a3220;font:14px/1.45 Arial,sans-serif;padding:0 14px}.dh-help{display:block!important;box-sizing:border-box;position:relative;z-index:1}.dh-help summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;color:#7a5a12;list-style:none;-webkit-tap-highlight-color:transparent}.dh-help summary::-webkit-details-marker{display:none}.dh-help summary::marker{content:''}.dh-help .dh-hint{font-size:12.5px;font-weight:600;background:#F3E3B5;border-radius:999px;padding:4px 10px;white-space:nowrap}.dh-help ol{margin:0 0 10px;padding-left:20px}.dh-help li{margin:3px 0}@media print{.dh-help{display:none}}';
     document.head.appendChild(st);
     box = document.createElement('details'); box.className = 'dh-help'; box.setAttribute('data-no-i18n', '');
     box.innerHTML = '<summary></summary><ol></ol>';
     var closed = false; try { closed = localStorage.getItem(KEY) === 'closed'; } catch (e) {}
     box.open = !closed;
-    box.addEventListener('toggle', function () { try { localStorage.setItem(KEY, box.open ? 'open' : 'closed'); } catch (e) {} });
+    box.addEventListener('toggle', function () { try { localStorage.setItem(KEY, box.open ? 'open' : 'closed'); } catch (e) {} render(); });
     var bar = document.querySelector('body > header, body > .top-bar, body > .site-header');
     if (!bottom && bar && bar.parentNode) bar.parentNode.insertBefore(box, bar.nextSibling);
     else (document.querySelector('body > main') || document.body).appendChild(box);
