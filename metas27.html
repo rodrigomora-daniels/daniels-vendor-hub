@@ -82,6 +82,8 @@ const isoWk=f=>{const d=dt(f);d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));
 const stores=()=>SS==='ALL'?ST:[SS];
 const piso=()=>+(R.cfg.piso_mes||70000);
 function nAct(t){return R.vend.filter(v=>v.t===t&&v.a).length}
+let SELL={};
+function nSel(t){return SELL[t]!=null?SELL[t]:nAct(t)}
 function sum(rows,k){return rows.reduce((a,r)=>a+r[k],0)}
 function agg(keyFn){const m={};for(const r of DAYS){const k=keyFn(r);const o=m[k]=m[k]||{k,v:{},tot:0};o.v[r.t]=(o.v[r.t]||0)+r.m;o.tot+=r.m}return m}
 function sel(o){return stores().reduce((a,t)=>a+(o.v[t]||0),0)}
@@ -153,11 +155,12 @@ function vSel(){
   <div class="tw"><table><tr><th>Store</th><th>Active sellers</th><th>Annual goal</th><th>Avg. goal per seller / month</th><th>Avg. goal per seller / working day</th></tr>`;
   ['EU','CN','RR'].forEach(t=>{const n=nAct(t),g=ks.reduce((a,k)=>a+(m[k].v[t]||0),0);o+=`<tr><td>${SN[t]}</td><td>${n}</td><td>${money(g)}</td><td>${n?money((g/12/n)):'—'}</td><td>${n?money((g/12/n)/26):'—'}</td></tr>`});
   o+=`</table></div><div class="sub" style="margin-top:8px">Working days per seller are taken as 26 a month for this average (most sellers work about 38 hours a week with days off). The day-to-day meter prorates each day's store goal by the sellers actually on the floor.</div></div>`;
-  {const T3=['EU','CN','RR'];
-  o+=`<div class="card"><h2>Goal per seller, month by month</h2><div class="sub">Goal per seller = the store's monthly goal divided by its active sellers. The last three columns check it: each seller goal times the number of sellers adds back to the 3-store goal. E-commerce is not included.</div><div class="tw"><table><tr><th>Month</th>${T3.map(t=>`<th>${SN[t]}<br><small>${nAct(t)} sellers</small></th>`).join('')}<th>Sum of seller goals</th><th>3-store goal</th><th>Diff.</th></tr>`;
-  let tS=0,tG=0;const tp={EU:0,CN:0,RR:0};
-  ks.forEach(k=>{let sS=0,sG=0;const cells=T3.map(t=>{const n=nAct(t),g=m[k].v[t]||0,p=n?g/n:0;sS+=p*n;sG+=g;tp[t]+=p;return `<td>${n?money(p):'—'}</td>`}).join('');tS+=sS;tG+=sG;o+=`<tr><td>${MN[+k.slice(5)-1]}</td>${cells}<td>${money(sS)}</td><td>${money(sG)}</td><td>${money(sS-sG)}</td></tr>`});
-  o+=`<tr class="tot"><td>Year (per seller)</td>${T3.map(t=>`<td>${nAct(t)?money(tp[t]):'—'}</td>`).join('')}<td>${money(tS)}</td><td>${money(tG)}</td><td>${money(tS-tG)}</td></tr>`;
+  {const T3=['EU','CN','RR'];const edited=T3.some(t=>SELL[t]!=null&&SELL[t]!==nAct(t));
+  o+=`<div class="card"><h2>Goal per seller, month by month</h2><div class="sub">Change the number of sellers in a store's header and everything recalculates, including the totals at the bottom. Goal per seller = the store's monthly goal divided by its sellers. The row "x sellers" multiplies it back to the store total. E-commerce is not included. This is a what-if only: nothing is saved and it resets when you reload.${edited?` <button class="chip" id="s-reset">Reset to active sellers</button>`:''}</div><div class="tw"><table><tr><th>Month</th>${T3.map(t=>`<th>${SN[t]}<br><small>sellers <input type="number" min="1" max="99" class="nsel" data-t="${t}" value="${nSel(t)}" style="width:52px;text-align:center"></small></th>`).join('')}<th>Sum of seller goals</th><th>3-store goal</th><th>Diff.</th></tr>`;
+  let tS=0,tG=0;const tp={EU:0,CN:0,RR:0},tg={EU:0,CN:0,RR:0};
+  ks.forEach(k=>{let sS=0,sG=0;const cells=T3.map(t=>{const n=nSel(t),g=m[k].v[t]||0,p=n?g/n:0;sS+=p*n;sG+=g;tp[t]+=p;tg[t]+=g;return `<td>${n?money(p):'—'}</td>`}).join('');tS+=sS;tG+=sG;o+=`<tr><td>${MN[+k.slice(5)-1]}</td>${cells}<td>${money(sS)}</td><td>${money(sG)}</td><td>${money(sS-sG)}</td></tr>`});
+  o+=`<tr class="tot"><td>Year (per seller)</td>${T3.map(t=>`<td>${nSel(t)?money(tp[t]):'—'}</td>`).join('')}<td></td><td></td><td></td></tr>`;
+  o+=`<tr class="tot"><td>Year x sellers (store total)</td>${T3.map(t=>`<td>${money(tp[t]*nSel(t))}</td>`).join('')}<td>${money(tS)}</td><td>${money(tG)}</td><td>${money(tS-tG)}</td></tr>`;
   o+=`</table></div></div>`;}
   o+=`<div class="card"><h2>Seller registry (from the sales reports)</h2><div class="sub">A salesperson is <b>active</b> when they have at least ${esc(R.cfg.min_tenure_dias)} days since their first sale (onboarding), sold on at least ${esc(R.cfg.act_min_dias)} days in the last ${esc(R.cfg.act_ventana_dias)} days, and wrote at least ${money(+R.cfg.act_min_neto)} net in that window. A person who sells in two stores counts in the store where they sold the most. The list refreshes with every report. Store managers, Ted, Misael or Rodrigo can switch a seller on or off (vacations, returns, new hires) from <b>Manage active sellers</b>; manual changes override the automatic detection, can carry an end date, are logged, and are cross-checked by Corporate.</div>${dl([['s','Download sellers (CSV)'],['sg','Download seller goals (CSV)']])}<div class="chips"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="metas27_vend.html">Manage active sellers${R.pend?' ('+R.pend+' pending review)':''}</a></div><div class="tw"><table><tr><th>Seller</th><th>Store</th><th>First sale</th><th>Active from</th><th>Last sale</th><th>Net, last 60 days</th><th>Days with sales</th><th>Status</th></tr>`;
   R.vend.forEach(v=>{o+=`<tr><td>${esc(v.n||v.c)} <small>(${esc(v.c)})</small></td><td>${SN[v.t]}</td><td>${esc(v.p)}</td><td>${esc(v.d)}</td><td>${esc(v.u)}</td><td>${money(v.nv)}</td><td>${v.dv}</td><td class="${v.a?'up':''}">${v.ov?(v.a?'Active (manual)':'Not active (manual)')+(v.oc?'':' · pending review'):(v.a?'Active (automatic)':'Not counted')}</td></tr>`});
@@ -182,6 +185,8 @@ function vMet(){
 <ul><li>Base mode: 2026 as the goal, or the higher of 2025 and 2026. 2026 is running below 2025 in most stores, so the first option sets the 2027 minimum below the 2025 level.</li><li>Whether any store receives a growth uplift.</li><li>The Infinity file layout for the daily goals.</li></ul></div>`;
 }
 function bindCtl(){
+  document.querySelectorAll('#view .nsel').forEach(i=>i.onchange=()=>{const v=Math.max(1,Math.min(99,parseInt(i.value,10)||1));SELL[i.dataset.t]=v;render()});
+  const rs=$('s-reset');if(rs)rs.onclick=()=>{SELL={};render()};
   document.querySelectorAll('#view [data-s]').forEach(b=>b.onclick=()=>{SS=b.dataset.s;render()});
   document.querySelectorAll('#view [data-m]').forEach(b=>b.onclick=()=>{MSEL=+b.dataset.m;render()});
   document.querySelectorAll('#view [data-dl]').forEach(b=>b.onclick=()=>({d:dlDaily,w:dlWeekly,m:dlMonthly,s:dlSellers,sg:dlSellerGoals})[b.dataset.dl]());
