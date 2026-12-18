@@ -99,7 +99,7 @@ function render(){
   document.querySelectorAll('#tabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
   const v=$('view');
   v[TAB==='sum'?'innerHTML':'innerHTML']=({sum:vSum,mon:vMon,wk:vWk,day:vDay,sel:vSel,met:vMet})[TAB]();
-  bindCtl();
+  bindCtl();addDl();
 }
 function storeChips(){return `<div class="chips">${['ALL'].concat(ST).map(s=>`<button class="chip${SS===s?' on':''}" data-s="${s}">${s==='ALL'?'All stores':SN[s]}</button>`).join('')}</div>`}
 function dl(btns){return `<div class="chips">${btns.map(b=>`<button class="btn alt" data-dl="${b[0]}">${esc(b[1])}</button>`).join('')}</div>`}
@@ -183,6 +183,16 @@ function vMet(){
 <p>Everything is computed from the same written-sales data as the Weekly Sales Dashboard (net sales plus services, by store, e-commerce separate, warehouse excluded). The numbers refresh every time a report arrives. This view is only for the people who have been given access; it can be downloaded as CSV.</p>
 <h3>7. Decision points for the board</h3>
 <ul><li>Base mode: 2026 as the goal, or the higher of 2025 and 2026. 2026 is running below 2025 in most stores, so the first option sets the 2027 minimum below the 2025 level.</li><li>Whether any store receives a growth uplift.</li><li>The Infinity file layout for the daily goals.</li></ul></div>`;
+}
+function addDl(){
+  document.querySelectorAll('#view .card').forEach(card=>{
+    const tbs=card.querySelectorAll('table');if(!tbs.length||card.querySelector('.tbl-dl'))return;
+    const h2=card.querySelector('h2'),title=(h2?h2.textContent:'table').trim();
+    const b=document.createElement('button');b.className='btn alt tbl-dl';b.textContent='Download this table (CSV)';b.style.margin='6px 0';
+    b.onclick=()=>{const rows=[];tbs.forEach((tb,i)=>{if(i)rows.push([]);tb.querySelectorAll('tr').forEach(tr=>rows.push([...tr.children].map(c=>{const inp=c.querySelector('input');const cc=c.cloneNode(true);cc.querySelectorAll('br').forEach(x=>x.replaceWith(' '));let t=cc.textContent.replace(/\s+/g,' ').trim();if(inp)t=t.replace(/\s*$/,'')+' '+inp.value;return t.trim()})))});
+      csv('Daniels_2027_'+title.replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')+'.csv',rows)};
+    (h2?h2.insertAdjacentElement('afterend',b):card.prepend(b));
+  });
 }
 function bindCtl(){
   document.querySelectorAll('#view .nsel').forEach(i=>i.onchange=()=>{const v=Math.max(1,Math.min(99,parseInt(i.value,10)||1));SELL[i.dataset.t]=v;render()});
