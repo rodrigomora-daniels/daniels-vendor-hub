@@ -79,6 +79,8 @@
   .empty{text-align:center;color:var(--gray);padding:22px;font-size:14px}
   .xt tr.fu td{color:#7a6a3a;background:#FFFBF0}.xt tr.hl td{background:#E8F0FB}.xt tbody tr{cursor:pointer}
   .xt td:first-child,.xt th:first-child{position:sticky;left:0;background:inherit;z-index:1}.xt th:first-child{background:#EEF1F6}.xt td:first-child{background:#fff}
+  .mvb{position:relative;height:14px;min-width:120px;background:#E7EBF2;border-radius:7px;overflow:hidden}.mvb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}.mvb b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#12284A}
+  .mvt{font:700 14px Georgia,serif;color:var(--navy);margin:14px 0 6px}
   .pr-only{display:none}
   @media print{body:not(.printing),body.nodl{display:none!important}header,#pn-ctl,.mh .sw,.mh .chips,#hist,#imp,#hr,.row,.err{display:none!important}.pr-only{display:block!important;font:700 15px Georgia,serif;margin:0 0 8px}body{background:#fff}.card,.kpi{box-shadow:none!important;border:1px solid #ddd}.tw{max-height:none!important;overflow:visible!important}.cw{overflow:visible}.xt{font-size:12px}.xt td:first-child,.xt th:first-child{position:static}}
 
@@ -97,6 +99,7 @@
   <div class="card hide" id="topsl" data-no-i18n style="position:sticky;top:0;z-index:20"><div class="chips" id="topsl-c"></div></div>
   <div class="card hide" id="hr"><h2>Hour by hour / Hora por hora</h2><div id="hr-out" data-no-i18n></div></div>
   <div class="card hide" id="pn"><h2>History and forecast / Historial y pronóstico</h2><div id="pn-ctl" class="xc" data-no-i18n></div><div id="pn-out"><div class="pr-only" id="pn-pt"></div><div id="pn-kpi" class="kpis" data-no-i18n></div><div id="pn-main" data-no-i18n></div><div id="pn-tbl" data-no-i18n></div></div></div>
+  <div class="card hide" id="mv" data-no-i18n></div>
   <div class="card hide" id="hist" data-no-i18n></div>
   <div class="card hide" id="imp">
     <h2>Import seller report / Importar reporte por vendedor <span class="badge">Admin</span></h2>
@@ -375,10 +378,42 @@ async function pnInit(){
   if(!PN.opc||PN.opc.error){show(T('You do not have access to this report.','No tienes acceso a este reporte.'));return}
   $('pn').classList.remove('hide'); $('hr').classList.remove('hide'); $('topsl').classList.remove('hide'); $('hr').parentNode.insertBefore($('pn'),$('hr'));
   await hFetch(); PN.hoy=PN.hr?PN.hr.hoy:new Date().toISOString().slice(0,10);
-  pPreset('win'); histPaint();
+  pPreset('win'); histPaint(); $('mv').classList.remove('hide'); $('pn').parentNode.insertBefore($('mv'),$('pn').nextSibling); mvRender(); mvFetch();
   setInterval(()=>{if(!document.hidden&&(!PN.hfecha||PN.hfecha===PN.hoy))hFetch()},300000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){hFetch();pFetch()}});
-  window.addEventListener('dh-lang',()=>{pPaint();pRender();hRender();histPaint()});
+  window.addEventListener('dh-lang',()=>{pPaint();pRender();hRender();histPaint();mvRender()});
+}
+
+
+/* ===== Month by seller vs monthly goal ===== */
+const MV={mes:'',D:null,all:false,seq:0};
+function mvMonths(){const hy=PN.hoy||new Date().toISOString().slice(0,10),d=new Date(hy+'T12:00:00Z'),o=[];for(let i=0;i<8;i++){const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-i,1,12));o.push(isoD(x))}return o}
+async function mvFetch(){
+  const my=++MV.seq,b=$('mv');
+  try{const r=await DH.rpcR('ventas_mes_vendedor',{p_mes:MV.mes||null});if(my!==MV.seq)return;MV.D=r}catch(e){if(my!==MV.seq)return;MV.D={error:'x'}}
+  if(MV.D&&MV.D.mes&&!MV.mes)MV.mes=MV.D.mes;
+  mvRender();
+}
+function mvSet(k,v){MV[k]=v;if(k==='mes'){MV.D=null;mvRender();mvFetch()}else mvRender()}
+function mvRender(){
+  const b=$('mv');if(!b)return;const D=MV.D,L=LANG();
+  const opts=mvMonths().map(m=>{const p=m.split('-');return `<option value="${m}"${m===MV.mes?' selected':''}>${MON[L][+p[1]-1]} ${p[0]}</option>`}).join('');
+  const head=`<h2>${esc(T('Month by seller vs goal','Mes por vendedor vs meta'))}</h2><div class="mh"><div style="min-width:180px"><label for="mv-m">${esc(T('Month','Mes'))}</label><select id="mv-m" onchange="mvSet('mes',this.value)">${opts}</select></div><label class="sw"><input type="checkbox" ${MV.all?'checked':''} onchange="mvSet('all',this.checked)"> ${esc(T('Show codes with very low sales','Mostrar códigos con ventas muy bajas'))}</label></div>`;
+  if(!D){b.innerHTML=head+`<div class="empty">${esc(T('Loading…','Cargando…'))}</div>`;return}
+  if(D.error||!D.rows){b.innerHTML=head+`<div class="err">${esc(T('Could not load this view. Try again.','No se pudo cargar esta vista. Intenta de nuevo.'))}</div>`;return}
+  const rit=+D.ritmo||0,ritP=Math.round(rit*100);
+  let rows=D.rows.map(r=>{const o=Object.assign({},r);o.neto=+o.neto||0;o.mm=+o.meta_mes||0;o.pm=o.mm>0?o.neto/o.mm*100:0;const mh=o.mm*rit;o.pr=mh>0?o.neto/mh*100:null;o.sp=o.neto>0?(+o.serv||0)/o.neto*100:null;o.pp=o.neto>0?(+o.pb||0)/o.neto*100:null;o.low=o.neto<5000&&(+o.dias||0)<=3;return o});
+  const hid=MV.all?0:rows.filter(r=>r.low).length; if(!MV.all)rows=rows.filter(r=>!r.low);
+  const col=v=>v==null?'#7d8798':v>=100?'#2E7D32':v>=80?'#C8922A':'#C0392B';
+  const bySt={};rows.forEach(r=>{(bySt[r.t]=bySt[r.t]||[]).push(r)});
+  const ord=['EU','CN','RR'].filter(t=>bySt[t]).concat(Object.keys(bySt).filter(t=>!['EU','CN','RR'].includes(t)));
+  const sg=(v,m)=>v==null?'—':`<span style="color:${v>=m?'#2E7D32':'#C0392B'};font-weight:700">${v.toFixed(1)}%</span>`;
+  const tbls=ord.map(t=>{const R=bySt[t].sort((a,c)=>c.neto-a.neto),tot=R.reduce((a,r)=>a+r.neto,0),tm=R.reduce((a,r)=>a+r.mm,0);
+    return `<div class="mvt">${esc(SN[t]||t)} · ${$$(tot)}</div><div class="tw"><table class="xt"><thead><tr><th>${esc(T('Seller','Vendedor'))}</th><th class="r">${esc(T('Sales to date','Venta a la fecha'))}</th><th class="r">${esc(T('Month goal','Meta del mes'))}</th><th>${esc(T('Progress','Avance'))}</th><th class="r">${esc(T('% of goal','% de meta'))}</th><th class="r">${esc(T('% of pace','% del ritmo'))}</th><th class="r">${esc(T('Svc %','% serv.'))}</th><th class="r">PB %</th><th class="r">${esc(T('# sales','# ventas'))}</th></tr></thead><tbody>`+
+    R.map(r=>`<tr><td><b>${esc(r.n||r.c)}</b> <span style="color:#7d8798;font-size:12px">${esc(r.c)}</span></td><td class="r">${$$(r.neto)}</td><td class="r">${$$(r.mm)}</td><td><div class="mvb" title="${esc(T('Dark line = where they should be today','Línea oscura = dónde deberían ir hoy'))}"><i style="width:${Math.min(100,r.pm).toFixed(1)}%;background:${col(r.pr)}"></i><b style="left:${Math.min(99,rit*100).toFixed(1)}%"></b></div></td><td class="r"><b>${Math.round(r.pm)}%</b></td><td class="r">${r.pr==null?'—':`<b style="color:${col(r.pr)}">${Math.round(r.pr)}%</b>`}</td><td class="r">${sg(r.sp,+D.serv_meta||10)}</td><td class="r">${sg(r.pp,+D.pb_meta||8)}</td><td class="r">${Math.round(+r.vn||0)}</td></tr>`).join('')+
+    `<tr class="tot"><td>${esc(T('Store total','Total tienda'))}</td><td class="r">${$$(tot)}</td><td class="r">${$$(tm)}</td><td></td><td class="r">${tm>0?Math.round(tot/tm*100)+'%':'—'}</td><td class="r">${tm*rit>0?Math.round(tot/(tm*rit)*100)+'%':'—'}</td><td></td><td></td><td></td></tr></tbody></table></div>`}).join('');
+  const done=D.hasta>=(D.mes?isoD(new Date(Date.UTC(+D.mes.slice(0,4),+D.mes.slice(5,7),0,12))):'');
+  b.innerHTML=head+`<div class="note" style="margin:0 0 6px">${esc(T('Through ','Hasta '))}${esc(D.hasta)} · ${esc(T('Pace','Ritmo'))}: <b>${ritP}%</b> ${esc(T('of the month should be done','del mes debería estar hecho'))}. ${esc(T('Goal = the same monthly minimum each seller sees on their Home meter. Green = on or above pace, amber = within 20%, red = further behind.','Meta = el mismo mínimo mensual que cada vendedor ve en su medidor. Verde = en o arriba del ritmo, ámbar = a menos de 20%, rojo = más atrás.'))}</div>`+(tbls||`<div class="empty">${esc(T('No sales for this month yet.','Aún no hay ventas este mes.'))}</div>`)+(hid?`<div class="note">${esc(T('Hidden: ','Ocultos: '))}${hid} ${esc(T('codes with under $5,000 in the month.','códigos con menos de $5,000 en el mes.'))}</div>`:'');
 }
 
 /* ---- admin: load history file ---- */
