@@ -270,7 +270,8 @@ async function pFetch(){
   }catch(e){if(my!==PN.seq)return; PN.D={error:'x'}}
   $('pn-out').classList.remove('busy'); pRender();
 }
-function pGo(){clearTimeout(PN.tm);PN.tm=setTimeout(pFetch,180)}
+function mvSync(){const s=PN.s,hy=PN.hoy||new Date().toISOString().slice(0,10);let e=s.hasta||hy;if(e>hy)e=hy;const m=e.slice(0,7)+'-01';if(m!==MV.mes){MV.mes=m;MV.D=null;mvRender();mvFetch()}}
+function pGo(){clearTimeout(PN.tm);PN.tm=setTimeout(()=>{pFetch();if(typeof mvSync==='function'&&$('mv'))mvSync()},180)}
 function pSet(k,v){PN.s[k]=v;if(k==='desde'||k==='hasta')PN.s.preset='';pPaint();pGo()}
 function pTog(k,v){const st=PN.s[k];st.has(v)?st.delete(v):st.add(v);pPaint();pGo()}
 function pPreset(p){
@@ -395,7 +396,7 @@ async function pnInit(){
 
 /* ===== Month by seller vs monthly goal ===== */
 const MV={mes:'',D:null,all:false,seq:0};
-function mvMonths(){const hy=PN.hoy||new Date().toISOString().slice(0,10),d=new Date(hy+'T12:00:00Z'),o=[];for(let i=0;i<8;i++){const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-i,1,12));o.push(isoD(x))}return o}
+function mvMonths(){const hy=PN.hoy||new Date().toISOString().slice(0,10),d=new Date(hy+'T12:00:00Z'),o=[];for(let i=0;i<8;i++){const x=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()-i,1,12));o.push(isoD(x))}if(MV.mes&&!o.includes(MV.mes)){o.push(MV.mes);o.sort().reverse()}return o}
 async function mvFetch(){
   const my=++MV.seq,b=$('mv');
   try{const r=await DH.rpcR('ventas_mes_vendedor',{p_mes:MV.mes||null});if(my!==MV.seq)return;MV.D=r}catch(e){if(my!==MV.seq)return;MV.D={error:'x'}}
