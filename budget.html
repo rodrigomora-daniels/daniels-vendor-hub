@@ -15,34 +15,48 @@
   header .s{font-size:13px;opacity:.85;margin-top:2px}
   .hide{display:none!important}
   .err{background:#fdecec;color:var(--red);border:1px solid #f1bcbc;border-radius:10px;padding:12px 14px;margin:14px;font-size:15px}
-  #wrap{max-width:1500px;margin:0 auto;padding:14px 14px 80px;display:grid;grid-template-columns:1fr;gap:14px}
-  @media(min-width:1000px){#wrap{grid-template-columns:290px 1fr;align-items:start}#side{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+  #bar{position:sticky;top:0;z-index:60;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 6px 18px -14px rgba(18,40,74,.6);padding:8px 14px}
+  #bar .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:1600px;margin:0 auto}
+  #bar .r+.r{margin-top:6px}
+  #bar .lb{font-size:12px;font-weight:700;color:var(--gray);margin-right:2px}
+  .chip{min-height:32px;padding:0 11px;border-radius:999px;border:2px solid #cfd6e2;background:#fff;color:var(--navy);font:700 13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  select,input[type=text],input[type=search],input[type=number],input[type=date]{font:inherit;font-size:14px;min-height:34px;padding:0 9px;border:1px solid #c5ccd8;border-radius:10px;background:#fff}
+  details.ms{position:relative}
+  details.ms>summary{list-style:none;min-height:32px;padding:0 11px;border-radius:10px;border:1px solid #c5ccd8;background:#fff;color:var(--navy);font:700 13px 'Segoe UI',Arial,sans-serif;cursor:pointer;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  details.ms>summary::-webkit-details-marker{display:none}
+  details.ms>summary::after{content:'▾';font-size:11px;margin-left:4px}
+  details.ms.act>summary{border-color:var(--navy);background:#EEF3FB}
+  details.ms .pan{position:absolute;top:36px;left:0;z-index:70;background:#fff;border:1px solid #c5ccd8;border-radius:12px;box-shadow:0 14px 34px -12px rgba(18,40,74,.45);padding:8px;width:290px}
+  details.ms .ml{max-height:260px;overflow:auto;margin:6px 0}
+  details.ms label{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 2px;cursor:pointer}
+  details.ms label .n{margin-left:auto;color:var(--gray);font-size:12px}
+  details.ms .pan input[type=search]{width:100%}
+  .scb{min-height:32px;padding:0 11px;border-radius:10px;border:1px solid var(--gold);color:var(--navy);font:700 13px 'Segoe UI',Arial,sans-serif;background:#fff8e6;cursor:pointer}
+  .scp{max-width:1600px;margin:8px auto 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 22px;padding:8px 4px}
+  .sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+  .sl input[type=range]{grid-column:1/3;width:100%}
+  .sl span{font-size:13px}
+  .sl b{font-size:13px;color:var(--navy)}
+  #main{max-width:1600px;margin:0 auto;padding:14px 14px 80px}
   .card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 0 var(--line),0 10px 26px -22px rgba(18,40,74,.5)}
   .card h2{font:700 18px Georgia,serif;color:var(--navy);margin-bottom:2px}
   .card h3{font:700 15px Georgia,serif;color:var(--navy);margin:0 0 6px}
-  .sub{font-size:13px;color:var(--gray);margin-bottom:10px;line-height:1.45}
+  .sub{font-size:13px;color:var(--gray);margin-bottom:10px;line-height:1.5}
   .note{font-size:13px;color:var(--gray);margin-top:8px;line-height:1.45}
-  #side .card{margin-bottom:12px;padding:12px 14px}
-  .lab{font-size:12px;font-weight:700;color:var(--navy);display:block;margin:10px 0 5px}
-  .chips{display:flex;gap:6px;flex-wrap:wrap}
-  .chip{min-height:34px;padding:0 11px;border-radius:999px;border:2px solid #cfd6e2;background:#fff;color:var(--navy);font:700 13px 'Segoe UI',Arial,sans-serif;cursor:pointer}
-  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-  select,input[type=text],input[type=search]{font:inherit;font-size:15px;min-height:40px;padding:0 10px;border:1px solid #c5ccd8;border-radius:10px;background:#fff;width:100%}
-  .dl{max-height:210px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:4px 6px}
-  .dl label{display:flex;gap:8px;align-items:center;font-size:13px;padding:4px 2px;cursor:pointer}
-  .dl label span.n{margin-left:auto;color:var(--gray);font-size:12px}
   .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
   .tab{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #c5ccd8;background:#fff;color:var(--navy);font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
   .tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px}
   .kpi{background:#F6F8FB;border-radius:12px;padding:12px 14px}
   .kpi.main{background:var(--navy);color:#fff}
-  .kpi .v{font:700 25px Georgia,serif;color:var(--navy)}
+  .kpi .v{font:700 24px Georgia,serif;color:var(--navy)}
   .kpi.main .v{color:#fff}
   .kpi .l{font-size:13px;color:var(--gray);margin-top:2px}
   .kpi.main .l,.kpi.main .d{color:#d6e2f5}
   .kpi .d{font-size:12.5px;margin-top:5px;color:var(--gray);line-height:1.4}
+  .kpi.warn{background:#fff3df}.kpi.bad{background:#fdecec}.kpi.good{background:#e9f5ea}
   .g2{display:grid;grid-template-columns:1fr;gap:14px}
   @media(min-width:1250px){.g2{grid-template-columns:1fr 1fr}}
   .cw{overflow-x:auto}
@@ -55,36 +69,35 @@
   table.t td{padding:6px 8px;border-bottom:1px solid #eef1f6;text-align:right;white-space:nowrap}
   table.t tr.cl{cursor:pointer}
   table.t tr.cl:hover td{background:#F8FAFD}
+  table.t tr.tot td{font-weight:700;background:#F6F8FB;border-top:2px solid var(--line)}
   table.t td.tx{text-align:left;white-space:normal;max-width:340px}
-  .tw{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+  .tw{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:10px}
   .tag{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;background:#EEF3FB;color:var(--navy)}
-  .tag.r{background:#fdecec;color:var(--red)} .tag.a{background:#fff3df;color:var(--amber)} .tag.g{background:#e6f4e7;color:var(--green)}
-  .sl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;margin:8px 0}
-  .sl input[type=range]{grid-column:1/3;width:100%}
-  .sl b{font-size:13px;color:var(--navy)}
   .wi{background:#fff8e6;border:1px solid #f0d58a;border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:13.5px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
   .btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--navy);background:var(--navy);color:#fff;font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
   .btn.ghost{background:#fff;color:var(--navy)}
+  .btn.sm{min-height:32px;padding:0 10px;font-size:13px}
   .btn[disabled]{opacity:.5;cursor:not-allowed}
+  .dimbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+  .dimbar .lb{font-size:12.5px;font-weight:700;color:var(--gray)}
   #pop{position:fixed;inset:0;background:rgba(15,25,45,.55);z-index:9995;display:flex;align-items:flex-start;justify-content:center;padding:20px;overflow:auto}
   #pop .box{background:#fff;border-radius:14px;max-width:760px;width:100%;padding:18px}
   .kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 18px;font-size:13.5px}
   .kv div{display:flex;justify-content:space-between;border-bottom:1px solid #f0f3f8;padding:3px 0;gap:10px}
   .kv span{color:var(--gray)}
-  .bar{height:10px;background:#EDF1F7;border-radius:5px;overflow:hidden}
-  #fbtn{display:none}
-  @media(max-width:999px){#fbtn{display:inline-block;margin-bottom:10px}#side.closed{display:none}}
+  .ck{cursor:pointer}
+  .pe{display:grid;grid-template-columns:minmax(120px,1fr) 90px 120px;gap:6px 10px;align-items:center;font-size:13.5px;max-width:420px}
+  .pe input{width:90px}
+  .lab{font-size:12px;font-weight:700;color:var(--navy);display:block;margin:10px 0 5px}
 </style>
 <script src="dh-chrome.js" defer></script>
 <script src="dh-secure.js" defer></script>
 </head>
 <body>
 <header><h1 id="h1">🧮 Budget &amp; Replenishment</h1><div class="s" id="hs"></div></header>
+<div id="bar" class="hide" data-no-i18n></div>
 <div id="err" class="err hide" role="alert"></div>
-<div id="wrap" class="hide" data-no-i18n>
-  <aside id="side" class="closed"></aside>
-  <main id="main"></main>
-</div>
+<main id="main" class="hide" data-no-i18n></main>
 <div id="pop" class="hide" role="dialog" aria-modal="true"></div>
 <script src="dh-session.js"></script>
 <script src="budget_engine.js"></script>
@@ -98,189 +111,338 @@ const num=n=>Math.round(Number(n||0)).toLocaleString('en-US');
 const money=n=>(n<0?'-':'')+'$'+Math.abs(Math.round(Number(n||0))).toLocaleString('en-US');
 const kf=v=>{const a=Math.abs(v);return (v<0?'-':'')+(a>=1e6?'$'+(a/1e6).toFixed(a>=1e7?0:2)+'M':a>=1e3?'$'+(a/1e3).toFixed(a>=1e5?0:1)+'K':'$'+Math.round(a))};
 const f1=v=>(v==null||!isFinite(v))?'—':v.toFixed(1);
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MONES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const pc=v=>(v==null||!isFinite(v))?'—':(v*100).toFixed(1)+'%';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],MONES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
 const mn=i=>T(MON[((i%12)+12)%12],MONES[((i%12)+12)%12]);
 const TIERC={A:'#1B3A6B',B:'#4A8FB8',C:'#9DB4CC',D:'#B6B6B6',N:'#C8922A'};
 const TYPES={MAIN_PRODUCT:['Main product','Producto principal'],SET_COMPONENT:['Set component','Pieza de juego'],ACCESSORY:['Accessory','Accesorio']};
-const SLOW={'Very Aged Slow Mover':['Very aged','Muy antiguo'],'Medium Slow Mover':['Medium','Medio'],'Early Slow Mover':['Early','Temprano']};
 const BE=window.BudgetEngine;
+const DIMS={dept:['Department','Departamento',o=>o.dept],group:['Group','Grupo',o=>o.group||(o.dept+' (no group)')],vendor:['Vendor','Proveedor',o=>o.vendor],buyer:['Buyer','Comprador',o=>o.buyer],
+  cat:['Main category','Categoría principal',o=>o.GU],tier:['Tier','Tier',o=>o.EM],dstat:['Status (D)','Estatus (D)',o=>o.D||'(blank)'],type:['Product type','Tipo',o=>T(TYPES[o.GV][0],TYPES[o.GV][1])],sub:['Velocity vs peers','Velocidad vs pares',o=>o.EN]};
+const HCOL=['#2E7D32','#E0A33A','#C77700','#B03030'];
+const HLAB=()=>[T('Healthy','Sano'),T('Above target','Sobre objetivo'),T('Slow mover','Lento'),T('No sales in 3 mo','Sin ventas en 3 m')];
 
-let RUNS=[],SUPER=false,CUR=null,INP=null,PRM=null,BASE=null,RES=null,ROWS=[],VIEW='dash';
-let F={types:['MAIN_PRODUCT'],tiers:[],buyers:[],depts:[],vendor:'',q:''};
-const WI={g:0,woi:100,days:100}; const FIX={gmPoints:true};
-let SORT={}, tmr=null, PREP=null;
-
+let RUNS=[],SUPER=false,CUR=null,INP=null,PRM=null,BASE0=null,CFG={},RES=null,ROWS=[],VIEW='dash',PREP=null,tmr=null,BIND={};
+let F={types:['MAIN_PRODUCT'],tiers:[],dstat:[],depts:[],groups:[],vendors:[],buyers:[],q:''};
+const WI={g:0,woi:100,days:100}; const FIX={gmPoints:true}; const S80={cut:80,core:20};
+const PD={budget:'dept',perf:'dept',inv:'dept',cnt:'dept'}; let SORT={};
 function show(msg){$('err').textContent=msg;$('err').classList.remove('hide')}
 
-/* ---------- load ---------- */
-async function loadParams(){const r=await fetch('budget_params.json?v='+Date.now());if(!r.ok)throw new Error('params');BASE=await r.json()}
-async function loadRuns(){const r=await DH.rpc('budget_runs_list',{});if(r&&r.error)throw new Error(r.error);RUNS=r.runs||[];SUPER=!!r.super}
-async function openRun(id){
-  $('main').innerHTML='<div class="card">'+T('Loading…','Cargando…')+'</div>';
-  const r=await DH.rpc('budget_run_get',{p_id:id});
-  if(!r||r.error)throw new Error(r&&r.error||'get');
-  CUR={id:r.id,run_date:r.run_date,label:r.label}; INP=BE.expand(r.payload); compute(); render();
+/* ---------- params ---------- */
+function merged(){
+  const p=JSON.parse(JSON.stringify(BASE0));
+  if(CFG.wois)Object.entries(CFG.wois).forEach(([k,w])=>{if(p.wois[k]){if(w.avg!=null)p.wois[k].avg=w.avg;if(w.max!=null)p.wois[k].max=w.max}});
+  if(CFG.days)Object.assign(p.tier.days,CFG.days);
+  if(CFG.factorMoM&&CFG.factorMoM.length===12)p.factorMoM=CFG.factorMoM.slice();
+  return p;
 }
 function params(){
-  const p=JSON.parse(JSON.stringify(BASE));
+  const p=merged();
   p.factorMoM=p.factorMoM.map(x=>x+WI.g/100);
   Object.values(p.wois).forEach(w=>{w.max*=WI.woi/100;w.avg*=WI.woi/100});
   Object.keys(p.tier.days).forEach(k=>p.tier.days[k]*=WI.days/100);
   return p;
 }
+async function loadAll(){
+  const r=await fetch('budget_params.json?v='+Date.now());if(!r.ok)throw new Error('params');BASE0=await r.json();
+  const a=await DH.rpc('budget_runs_list',{});if(a&&a.error)throw new Error(a.error);RUNS=a.runs||[];SUPER=!!a.super;
+  try{const c=await DH.rpc('budget_cfg_get',{});CFG=(c&&c.cfg)||{}}catch(e){CFG={}}
+}
+async function openRun(id){
+  $('main').innerHTML='<div class="card">'+T('Loading…','Cargando…')+'</div>';
+  const r=await DH.rpc('budget_run_get',{p_id:id});if(!r||r.error)throw new Error(r&&r.error||'get');
+  CUR={id:r.id,run_date:r.run_date,label:r.label};INP=BE.expand(r.payload);compute();
+}
 function compute(){
-  PRM=params(); RES=BE.runEngine(INP,PRM,{fix:FIX});
-  ROWS=RES.rows; ROWS.forEach(o=>{o.wk=Math.max(0,o.DV,o.DW)*7*o.BR;o.slow=o.GD!=='Not a Slow Moving'&&o.EC>0;o.short=o.EO==='OOS'&&o.DV>0;o.osd=o.EQ==='OS'&&typeof o.ER==='number'?o.ER*o.BR:0});
+  PRM=params();RES=BE.runEngine(INP,PRM,{fix:FIX});ROWS=RES.rows;
+  ROWS.forEach(o=>{
+    o.wk=Math.max(0,o.DV,o.DW)*7*o.BR;o.slow=o.GD!=='Not a Slow Moving'&&o.EC>0;o.short=o.EO==='OOS'&&o.DV>0;o.osd=(o.EQ==='OS'&&typeof o.ER==='number')?o.ER*o.BR:0;
+    o.active=o.T>0||o.DG>0;o.poU=(o.CA||0)+(o.EF||0);
+    o.gap=(o.EM==='A'||o.EM==='B')&&o.ET!==''&&(o.DG+o.poU)<o.ET&&o.poU<=0;
+    o.cdpo=(o.EM==='C'||o.EM==='D')&&o.poU>0;
+  });
 }
 function sel(){
   const q=F.q.trim().toLowerCase();
-  return ROWS.filter(o=>(!F.types.length||F.types.includes(o.GV))&&(!F.tiers.length||F.tiers.includes(o.EM))&&(!F.buyers.length||F.buyers.includes(o.buyer))&&(!F.depts.length||F.depts.includes(o.dept))&&(!F.vendor||o.vendor===F.vendor)&&(!q||String(o.A).includes(q)||o.desc.toLowerCase().includes(q)||o.vendor.toLowerCase().includes(q)));
+  return ROWS.filter(o=>(!F.types.length||F.types.includes(o.GV))&&(!F.tiers.length||F.tiers.includes(o.EM))&&(!F.dstat.length||F.dstat.includes(o.D||'(blank)'))&&(!F.depts.length||F.depts.includes(o.dept))&&(!F.groups.length||F.groups.includes(o.group||'(none)'))&&(!F.vendors.length||F.vendors.includes(o.vendor))&&(!F.buyers.length||F.buyers.includes(o.buyer))&&(!q||String(o.A).includes(q)||o.desc.toLowerCase().includes(q)||o.vendor.toLowerCase().includes(q)));
 }
-function agg(rows,kf_){
-  const m=new Map();
-  rows.forEach(o=>{const k=kf_(o)||'—';let a=m.get(k);if(!a){a={k,n:0,t3:0,cs:0,oh:0,av:0,tg:0,wk:0,wmax:0,b0:0,b1:0,b2:0,sh:0,osd:0,slow:0,s30:0,p0:0};m.set(k,a)}
-    a.n++;a.t3+=o.T;a.oh+=o.CQ;a.av+=o.EC;a.tg+=o.GA;a.wk+=o.wk;a.wmax+=o.FZ*o.wk;a.b0+=o.FM;a.b1+=o.FP;a.b2+=o.FS;a.osd+=o.osd;if(o.short)a.sh++;if(o.slow)a.slow+=o.EC;a.p0+=o.FT});
-  const out=[...m.values()];out.forEach(a=>{a.woh=a.wk?a.av/a.wk:null;a.wt=a.wk?a.tg/a.wk:null;a.wm=a.wk?a.wmax/a.wk:null});return out;
-}
-const tot=rows=>{const a=agg(rows,()=> 'all')[0]||{n:0,t3:0,oh:0,av:0,tg:0,wk:0,b0:0,b1:0,b2:0,sh:0,osd:0,slow:0,p0:0,woh:null,wt:null,wm:null};return a};
 
-/* ---------- sidebar ---------- */
+/* ---------- pivot / metrics ---------- */
+function newAgg(k){return{k,n:0,act:0,stk:0,sold:0,top:0,avg_:0,low:0,nw:0,nosale:0,tA:0,tB:0,tC:0,tD:0,tN:0,t3:0,u3:0,q3:0,oh:0,av:0,tg:0,wk:0,wmax:0,b0:0,b1:0,b2:0,h0:0,h1:0,h2:0,fk:0,need:0,p0:0,p1:0,p2:0,po:0,sh:0,gap:0,gapb:0,cdpo:0,cdpoD:0,nbuy:0,osd:0,hOk:0,hExc:0,hSlow:0,hDead:0,cogsY:0,s30n:0,s30d:0,s3n:0,s3d:0,topSales:0,L:[]}}
+function addAgg(a,o){
+  a.n++;if(o.active)a.act++;if(o.DG>0)a.stk++;if(o.S>0)a.sold++;
+  if(o.EN==='Top'){a.top++;a.topSales+=Math.max(0,o.T)}else if(o.EN==='Average')a.avg_++;else if(o.EN==='Low')a.low++;else if(o.EN==='New')a.nw++;
+  if(!(o.S>0))a.nosale++;a['t'+o.EM]++;
+  a.t3+=o.T;a.u3+=o.U;a.q3+=o.S;a.oh+=o.CQ;a.av+=o.EC;a.tg+=o.GA;a.wk+=o.wk;a.wmax+=o.FZ*o.wk;
+  a.b0+=o.FM;a.b1+=o.FP;a.b2+=o.FS;a.h0+=o.FH;a.h1+=o.FI;a.h2+=o.FJ;a.fk+=o.FK;a.need+=o.FH*RES.pctRem;a.p0+=o.FT;a.p1+=o.FU;a.p2+=o.FV;a.po+=o.GR;
+  if(o.FM>0)a.nbuy++;if(o.short)a.sh++;if(o.gap){a.gap++;a.gapb+=o.FM}if(o.cdpo){a.cdpo++;a.cdpoD+=o.GR}
+  a.osd+=o.osd;
+  if(o.EC>0){if(!(o.S>0))a.hDead+=o.EC;else if(o.slow)a.hSlow+=o.EC;else{const ex=Math.max(0,o.EC-o.GA);a.hExc+=ex;a.hOk+=o.EC-ex}}
+  a.cogsY+=Math.max(0,o.GW);
+  a.s30n+=o.DV*30*o.BR;a.s30d+=(o.DV*30+Math.max(0,o.DG))*o.BR;a.s3n+=Math.max(0,o.S)*o.BR;a.s3d+=(Math.max(0,o.S)+Math.max(0,o.DG))*o.BR;
+  if(o.active)a.L.push([o.T,o.EC]);
+}
+function finAgg(a){
+  a.woh=a.wk?a.av/a.wk:null;a.wt=a.wk?a.tg/a.wk:null;a.wm=a.wk?a.wmax/a.wk:null;
+  a.gm=a.t3>0?a.u3/a.t3:null;a.turns=a.oh>0?a.cogsY/a.oh:null;a.st30=a.s30d?a.s30n/a.s30d:null;a.st3=a.s3d?a.s3n/a.s3d:null;
+  a.hoh=a.av>0?a.hOk/a.av:null;a.bt=a.b0+a.b1+a.b2;a.spa=a.act?a.t3/a.act:null;
+  const L=a.L.sort((x,y)=>y[0]-x[0]),tp=L.reduce((s,x)=>s+Math.max(0,x[0]),0),cut=S80.cut/100,core=S80.core/100;let c=0,n80=0;
+  if(tp>0)for(const x of L){if(c>=cut*tp)break;c+=Math.max(0,x[0]);n80++}
+  a.n80=n80;a.imp=Math.ceil(n80/core);a.exc=Math.max(0,a.act-a.imp);const tail=L.slice(a.imp);a.tailN=tail.filter(x=>x[1]>0).length;a.tailD=tail.reduce((s,x)=>s+Math.max(0,x[1]),0);
+  a.L=null;return a;
+}
+function pivot(rows,dim){const f=DIMS[dim][2],m=new Map();rows.forEach(o=>{const k=f(o)||'—';let a=m.get(k);if(!a){a=newAgg(k);m.set(k,a)}addAgg(a,o)});return [...m.values()].map(finAgg)}
+function total(rows){const a=newAgg('TOTAL');rows.forEach(o=>addAgg(a,o));return finAgg(a)}
+
+/* ---------- header bar ---------- */
 function uniq(f){const m=new Map();ROWS.forEach(o=>{const k=f(o);if(k)m.set(k,(m.get(k)||0)+1)});return [...m.entries()].sort((a,b)=>a[0].localeCompare(b[0]))}
-function sideHtml(){
-  const bu=uniq(o=>o.buyer),de=uniq(o=>o.dept),ve=uniq(o=>o.vendor);
-  const chip=(grp,k,lab)=>`<button class="chip ${F[grp].includes(k)?'on':''}" data-f="${grp}" data-v="${esc(k)}">${esc(lab)}</button>`;
-  return `<div class="card"><h3>${T('Filters','Filtros')}</h3>
-   <label class="lab">${T('Search SKU, description or vendor','Buscar SKU, descripción o proveedor')}</label><input type="search" id="fq" value="${esc(F.q)}" placeholder="…">
-   <label class="lab">${T('Product type','Tipo de producto')}</label><div class="chips">${Object.keys(TYPES).map(k=>chip('types',k,T(TYPES[k][0],TYPES[k][1]))).join('')}</div>
-   <label class="lab">${T('Tier (adjusted)','Tier (ajustado)')}</label><div class="chips">${['N','A','B','C','D'].map(k=>chip('tiers',k,k==='N'?T('New','Nuevo'):k)).join('')}</div>
-   <label class="lab">${T('Buyer','Comprador')}</label><div class="dl">${bu.map(([k,n])=>`<label><input type="checkbox" data-f="buyers" data-v="${esc(k)}" ${F.buyers.includes(k)?'checked':''}>${esc(k)}<span class="n">${num(n)}</span></label>`).join('')}</div>
-   <label class="lab">${T('Department','Departamento')}</label><div class="dl">${de.map(([k,n])=>`<label><input type="checkbox" data-f="depts" data-v="${esc(k)}" ${F.depts.includes(k)?'checked':''}>${esc(k)}<span class="n">${num(n)}</span></label>`).join('')}</div>
-   <label class="lab">${T('Vendor','Proveedor')}</label><select id="fv"><option value="">${T('All vendors','Todos')}</option>${ve.map(([k])=>`<option ${F.vendor===k?'selected':''}>${esc(k)}</option>`).join('')}</select>
-   <div style="margin-top:10px"><button class="btn ghost" id="freset">${T('Clear filters','Limpiar filtros')}</button></div></div>
-   <div class="card"><h3>${T('What-if sliders','Escenarios (sliders)')}</h3><div class="sub" style="margin-bottom:4px">${T('Recalculates the whole plan instantly. Nothing is saved.','Recalcula todo el plan al instante. No se guarda nada.')}</div>
-   <div class="sl"><span>${T('Growth factor adjust','Ajuste al factor de crecimiento')}</span><b id="wg">${WI.g>0?'+':''}${WI.g.toFixed(1)} pts</b><input type="range" id="sg" min="-10" max="10" step="0.5" value="${WI.g}"></div>
-   <div class="sl"><span>${T('Target weeks on hand','Semanas de inventario objetivo')}</span><b id="ww">${WI.woi}%</b><input type="range" id="sw" min="60" max="150" step="5" value="${WI.woi}"></div>
-   <div class="sl"><span>${T('Tier coverage days','Días de cobertura por tier')}</span><b id="wd">${WI.days}%</b><input type="range" id="sd" min="60" max="150" step="5" value="${WI.days}"></div>
-   <button class="btn ghost" id="wreset">${T('Reset scenario','Reiniciar escenario')}</button></div>`;
+function msHtml(id,label,opts){
+  const sl=F[id];
+  return `<details class="ms ${sl.length?'act':''}" data-id="${id}"><summary><span>${esc(label)}</span>${sl.length?'<b> · '+sl.length+'</b>':''}</summary><div class="pan"><input type="search" class="mq" placeholder="${T('Search…','Buscar…')}"><div class="ml">${opts.map(([k,n])=>`<label data-t="${esc(k.toLowerCase())}"><input type="checkbox" value="${esc(k)}" ${sl.includes(k)?'checked':''}>${esc(k)}<span class="n">${num(n)}</span></label>`).join('')}</div><button class="btn ghost sm clr">${T('Clear','Limpiar')}</button></div></details>`;
 }
-function bindSide(){
-  const s=$('side');
-  s.querySelectorAll('[data-f]').forEach(el=>el.onclick=e=>{const g=el.dataset.f,v=el.dataset.v;const i=F[g].indexOf(v);if(i<0)F[g].push(v);else F[g].splice(i,1);renderBody()});
+function scnHtml(){
+  return `<div class="sl"><span>${T('Growth factor adjust','Ajuste al factor de crecimiento')}</span><b id="wg">${WI.g>0?'+':''}${WI.g.toFixed(1)} pts</b><input type="range" id="sg" min="-10" max="10" step="0.5" value="${WI.g}"></div>
+  <div class="sl"><span>${T('Target weeks on hand','Semanas de inventario objetivo')}</span><b id="ww">${WI.woi}%</b><input type="range" id="sw" min="60" max="150" step="5" value="${WI.woi}"></div>
+  <div class="sl"><span>${T('Tier coverage days','Días de cobertura por tier')}</span><b id="wd">${WI.days}%</b><input type="range" id="sd" min="60" max="150" step="5" value="${WI.days}"></div>
+  <div class="sl"><span>${T('Sales cutoff for “core” SKUs','Corte de ventas para SKUs “core”')}</span><b id="wc">${S80.cut}%</b><input type="range" id="sc" min="50" max="95" step="5" value="${S80.cut}"></div>
+  <div class="sl"><span>${T('Core SKUs as % of the right-size range','SKUs core como % del surtido ideal')}</span><b id="wr">${S80.core}%</b><input type="range" id="sr" min="10" max="50" step="5" value="${S80.core}"></div>
+  <div><button class="btn ghost sm" id="wreset">${T('Reset scenario','Reiniciar escenario')}</button></div>`;
+}
+function barHtml(open){
+  const chip=(g,k,l)=>`<button class="chip ${F[g].includes(k)?'on':''}" data-g="${g}" data-v="${esc(k)}">${esc(l)}</button>`;
+  return `<div class="r"><span class="lb">${T('Type','Tipo')}</span>${Object.keys(TYPES).map(k=>chip('types',k,T(TYPES[k][0],TYPES[k][1]))).join('')}
+   <span class="lb" style="margin-left:8px">Tier</span>${['N','A','B','C','D'].map(k=>chip('tiers',k,k==='N'?T('New','Nuevo'):k)).join('')}
+   <input type="search" id="fq" placeholder="${T('SKU, description, vendor…','SKU, descripción, proveedor…')}" value="${esc(F.q)}" style="min-width:210px"><button class="btn ghost sm" id="freset">${T('Clear all','Limpiar todo')}</button></div>
+  <div class="r">${msHtml('depts',T('Department','Departamento'),uniq(o=>o.dept))}${msHtml('groups',T('Group','Grupo'),uniq(o=>o.group||'(none)'))}${msHtml('vendors',T('Vendor','Proveedor'),uniq(o=>o.vendor))}${msHtml('buyers',T('Buyer','Comprador'),uniq(o=>o.buyer))}${msHtml('dstat',T('Status (D)','Estatus (D)'),uniq(o=>o.D||'(blank)'))}
+   <button class="scb" id="scb">⚙ ${T('Scenario sliders','Escenarios')}</button><span id="cnt" class="lb"></span></div>
+  <div id="scp" class="scp ${open?'':'hide'}">${scnHtml()}</div>`;
+}
+function bindBar(){
+  const b=$('bar');
+  b.querySelectorAll('.chip[data-g]').forEach(el=>el.onclick=()=>{const g=el.dataset.g,v=el.dataset.v,i=F[g].indexOf(v);if(i<0)F[g].push(v);else F[g].splice(i,1);el.classList.toggle('on');renderBody()});
   $('fq').oninput=e=>{F.q=e.target.value;clearTimeout(tmr);tmr=setTimeout(renderBody,250)};
-  $('fv').onchange=e=>{F.vendor=e.target.value;renderBody()};
-  $('freset').onclick=()=>{F={types:['MAIN_PRODUCT'],tiers:[],buyers:[],depts:[],vendor:'',q:''};render()};
-  const wi=(id,k,lab,fmt)=>{$(id).oninput=e=>{WI[k]=+e.target.value;$(lab).textContent=fmt(WI[k]);clearTimeout(tmr);tmr=setTimeout(()=>{compute();renderBody()},250)}};
-  wi('sg','g','wg',v=>(v>0?'+':'')+v.toFixed(1)+' pts');wi('sw','woi','ww',v=>v+'%');wi('sd','days','wd',v=>v+'%');
-  $('wreset').onclick=()=>{WI.g=0;WI.woi=100;WI.days=100;compute();render()};
+  $('freset').onclick=()=>{F={types:['MAIN_PRODUCT'],tiers:[],dstat:[],depts:[],groups:[],vendors:[],buyers:[],q:''};renderBar();renderBody()};
+  b.querySelectorAll('details.ms').forEach(d=>{
+    const id=d.dataset.id;
+    d.addEventListener('toggle',()=>{if(d.open)b.querySelectorAll('details.ms').forEach(o=>{if(o!==d)o.open=false})});
+    d.querySelector('.mq').oninput=e=>{const q=e.target.value.toLowerCase();d.querySelectorAll('.ml label').forEach(l=>l.style.display=l.dataset.t.includes(q)?'':'none')};
+    d.querySelectorAll('.ml input').forEach(cb=>cb.onchange=()=>{const v=cb.value,i=F[id].indexOf(v);if(cb.checked&&i<0)F[id].push(v);if(!cb.checked&&i>=0)F[id].splice(i,1);sumUpd(d,id);renderBody()});
+    d.querySelector('.clr').onclick=()=>{F[id]=[];d.querySelectorAll('.ml input').forEach(c=>c.checked=false);sumUpd(d,id);renderBody()};
+  });
+  $('scb').onclick=()=>$('scp').classList.toggle('hide');
+  const wi=(id,lab,fmt,fn)=>{$(id).oninput=e=>{fn(+e.target.value);$(lab).textContent=fmt(+e.target.value);clearTimeout(tmr);tmr=setTimeout(()=>{compute();renderBody()},250)}};
+  wi('sg','wg',v=>(v>0?'+':'')+v.toFixed(1)+' pts',v=>WI.g=v);wi('sw','ww',v=>v+'%',v=>WI.woi=v);wi('sd','wd',v=>v+'%',v=>WI.days=v);wi('sc','wc',v=>v+'%',v=>S80.cut=v);wi('sr','wr',v=>v+'%',v=>S80.core=v);
+  $('wreset').onclick=()=>{WI.g=0;WI.woi=100;WI.days=100;S80.cut=80;S80.core=20;compute();renderBar(true);renderBody()};
 }
+function sumUpd(d,id){d.classList.toggle('act',F[id].length>0);const s=d.querySelector('summary'),n=F[id].length;s.querySelector('b')&&s.querySelector('b').remove();if(n)s.insertAdjacentHTML('beforeend','<b> · '+n+'</b>')}
+function renderBar(open){const o=open!==undefined?open:!!($('scp')&&!$('scp').classList.contains('hide'));$('bar').innerHTML=barHtml(o);bindBar()}
 
 /* ---------- charts ---------- */
-function wohChart(rows,onDept){
-  const a=agg(rows,o=>o.dept).filter(x=>x.wk>0).sort((x,y)=>y.av-x.av).slice(0,16);
-  if(!a.length)return '<div class="note">'+T('No data for these filters.','Sin datos con estos filtros.')+'</div>';
-  const vals=a.map(x=>x.woh||0).sort((p,q)=>p-q),med=vals[Math.floor(vals.length/2)]||1,mxr=Math.max(...a.map(x=>Math.max(x.woh||0,x.wm||0)))*1.08||1,mx=Math.min(mxr,Math.max(24,med*2.6)),W=720,L=170,R=70,rh=30,H=a.length*rh+34,cl=v=>Math.min(v,mx),sx=v=>L+(W-L-R)*cl(v)/mx;
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Weeks on hand by department">`;
-  for(let t=0;t<=mx;t+=Math.max(1,Math.round(mx/6))){s+=`<line x1="${sx(t)}" x2="${sx(t)}" y1="20" y2="${H-6}" stroke="#E6EBF3"/><text x="${sx(t)}" y="13" font-size="11" fill="#5f6b7a" text-anchor="middle">${t}</text>`}
+function setDim(dim,k){const m={dept:'depts',group:'groups',vendor:'vendors',buyer:'buyers',dstat:'dstat',tier:'tiers'};if(!m[dim])return;const g=m[dim],v=(dim==='group'&&/ \(no group\)$/.test(k))?'(none)':k;F[g]=[v];renderBar();renderBody()}
+const NODATA=()=>'<div class="note">'+T('No data for these filters.','Sin datos con estos filtros.')+'</div>';
+const lab=k=>esc(k.length>26?k.slice(0,25)+'…':k);
+function hbars(items,o){
+  o=o||{};if(!items.length)return NODATA();
+  const W=720,L=190,R=110,rh=27,H=items.length*rh+8,mx=Math.max(...items.map(x=>x.v),1e-9),sx=v=>(W-L-R)*Math.max(0,v)/mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  items.forEach((x,i)=>{const y=4+i*rh;s+=`<g class="${o.dim?'ck':''}" ${o.dim?`data-d="${o.dim}" data-k="${esc(x.k)}"`:''}><rect x="0" y="${y}" width="${W}" height="${rh-2}" fill="transparent"/><text x="${L-8}" y="${y+16}" font-size="12.5" text-anchor="end" fill="#1E2735">${lab(x.k)}</text><rect x="${L}" y="${y+3}" width="${Math.max(2,sx(x.v))}" height="17" rx="4" fill="${x.col||o.col||'#1B3A6B'}" opacity=".9"/><text x="${L+Math.max(2,sx(x.v))+6}" y="${y+16}" font-size="12" fill="#1E2735">${esc(o.fmt?o.fmt(x.v,x):x.v)}</text></g>`});
+  return s+'</svg>';
+}
+function hstack(items,cols,labs,o){
+  o=o||{};if(!items.length)return NODATA();
+  const W=720,L=190,R=70,rh=27,H=items.length*rh+8,tots=items.map(x=>x.p.reduce((s,v)=>s+Math.max(0,v),0)),mx=Math.max(...tots,1e-9),sx=v=>(W-L-R)*v/mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  items.forEach((x,i)=>{const y=4+i*rh;let cx=L;s+=`<g class="${o.dim?'ck':''}" ${o.dim?`data-d="${o.dim}" data-k="${esc(x.k)}"`:''}><rect x="0" y="${y}" width="${W}" height="${rh-2}" fill="transparent"/><text x="${L-8}" y="${y+16}" font-size="12.5" text-anchor="end">${lab(x.k)}</text>`;
+    x.p.forEach((v,j)=>{const w=sx(Math.max(0,v));if(w>0){s+=`<rect x="${cx}" y="${y+3}" width="${w}" height="17" fill="${cols[j]}"><title>${esc(labs[j])}: ${money(v)}</title></rect>`;cx+=w}});
+    s+=`<text x="${cx+6}" y="${y+16}" font-size="12">${kf(tots[i])}</text></g>`});
+  return s+'</svg><div class="lg">'+labs.map((l,j)=>`<span><i style="background:${cols[j]}"></i>${esc(l)}</span>`).join('')+'</div>';
+}
+function hgroup(items,cols,labs,dim){
+  if(!items.length)return NODATA();
+  const W=720,L=190,R=80,gh=44,H=items.length*gh+8,mx=Math.max(...items.flatMap(x=>x.v),1e-9),sx=v=>(W-L-R)*Math.max(0,v)/mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  items.forEach((x,i)=>{const y=4+i*gh;s+=`<g class="ck" data-d="${dim||'dept'}" data-k="${esc(x.k)}"><rect x="0" y="${y}" width="${W}" height="${gh-2}" fill="transparent"/><text x="${L-8}" y="${y+22}" font-size="12.5" text-anchor="end">${lab(x.k)}</text>`;
+    x.v.forEach((v,j)=>{s+=`<rect x="${L}" y="${y+2+j*13}" width="${Math.max(1,sx(v))}" height="11" rx="3" fill="${cols[j]}"/><text x="${L+Math.max(1,sx(v))+5}" y="${y+11+j*13}" font-size="10.5" fill="#1E2735">${kf(v)}</text>`});s+='</g>'});
+  return s+'</svg><div class="lg">'+labs.map((l,j)=>`<span><i style="background:${cols[j]}"></i>${esc(l)}</span>`).join('')+'</div>';
+}
+function wohChart(rows){
+  const a=pivot(rows,'dept').filter(x=>x.wk>0).sort((x,y)=>y.av-x.av).slice(0,16);
+  if(!a.length)return NODATA();
+  const vals=a.map(x=>x.woh||0).sort((p,q)=>p-q),med=vals[Math.floor(vals.length/2)]||1,mxr=Math.max(...a.map(x=>Math.max(x.woh||0,x.wm||0)))*1.08||1,mx=Math.min(mxr,Math.max(24,med*2.6)),W=720,L=190,R=70,rh=30,H=a.length*rh+34,sx=v=>L+(W-L-R)*Math.min(v,mx)/mx;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  for(let t=0;t<=mx;t+=Math.max(1,Math.round(mx/6)))s+=`<line x1="${sx(t)}" x2="${sx(t)}" y1="20" y2="${H-6}" stroke="#E6EBF3"/><text x="${sx(t)}" y="13" font-size="11" fill="#5f6b7a" text-anchor="middle">${t}</text>`;
   a.forEach((x,i)=>{const y=26+i*rh,col=x.woh>x.wm?'#C77700':(x.woh<x.wt*0.8?'#B03030':'#2E7D32');
-    s+=`<g class="wd" data-k="${esc(x.k)}" style="cursor:pointer"><rect x="0" y="${y-3}" width="${W}" height="${rh-2}" fill="transparent"/><text x="${L-8}" y="${y+14}" font-size="12.5" fill="#1E2735" text-anchor="end">${esc(x.k.length>24?x.k.slice(0,23)+'…':x.k)}</text>
-    <rect x="${L}" y="${y+2}" width="${Math.max(2,sx(x.woh)-L)}" height="18" rx="4" fill="${col}" opacity=".88"/>
-    <line x1="${sx(x.wt)}" x2="${sx(x.wt)}" y1="${y-1}" y2="${y+23}" stroke="#C8922A" stroke-width="3"/>
-    <line x1="${sx(x.wm)}" x2="${sx(x.wm)}" y1="${y+3}" y2="${y+19}" stroke="#1E2735" stroke-width="1.5" stroke-dasharray="3 2"/>
-    <text x="${sx(Math.max(x.woh,x.wm))+6}" y="${y+15}" font-size="12" fill="#1E2735">${x.woh>mx?'▶ ':''}${f1(x.woh)} wk</text></g>`});
-  return s+'</svg><div class="lg"><span><i style="background:#2E7D32"></i>'+T('Within range','En rango')+'</span><span><i style="background:#C77700"></i>'+T('Above ceiling (overstock)','Sobre el techo (exceso)')+'</span><span><i style="background:#B03030"></i>'+T('Well below target (stock-out risk)','Muy bajo el objetivo (riesgo de faltante)')+'</span><span><i style="background:#C8922A"></i>'+T('Target','Objetivo')+'</span><span><i style="background:#1E2735"></i>'+T('Ceiling','Techo')+'</span></div>';
+    s+=`<g class="ck" data-d="dept" data-k="${esc(x.k)}"><rect x="0" y="${y-3}" width="${W}" height="${rh-2}" fill="transparent"/><text x="${L-8}" y="${y+14}" font-size="12.5" text-anchor="end">${lab(x.k)}</text><rect x="${L}" y="${y+2}" width="${Math.max(2,sx(x.woh)-L)}" height="18" rx="4" fill="${col}" opacity=".88"/><line x1="${sx(x.wt)}" x2="${sx(x.wt)}" y1="${y-1}" y2="${y+23}" stroke="#C8922A" stroke-width="3"/><line x1="${sx(x.wm)}" x2="${sx(x.wm)}" y1="${y+3}" y2="${y+19}" stroke="#1E2735" stroke-width="1.5" stroke-dasharray="3 2"/><text x="${sx(Math.max(x.woh,x.wm))+6}" y="${y+15}" font-size="12">${x.woh>mx?'▶ ':''}${f1(x.woh)} wk</text></g>`});
+  return s+'</svg><div class="lg"><span><i style="background:#2E7D32"></i>'+T('Within range','En rango')+'</span><span><i style="background:#C77700"></i>'+T('Above ceiling','Sobre el techo')+'</span><span><i style="background:#B03030"></i>'+T('Well below target','Muy bajo el objetivo')+'</span><span><i style="background:#C8922A"></i>'+T('Target','Objetivo')+'</span><span><i style="background:#1E2735"></i>'+T('Ceiling','Techo')+'</span></div>';
 }
-function buyChart(rows){
+function buyTierChart(rows){
   const tiers=['N','A','B','C','D'],m=[0,1,2].map(i=>{const o={};tiers.forEach(t=>o[t]=0);rows.forEach(r=>{o[r.EM||'C']+=[r.FM,r.FP,r.FS][i]});return o});
-  const totals=m.map(o=>tiers.reduce((s,t)=>s+o[t],0)),mx=Math.max(...totals,1)*1.1,W=520,H=250,L=56,bw=90,gap=(W-L-20-bw*3)/2;
-  const mo=(RES.asof&&new Date(Date.UTC(1899,11,30)+RES.asof*864e5).getUTCMonth())||0;
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Purchases by month and tier">`;
+  const totals=m.map(o=>tiers.reduce((s,t)=>s+o[t],0)),mx=Math.max(...totals,1)*1.1,W=520,H=250,L=56,bw=90,gap=(W-L-20-bw*3)/2,mo=new Date(Date.UTC(1899,11,30)+RES.asof*864e5).getUTCMonth();
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
   for(let k=0;k<=4;k++){const v=mx*k/4,y=H-34-(H-60)*k/4;s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#E6EBF3"/><text x="${L-6}" y="${y+4}" font-size="11" fill="#5f6b7a" text-anchor="end">${kf(v)}</text>`}
-  m.forEach((o,i)=>{let y=H-34;const x=L+10+i*(bw+gap);tiers.forEach(t=>{const h=(H-60)*o[t]/mx;if(h>0){y-=h;s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${TIERC[t]}"><title>${t}: ${money(o[t])}</title></rect>`}});
-    s+=`<text x="${x+bw/2}" y="${y-6}" font-size="13" font-weight="700" fill="#1B3A6B" text-anchor="middle">${kf(totals[i])}</text><text x="${x+bw/2}" y="${H-14}" font-size="12.5" fill="#1E2735" text-anchor="middle">N+${i} · ${mn(mo+i)}</text>`});
-  return s+'</svg><div class="lg">'+tiers.map(t=>`<span><i style="background:${TIERC[t]}"></i>${t==='N'?T('New','Nuevo'):T('Tier ','Tier ')+t}</span>`).join('')+'</div>';
+  m.forEach((o,i)=>{let y=H-34;const x=L+10+i*(bw+gap);tiers.forEach(t=>{const h=(H-60)*o[t]/mx;if(h>0){y-=h;s+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${TIERC[t]}"><title>${t}: ${money(o[t])}</title></rect>`}});s+=`<text x="${x+bw/2}" y="${y-6}" font-size="13" font-weight="700" fill="#1B3A6B" text-anchor="middle">${kf(totals[i])}</text><text x="${x+bw/2}" y="${H-14}" font-size="12.5" text-anchor="middle">N+${i} · ${mn(mo+i)}</text>`});
+  return s+'</svg><div class="lg">'+tiers.map(t=>`<span><i style="background:${TIERC[t]}"></i>${t==='N'?T('New','Nuevo'):'Tier '+t}</span>`).join('')+'</div>';
 }
-function slowChart(rows){
-  const cls=Object.keys(SLOW),a=cls.map(c=>({c,v:rows.filter(o=>o.GD===c&&o.EC>0).reduce((s,o)=>s+o.EC,0),n:rows.filter(o=>o.GD===c&&o.EC>0).length}));
-  const mx=Math.max(...a.map(x=>x.v),1);
-  return a.map(x=>`<div style="display:grid;grid-template-columns:110px 1fr 150px;gap:10px;align-items:center;margin:8px 0"><b style="font-size:13px">${T(SLOW[x.c][0],SLOW[x.c][1])}</b><div class="bar"><div style="width:${100*x.v/mx}%;height:100%;background:${x.c[0]==='V'?'#B03030':x.c[0]==='M'?'#C77700':'#C8922A'}"></div></div><span style="font-size:13px;text-align:right">${kf(x.v)} · ${num(x.n)} SKUs</span></div>`).join('');
+function paretoChart(rows){
+  const L=rows.filter(o=>o.active).map(o=>Math.max(0,o.T)).sort((a,b)=>b-a),n=L.length,tp=L.reduce((s,x)=>s+x,0);
+  if(!n||!tp)return '<div class="note">'+T('No sales in this selection.','Sin ventas en esta selección.')+'</div>';
+  const W=560,H=300,l=48,b=34,r=14,t=14,pw=W-l-r,ph=H-b-t;let c=0,pts=[`${l},${t+ph}`],n80=0;
+  L.forEach((x,i)=>{c+=x;if(!n80&&c>=S80.cut/100*tp)n80=i+1;if(i%Math.max(1,Math.floor(n/160))===0||i===n-1)pts.push(`${l+pw*(i+1)/n},${t+ph-ph*c/tp}`)});
+  const imp=Math.ceil(n80/(S80.core/100)),xs=v=>l+pw*Math.min(v,n)/n;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
+  [0,.25,.5,.75,1].forEach(g=>{const y=t+ph-ph*g;s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="#E6EBF3"/><text x="${l-6}" y="${y+4}" font-size="11" fill="#5f6b7a" text-anchor="end">${Math.round(g*100)}%</text>`});
+  s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="#1B3A6B" stroke-width="3"/>`;
+  const y80=t+ph-ph*S80.cut/100;
+  s+=`<line x1="${l}" x2="${xs(n80)}" y1="${y80}" y2="${y80}" stroke="#C8922A" stroke-dasharray="4 3"/><line x1="${xs(n80)}" x2="${xs(n80)}" y1="${y80}" y2="${t+ph}" stroke="#C8922A" stroke-width="2"/><text x="${xs(n80)+6}" y="${y80+18}" font-size="12.5" fill="#8a6414" font-weight="700">${num(n80)} SKUs = ${S80.cut}% ${T('of sales','de ventas')}</text>`;
+  if(imp<n)s+=`<line x1="${xs(imp)}" x2="${xs(imp)}" y1="${t}" y2="${t+ph}" stroke="#2E7D32" stroke-width="2" stroke-dasharray="5 3"/><text x="${xs(imp)+6}" y="${t+18}" font-size="12.5" fill="#2E7D32" font-weight="700">${T('Right-size','Surtido ideal')}: ${num(imp)}</text>`;
+  s+=`<text x="${l+pw/2}" y="${H-8}" font-size="12" text-anchor="middle" fill="#5f6b7a">${T('Active SKUs, best seller first','SKUs activos, del que más vende al que menos')} (${num(n)})</text>`;
+  return s+'</svg>';
 }
 
 /* ---------- tables ---------- */
+function cmpv(c,a,b){const x=c.v?c.v(a):a[c.k],y=c.v?c.v(b):b[c.k];return (typeof x==='string'||typeof y==='string')?String(x).localeCompare(String(y)):(x==null?-1e18:x)-(y==null?-1e18:y)}
 function table(id,cols,rows,opt){
-  opt=opt||{};const st=SORT[id]||opt.sort||{k:cols[1].k,d:-1};SORT[id]=st;
-  const c=cols.find(x=>x.k===st.k)||cols[0];
-  const arr=rows.slice().sort((a,b)=>{const x=c.v?c.v(a):a[c.k],y=c.v?c.v(b):b[c.k];return ((typeof x==='string'||typeof y==='string')?String(x).localeCompare(String(y)):(x==null?-1e18:x)-(y==null?-1e18:y))*st.d});
-  const lim=opt.limit||300,sh=arr.slice(0,lim);
-  return `<div class="tw"><table class="t" data-id="${id}"><thead><tr>${cols.map(x=>`<th data-k="${x.k}" style="${x.tx?'text-align:left':''}">${esc(x.h)}${st.k===x.k?(st.d<0?' ▾':' ▴'):''}</th>`).join('')}</tr></thead><tbody>${sh.map((r,i)=>`<tr class="${opt.row?'cl':''}" data-i="${i}">${cols.map(x=>`<td class="${x.tx?'tx':''}">${x.f?x.f(r):esc(r[x.k])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${arr.length>lim?`<div class="note">${T('Showing the first','Mostrando los primeros')} ${lim} ${T('of','de')} ${num(arr.length)}. ${T('Use the filters to narrow it down.','Usa los filtros para acotar.')}</div>`:''}`;
+  opt=opt||{};const st=SORT[id]||opt.sort||{k:cols[1].k,d:-1};SORT[id]=st;const c=cols.find(x=>x.k===st.k)||cols[0];
+  const arr=rows.slice().sort((a,b)=>cmpv(c,a,b)*st.d),lim=opt.limit||400,sh=arr.slice(0,lim);
+  BIND[id]={arr:sh,row:opt.row};
+  return `<div class="tw"><table class="t" data-id="${id}"><thead><tr>${cols.map(x=>`<th data-k="${x.k}" style="${x.tx?'text-align:left':''}">${esc(x.h)}${st.k===x.k?(st.d<0?' ▾':' ▴'):''}</th>`).join('')}</tr></thead><tbody>${sh.map((r,i)=>`<tr class="${opt.row?'cl':''}" data-i="${i}">${cols.map(x=>`<td class="${x.tx?'tx':''}">${x.f?x.f(r):esc(r[x.k])}</td>`).join('')}</tr>`).join('')}${opt.total?`<tr class="tot">${cols.map((x,i)=>`<td>${i===0?'Total':(x.f?x.f(opt.total):'')}</td>`).join('')}</tr>`:''}</tbody></table></div>${arr.length>lim?`<div class="note">${T('Showing the first','Mostrando los primeros')} ${lim} ${T('of','de')} ${num(arr.length)}.</div>`:''}`;
 }
-function bindTable(id,cols,rows,opt){
-  const t=document.querySelector(`table[data-id="${id}"]`);if(!t)return;
-  t.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k,s=SORT[id];SORT[id]={k,d:s.k===k?-s.d:-1};renderBody()});
-  if(opt&&opt.row){const st=SORT[id],c=cols.find(x=>x.k===st.k)||cols[0];const arr=rows.slice().sort((a,b)=>{const x=c.v?c.v(a):a[c.k],y=c.v?c.v(b):b[c.k];return ((typeof x==='string'||typeof y==='string')?String(x).localeCompare(String(y)):(x==null?-1e18:x)-(y==null?-1e18:y))*st.d}).slice(0,opt.limit||300);
-    t.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>opt.row(arr[+tr.dataset.i]))}
+function bindTables(){
+  document.querySelectorAll('table.t[data-id]').forEach(tb=>{
+    const id=tb.dataset.id,b=BIND[id];if(!b)return;
+    tb.querySelectorAll('th').forEach(th=>th.onclick=()=>{const k=th.dataset.k,s=SORT[id];SORT[id]={k,d:s.k===k?-s.d:-1};renderBody(true)});
+    if(b.row)tb.querySelectorAll('tr.cl').forEach(tr=>tr.onclick=()=>b.row(b.arr[+tr.dataset.i]));
+  });
 }
-const aggCols=(first)=>[{k:'k',h:first},{k:'n',h:T('SKUs','SKUs'),f:r=>num(r.n)},{k:'av',h:T('Available $','Disponible $'),f:r=>money(r.av)},{k:'tg',h:T('Target $','Objetivo $'),f:r=>money(r.tg)},
- {k:'woh',h:T('WOH','Sem. inv.'),f:r=>f1(r.woh)},{k:'wt',h:T('Target WOH','Sem. obj.'),f:r=>f1(r.wt)},
- {k:'b0',h:'N+0 '+T('buy','compra'),f:r=>money(r.b0)},{k:'b1',h:'N+1',f:r=>money(r.b1)},{k:'b2',h:'N+2',f:r=>money(r.b2)},
- {k:'sh',h:T('Short this mo.','Faltan este mes'),f:r=>num(r.sh)},{k:'osd',h:T('Overstock $','Exceso $'),f:r=>money(r.osd)},{k:'slow',h:T('Slow-mover $','Lentos $'),f:r=>money(r.slow)}];
-const skuCols=()=>[{k:'A',h:'SKU'},{k:'desc',h:T('Description','Descripción'),tx:1,f:r=>esc(r.desc.slice(0,60))},{k:'dept',h:T('Dept','Depto'),tx:1},{k:'EM',h:'Tier',f:r=>`<span class="tag">${esc(r.EM)}</span>`},
- {k:'DG',h:T('Avail','Disp'),f:r=>num(r.DG)},{k:'FY',h:'WOH',f:r=>f1(r.FY)},{k:'FZ',h:T('Ceiling','Techo'),f:r=>f1(r.FZ)},{k:'FM',h:'N+0',f:r=>money(r.FM)},{k:'FP',h:'N+1',f:r=>money(r.FP)},{k:'FS',h:'N+2',f:r=>money(r.FS)},{k:'EC',h:T('Avail $','Disp $'),f:r=>money(r.EC)}];
+const C=(k,h,f,x)=>Object.assign({k,h,f},x||{});
+function dimBar(tab){
+  return `<div class="dimbar"><span class="lb">${T('Rows by','Filas por')}</span>${Object.keys(DIMS).map(k=>`<button class="chip ${PD[tab]===k?'on':''}" data-pd="${tab}" data-v="${k}">${T(DIMS[k][0],DIMS[k][1])}</button>`).join('')}</div>`;
+}
+const skuCols=()=>[C('A','SKU',null),C('desc',T('Description','Descripción'),r=>esc(r.desc.slice(0,60)),{tx:1}),C('dept',T('Dept','Depto'),null,{tx:1}),C('EM','Tier',r=>`<span class="tag">${esc(r.EM)}</span>`),C('DG',T('Avail','Disp'),r=>num(r.DG)),C('FY','WOH',r=>f1(r.FY)),C('FZ',T('Ceiling','Techo'),r=>f1(r.FZ)),C('poU',T('On order','En orden'),r=>num(r.poU)),C('FM','N+0',r=>money(r.FM)),C('FP','N+1',r=>money(r.FP)),C('FS','N+2',r=>money(r.FS)),C('EC',T('Avail $','Disp $'),r=>money(r.EC))];
 
 /* ---------- views ---------- */
-function kpiHtml(t,rows){
-  const mo=new Date(Date.UTC(1899,11,30)+RES.asof*864e5).getUTCMonth(),gap=t.av-t.tg;
-  return `<div class="kpis">
-   <div class="kpi main"><div class="v">${kf(t.b0)}</div><div class="l">${T('Buy now · N+0','Comprar ahora · N+0')} (${mn(mo)})</div><div class="d">${T('Cost $ to reach tier coverage this month','Costo $ para llegar a la cobertura del tier este mes')}</div></div>
-   <div class="kpi"><div class="v">${kf(t.b1)}</div><div class="l">N+1 · ${mn(mo+1)}</div><div class="d">${T('Projected sales','Ventas proyectadas')} ${kf(rows.reduce((s,o)=>s+o.FU,0))}</div></div>
-   <div class="kpi"><div class="v">${kf(t.b2)}</div><div class="l">N+2 · ${mn(mo+2)}</div><div class="d">${T('Projected sales','Ventas proyectadas')} ${kf(rows.reduce((s,o)=>s+o.FV,0))}</div></div>
-   <div class="kpi"><div class="v">${f1(t.woh)} <small style="font-size:14px">wk</small></div><div class="l">${T('Weeks on hand','Semanas de inventario')}</div><div class="d">${T('Target','Objetivo')} ${f1(t.wt)} · ${T('ceiling','techo')} ${f1(t.wm)}</div></div>
-   <div class="kpi"><div class="v">${kf(t.av)}</div><div class="l">${T('Available inventory (cost)','Inventario disponible (costo)')}</div><div class="d">${T('Target','Objetivo')} ${kf(t.tg)} · <b style="color:${gap>0?'#C77700':'#B03030'}">${gap>0?T('over','sobre'):T('under','bajo')} ${kf(Math.abs(gap))}</b></div></div>
-   <div class="kpi"><div class="v">${num(t.sh)}</div><div class="l">${T('SKUs that run out this month','SKUs que se agotan este mes')}</div><div class="d">${T('Selling faster than stock + nothing arriving in time','Se venden más rápido que el stock disponible')}</div></div>
-   <div class="kpi"><div class="v">${kf(t.osd)}</div><div class="l">${T('Overstock (beyond 45 days)','Exceso (más de 45 días)')}</div><div class="d">${T('Slow-mover inventory','Inventario lento')} ${kf(t.slow)}</div></div></div>`;
+const mo0=()=>new Date(Date.UTC(1899,11,30)+RES.asof*864e5).getUTCMonth();
+function kpi(v,l,d,cls){return `<div class="kpi ${cls||''}"><div class="v">${v}</div><div class="l">${l}</div><div class="d">${d||''}</div></div>`}
+function tierMix(tiers,t){
+  const order=['A','B','C','D','N'],g=order.map(k=>tiers.find(x=>x.k===k)||newAgg(k));
+  return `<div class="cw"><svg viewBox="0 0 560 ${g.length*58+10}" role="img">${g.map((x,i)=>{const y=6+i*58,vals=[[T('SKUs','SKUs'),t.n?x.n/t.n:0,'#1B3A6B'],[T('Sales','Ventas'),t.t3>0?x.t3/t.t3:0,'#2E7D32'],[T('Inventory $','Inventario $'),t.av>0?x.av/t.av:0,'#C77700']];
+    return `<g class="ck" data-d="tier" data-k="${x.k}"><text x="6" y="${y+30}" font-size="18" font-weight="700" fill="#1B3A6B">${x.k==='N'?T('New','Nuevo'):x.k}</text>${vals.map((v,j)=>`<rect x="70" y="${y+j*17}" width="${Math.max(1,300*Math.max(0,v[1]))}" height="14" rx="3" fill="${v[2]}"/><text x="${76+300*Math.max(0,v[1])}" y="${y+11+j*17}" font-size="11.5">${v[0]} ${pc(v[1])}</text>`).join('')}</g>`}).join('')}</svg></div>`;
 }
 function vDash(rows){
-  const t=tot(rows);
-  return `${kpiHtml(t,rows)}
-   <div class="card" style="margin-top:14px"><h2>${T('Weeks on hand by department','Semanas de inventario por departamento')}</h2><div class="sub">${T('Available inventory ÷ weekly sales at cost. Click a department to filter everything.','Inventario disponible ÷ ventas semanales a costo. Haz clic en un departamento para filtrar todo.')}</div><div class="cw">${wohChart(rows)}</div></div>
-   <div class="g2"><div class="card"><h2>${T('What to buy, by month and tier','Qué comprar, por mes y tier')}</h2><div class="sub">${T('Cost $ of the replenishment plan.','Costo $ del plan de reposición.')}</div>${buyChart(rows)}</div>
-   <div class="card"><h2>${T('Slow movers','Inventario de lento movimiento')}</h2><div class="sub">${T('Available inventory at cost, by how aged the problem is.','Inventario disponible a costo, por antigüedad del problema.')}</div>${slowChart(rows)}</div></div>`;
+  const t=total(rows),m=mo0(),gap=t.av-t.tg,p=pivot(rows,'dept'),top=p.filter(x=>x.av>0).sort((a,b)=>b.av-a.av).slice(0,12),tiers=pivot(rows,'tier');
+  return `<div class="kpis">
+   ${kpi(kf(t.b0),T('Buy now · N+0','Comprar ahora · N+0')+' ('+mn(m)+')',T('Cost $ to reach tier coverage this month','Costo $ para llegar a la cobertura del tier este mes'),'main')}
+   ${kpi(kf(t.b1),'N+1 · '+mn(m+1),T('Projected sales','Ventas proyectadas')+' '+kf(t.p1))}${kpi(kf(t.b2),'N+2 · '+mn(m+2),T('Projected sales','Ventas proyectadas')+' '+kf(t.p2))}
+   ${kpi(f1(t.woh)+' <small style="font-size:14px">wk</small>',T('Weeks on hand','Semanas de inventario'),T('Target','Objetivo')+' '+f1(t.wt)+' · '+T('ceiling','techo')+' '+f1(t.wm))}
+   ${kpi(kf(t.av),T('Available inventory (cost)','Inventario disponible (costo)'),T('Target','Objetivo')+' '+kf(t.tg)+' · <b style="color:'+(gap>0?'#C77700':'#B03030')+'">'+(gap>0?T('over','sobre'):T('under','bajo'))+' '+kf(Math.abs(gap))+'</b>')}
+   ${kpi(pc(t.st30),T('Sell-through, last 30 days','Sell-through, últimos 30 días'),T('3 months','3 meses')+' '+pc(t.st3),t.st30<.15?'warn':'')}
+   ${kpi(f1(t.turns)+'x',T('Inventory turns (annualized)','Rotación de inventario (anualizada)'),T('COGS run-rate ÷ on-hand cost','COGS anualizado ÷ costo en mano'))}
+   ${kpi(pc(t.hoh),T('Inventory that is healthy','Inventario sano'),T('Sells and within target. Not healthy:','Rota y dentro del objetivo. No sano:')+' '+kf(t.hExc+t.hSlow+t.hDead),t.hoh<.4?'bad':t.hoh<.6?'warn':'good')}
+   ${kpi(num(t.sh),T('SKUs that run out this month','SKUs que se agotan este mes'),T('A/B without any PO','A/B sin ninguna OC')+': <b>'+num(t.gap)+'</b> · '+T('buy','compra')+' '+kf(t.gapb),t.gap?'bad':'')}
+   ${kpi(kf(t.cdpoD),T('Open POs on C/D SKUs','OC abiertas en SKUs C/D'),num(t.cdpo)+' SKUs — '+T('review before they arrive','revisar antes de que lleguen'),t.cdpo?'warn':'')}
+   ${kpi(num(t.exc),T('SKUs beyond the right-size','SKUs de más sobre el surtido ideal'),num(t.act)+' '+T('active vs','activos vs')+' '+num(t.imp)+' '+T('needed','necesarios')+' · '+kf(t.tailD)+' '+T('in the tail','en la cola'),t.exc?'warn':'')}
+   ${kpi(num(t.top)+' <small style="font-size:14px">/ '+num(t.top+t.avg_+t.low)+'</small>',T('SKUs above their group average','SKUs sobre el promedio de su grupo'),pc(t.t3>0?t.topSales/t.t3:null)+' '+T('of sales come from them','de las ventas vienen de ellos'))}
+  </div>
+  <div class="card" style="margin-top:14px"><h2>${T('Weeks on hand by department','Semanas de inventario por departamento')}</h2><div class="sub">${T('Available inventory ÷ weekly sales at cost. Click a bar to slice everything by that department.','Inventario disponible ÷ ventas semanales a costo. Haz clic en una barra para filtrar todo por ese departamento.')}</div><div class="cw">${wohChart(rows)}</div></div>
+  <div class="g2"><div class="card"><h2>${T('What the inventory is made of','De qué está hecho el inventario')}</h2><div class="sub">${T('Available inventory at cost: what sells and is within target vs. what does not rotate.','Inventario disponible a costo: lo que rota y está en objetivo vs. lo que no rota.')}</div><div class="cw">${hstack(top.map(x=>({k:x.k,p:[x.hOk,x.hExc,x.hSlow,x.hDead]})),HCOL,HLAB(),{dim:'dept'})}</div></div>
+  <div class="card"><h2>${T('What to buy, by month and tier','Qué comprar, por mes y tier')}</h2><div class="sub">${T('Cost $ of the replenishment plan.','Costo $ del plan de reposición.')}</div>${buyTierChart(rows)}</div></div>
+  <div class="g2"><div class="card"><h2>${T('Buy by department','Compra por departamento')}</h2><div class="sub">N+0 · N+1 · N+2</div><div class="cw">${hgroup(p.filter(x=>x.bt>0).sort((a,b)=>b.bt-a.bt).slice(0,10).map(x=>({k:x.k,v:[x.b0,x.b1,x.b2]})),['#1B3A6B','#4A8FB8','#9DB4CC'],['N+0','N+1','N+2'])}</div></div>
+  <div class="card"><h2>${T('Inventory quality by tier','Calidad del inventario por tier')}</h2><div class="sub">${T('Share of SKUs vs. share of sales vs. share of inventory $. A healthy mix has A/B doing most of the sales.','Participación en SKUs vs. ventas vs. inventario $. Un surtido sano tiene A/B generando la mayoría de las ventas.')}</div>${tierMix(tiers,t)}</div></div>`;
 }
-function vDept(rows){const a=agg(rows,o=>o.dept);return `<div class="card"><h2>${T('Departments','Departamentos')}</h2><div class="sub">${T('Click a row to filter by that department.','Haz clic en una fila para filtrar por ese departamento.')}</div>${table('dept',aggCols(T('Department','Departamento')),a,{sort:{k:'av',d:-1},row:1})}</div>`}
-function vVendor(rows){const a=agg(rows,o=>o.vendor);return `<div class="card"><h2>${T('Vendors','Proveedores')}</h2>${table('vend',aggCols(T('Vendor','Proveedor')),a,{sort:{k:'b0',d:-1},row:1})}</div>`}
-function vGroup(rows){const a=agg(rows,o=>o.group||o.dept);return `<div class="card"><h2>${T('Groups','Grupos')}</h2>${table('grp',aggCols(T('Group','Grupo')),a,{sort:{k:'b0',d:-1}})}</div>`}
-function vTier(rows){
-  const a=agg(rows,o=>o.EM),b=agg(rows,o=>o.EN);const d=PRM.tier.days;
-  return `<div class="card"><h2>${T('Tiers','Tiers')}</h2><div class="sub">${T('Tier = blend of sales rank over 30 days (50%), 3 months (30%) and 3-month profit (20%); then pushed down when inventory is far above the department ceiling.','Tier = mezcla del ranking de ventas a 30 días (50%), 3 meses (30%) y utilidad a 3 meses (20%); baja de tier si el inventario excede mucho el techo del departamento.')} ${T('Coverage days','Días de cobertura')}: A ${Math.round(d.A)} · B ${Math.round(d.B)} · C ${Math.round(d.C)} · ${T('New','Nuevo')} ${Math.round(d.N)}.</div>${table('tier',aggCols('Tier'),a,{sort:{k:'k',d:1}})}</div>
-  <div class="card"><h2>${T('Velocity vs. its group','Velocidad vs. su grupo')}</h2><div class="sub">${T('Top = weekly units above the group average; Low = under half of it.','Top = unidades semanales sobre el promedio del grupo; Low = menos de la mitad.')}</div>${table('sub',aggCols(T('Class','Clase')),b,{sort:{k:'k',d:1}})}</div>`;
+function budgetCols(first){
+  return [C('k',first),C('av',T('Available inv $','Inv. disponible $'),r=>money(r.av)),C('po',T('On order $','En orden $'),r=>money(r.po)),C('fk',T('Cover now (avail + this-mo PO)','Cobertura (disp + OC del mes)'),r=>money(r.fk)),
+   C('h0','N+0 '+T('proj. COGS','COGS proy.'),r=>money(r.h0)),C('need',T('Need rest of month','Necesidad resto del mes'),r=>money(r.need)),C('b0','BUY N+0',r=>`<b>${money(r.b0)}</b>`),
+   C('h1','N+1 '+T('proj. COGS','COGS proy.'),r=>money(r.h1)),C('b1','BUY N+1',r=>`<b>${money(r.b1)}</b>`),C('h2','N+2 '+T('proj. COGS','COGS proy.'),r=>money(r.h2)),C('b2','BUY N+2',r=>`<b>${money(r.b2)}</b>`),C('bt',T('Total buy','Compra total'),r=>`<b>${money(r.bt)}</b>`),C('tg',T('Target inv $','Inv. objetivo $'),r=>money(r.tg)),C('nbuy',T('SKUs to buy','SKUs a comprar'),r=>num(r.nbuy))];
+}
+function vBudget(rows){
+  const d=PD.budget,p=pivot(rows,d),t=total(rows),m=mo0();
+  return `${dimBar('budget')}<div class="card"><h2>Budget · ${T('Replenishment plan','Plan de reposición')} N+0 / N+1 / N+2</h2>
+   <div class="sub">${T('Recalculated from the latest inventory and open purchase orders.','Se recalcula con el inventario y las órdenes de compra abiertas más recientes.')} <b>${T('Buy N+0','Compra N+0')}</b> = ${T('projected COGS × share of month left − (available + this month’s PO)','COGS proyectado × parte del mes que falta − (disponible + OC de este mes)')} (${(RES.pctRem*100).toFixed(0)}% ${T('left in','restante de')} ${mn(m)}). <b>N+1</b> ${T('and','y')} <b>N+2</b> ${T('roll forward: projected COGS minus what the previous months’ leftovers and POs already cover.','se encadenan: COGS proyectado menos lo que ya cubren el sobrante y las OC de los meses previos.')} ${T('Cost $, not retail. Click a row to slice.','Costo $, no precio. Haz clic en una fila para filtrar.')}</div>
+   ${table('bud',budgetCols(T(DIMS[d][0],DIMS[d][1])),p,{sort:{k:'bt',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+   <div class="g2"><div class="card"><h2>${T('Buy by','Compra por')} ${T(DIMS[d][0],DIMS[d][1]).toLowerCase()}</h2><div class="cw">${hgroup(p.filter(x=>x.bt>0).sort((a,b)=>b.bt-a.bt).slice(0,12).map(x=>({k:x.k,v:[x.b0,x.b1,x.b2]})),['#1B3A6B','#4A8FB8','#9DB4CC'],['N+0','N+1','N+2'],d)}</div></div>
+   <div class="card"><h2>${T('By tier','Por tier')}</h2>${buyTierChart(rows)}</div></div>`;
+}
+function vN0(rows){
+  const t=total(rows),m=mo0(),p=pivot(rows,'dept').filter(x=>x.b0>0||x.sh>0||x.gap>0);
+  const cols=[C('k',T('Department','Departamento')),C('h0',T('Proj. COGS this month','COGS proy. del mes'),r=>money(r.h0)),C('need',T('Needed rest of month','Necesario resto del mes'),r=>money(r.need)),C('fk',T('Already covered','Ya cubierto'),r=>money(r.fk)),C('b0','BUY N+0',r=>`<b>${money(r.b0)}</b>`),C('nbuy',T('SKUs to buy','SKUs a comprar'),r=>num(r.nbuy)),C('sh',T('Run out this month','Se agotan'),r=>num(r.sh)),C('gap',T('A/B with no PO','A/B sin OC'),r=>num(r.gap)),C('gapb',T('Buy for A/B no PO','Compra A/B sin OC'),r=>money(r.gapb)),C('cdpo',T('C/D with PO','C/D con OC'),r=>num(r.cdpo)),C('cdpoD',T('C/D PO $','OC C/D $'),r=>money(r.cdpoD))];
+  return `<div class="kpis">${kpi(kf(t.b0),'BUY N+0 · '+mn(m),num(t.nbuy)+' SKUs','main')}${kpi(kf(t.need),T('Needed rest of month','Necesario resto del mes'),T('Projected COGS','COGS proy.')+' '+kf(t.h0)+' × '+(RES.pctRem*100).toFixed(0)+'%')}${kpi(kf(t.fk),T('Already covered','Ya cubierto'),T('Available + this month’s PO','Disponible + OC de este mes'))}${kpi(num(t.sh),T('Run out this month','Se agotan este mes'),'')}${kpi(num(t.gap),T('A/B with no PO and below coverage','A/B sin OC y bajo cobertura'),T('Buy','Compra')+' '+kf(t.gapb),t.gap?'bad':'')}${kpi(num(t.cdpo),T('C/D with open PO','C/D con OC abierta'),kf(t.cdpoD),t.cdpo?'warn':'')}</div>
+  <div class="card" style="margin-top:14px"><h2>N+0 · ${T('quick analysis','análisis rápido')}</h2><div class="sub">${T('This month only, by department. Click a row to slice.','Solo este mes, por departamento. Haz clic en una fila para filtrar.')}</div>${table('n0',cols,p,{sort:{k:'b0',d:-1},total:t,row:r=>setDim('dept',r.k)})}</div>
+  <div class="card"><h2>${T('Top SKUs to buy now','Principales SKUs a comprar ahora')}</h2>${table('n0s',skuCols(),rows.filter(o=>o.FM>0),{sort:{k:'FM',d:-1},row:skuPop,limit:100})}</div>`;
+}
+function vPerf(rows){
+  const d=PD.perf,p=pivot(rows,d),t=total(rows);
+  const cols=[C('k',T(DIMS[d][0],DIMS[d][1])),C('t3',T('Sales 3M','Ventas 3M'),r=>money(r.t3)),C('sh_',T('% of sales','% ventas'),r=>pc(t.t3?r.t3/t.t3:null),{v:r=>t.t3?r.t3/t.t3:0}),C('gm','GM %',r=>pc(r.gm)),C('u3',T('Profit 3M','Utilidad 3M'),r=>money(r.u3)),C('q3',T('Units 3M','Piezas 3M'),r=>num(r.q3)),
+   C('turns',T('Turns','Rotación'),r=>f1(r.turns)+'x'),C('st30','Sell-thru 30d',r=>pc(r.st30)),C('st3','Sell-thru 3M',r=>pc(r.st3)),C('woh','WOH',r=>f1(r.woh)),C('wt',T('Target WOH','WOH obj.'),r=>f1(r.wt)),C('oh',T('On hand $','En mano $'),r=>money(r.oh)),C('act',T('Active SKUs','SKUs activos'),r=>num(r.act)),C('spa',T('Sales per active SKU','Ventas por SKU activo'),r=>money(r.spa))];
+  const tp=p.filter(x=>x.t3>0);
+  return `${dimBar('perf')}<div class="card"><h2>${T('Performance','Desempeño')}</h2><div class="sub">${T('Sell-through = units sold ÷ (units sold + units available), cost-weighted. Turns = annualized COGS ÷ cost on hand. GM % = profit ÷ sales.','Sell-through = unidades vendidas ÷ (vendidas + disponibles), ponderado a costo. Rotación = COGS anualizado ÷ costo en mano. GM % = utilidad ÷ ventas.')}</div>${table('perf',cols,p,{sort:{k:'t3',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+  <div class="g2"><div class="card"><h2>${T('Sales, last 3 months','Ventas, últimos 3 meses')}</h2><div class="cw">${hbars(tp.slice().sort((a,b)=>b.t3-a.t3).slice(0,14).map(x=>({k:x.k,v:x.t3})),{fmt:v=>kf(v),dim:d})}</div></div>
+  <div class="card"><h2>${T('Inventory turns','Rotación de inventario')}</h2><div class="cw">${hbars(tp.filter(x=>x.turns!=null&&x.oh>0).sort((a,b)=>b.oh-a.oh).slice(0,14).map(x=>({k:x.k,v:x.turns,col:x.turns<2?'#B03030':x.turns<4?'#C77700':'#2E7D32'})),{fmt:v=>v.toFixed(1)+'x',dim:d})}</div><div class="note">${T('Sorted by inventory $. Red < 2x, amber 2–4x, green > 4x.','Ordenado por inventario $. Rojo < 2x, ámbar 2–4x, verde > 4x.')}</div></div></div>
+  <div class="g2"><div class="card"><h2>${T('Gross margin %','Margen bruto %')}</h2><div class="cw">${hbars(tp.filter(x=>x.gm!=null).sort((a,b)=>b.t3-a.t3).slice(0,14).map(x=>({k:x.k,v:Math.max(0,x.gm)})),{fmt:v=>pc(v),dim:d,col:'#4A8FB8'})}</div></div>
+  <div class="card"><h2>Sell-through 30d</h2><div class="cw">${hbars(tp.filter(x=>x.st30!=null).sort((a,b)=>b.t3-a.t3).slice(0,14).map(x=>({k:x.k,v:x.st30,col:x.st30<.1?'#B03030':x.st30<.25?'#C77700':'#2E7D32'})),{fmt:v=>pc(v),dim:d})}</div></div></div>`;
+}
+function vInv(rows){
+  const d=PD.inv,p=pivot(rows,d),t=total(rows),tiers=pivot(rows,'tier').sort((a,b)=>'ABCDN'.indexOf(a.k)-'ABCDN'.indexOf(b.k)),ds=pivot(rows,'dstat');
+  const cols=[C('k',T(DIMS[d][0],DIMS[d][1])),C('oh',T('On hand $','En mano $'),r=>money(r.oh)),C('av',T('Available $','Disponible $'),r=>money(r.av)),C('tg',T('Target $','Objetivo $'),r=>money(r.tg)),C('hOk',T('Healthy $','Sano $'),r=>money(r.hOk)),C('hExc',T('Above target $','Sobre objetivo $'),r=>money(r.hExc)),C('hSlow',T('Slow movers $','Lentos $'),r=>money(r.hSlow)),C('hDead',T('No sales 3M $','Sin ventas 3M $'),r=>money(r.hDead)),C('hoh',T('% healthy','% sano'),r=>pc(r.hoh)),C('woh','WOH',r=>f1(r.woh)),C('osd',T('Overstock >45d $','Exceso >45d $'),r=>money(r.osd))];
+  const qcols=l=>[C('k',l),C('n',T('SKUs','SKUs'),r=>num(r.n)),C('act',T('Active','Activos'),r=>num(r.act)),C('t3',T('Sales 3M','Ventas 3M'),r=>money(r.t3)),C('ss',T('% of sales','% ventas'),r=>pc(t.t3?r.t3/t.t3:null),{v:r=>t.t3?r.t3/t.t3:0}),C('av',T('Available $','Disponible $'),r=>money(r.av)),C('ai',T('% of inventory','% inventario'),r=>pc(t.av?r.av/t.av:null),{v:r=>t.av?r.av/t.av:0}),C('turns',T('Turns','Rotación'),r=>f1(r.turns)+'x'),C('st30','Sell-thru 30d',r=>pc(r.st30)),C('woh','WOH',r=>f1(r.woh)),C('hoh',T('% healthy','% sano'),r=>pc(r.hoh))];
+  return `${dimBar('inv')}<div class="card"><h2>${T('Inventory: of what?','Inventario: ¿de qué?')}</h2><div class="sub">${T('Every available dollar is classified: <b>Healthy</b> (sells and within target), <b>Above target</b> (sells, but more than the target inventory), <b>Slow mover</b> (flagged by age and weeks on hand) and <b>No sales in 3 months</b>.','Cada dólar disponible se clasifica: <b>Sano</b> (rota y está dentro del objetivo), <b>Sobre objetivo</b> (rota pero excede el inventario objetivo), <b>Lento</b> (por antigüedad y semanas de inventario) y <b>Sin ventas en 3 meses</b>.')}</div>${table('inv',cols,p,{sort:{k:'av',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+  <div class="card"><h2>${T('Health by','Salud por')} ${T(DIMS[d][0],DIMS[d][1]).toLowerCase()}</h2><div class="cw">${hstack(p.filter(x=>x.av>0).sort((a,b)=>b.av-a.av).slice(0,16).map(x=>({k:x.k,p:[x.hOk,x.hExc,x.hSlow,x.hDead]})),HCOL,HLAB(),{dim:d})}</div></div>
+  <div class="g2"><div class="card"><h2>${T('Quality by tier (A / B / C / D)','Calidad por tier (A / B / C / D)')}</h2>${table('tq',qcols('Tier'),tiers,{sort:{k:'k',d:1},total:t,row:r=>setDim('tier',r.k)})}<div class="note">${T('Tier blends sales rank over 30 days (50%), 3 months (30%) and 3-month profit (20%); D = tier C pushed down because stock is far above the ceiling.','El tier mezcla ranking de ventas a 30 días (50%), 3 meses (30%) y utilidad a 3 meses (20%); D = tier C bajado porque el stock excede mucho el techo.')}</div></div>
+  <div class="card"><h2>${T('Quality by status (D)','Calidad por estatus (D)')}</h2>${table('dq',qcols(T('Status (D)','Estatus (D)')),ds,{sort:{k:'av',d:-1},total:t,row:r=>setDim('dstat',r.k)})}</div></div>`;
+}
+function vCount(rows){
+  const d=PD.cnt,p=pivot(rows,d),t=total(rows);
+  const cols=[C('k',T(DIMS[d][0],DIMS[d][1])),C('n',T('SKUs','SKUs'),r=>num(r.n)),C('act',T('Active','Activos'),r=>num(r.act)),C('stk',T('With stock','Con stock'),r=>num(r.stk)),C('sold',T('Sold in 3M','Vendieron 3M'),r=>num(r.sold)),
+   C('top',T('Above peers','Sobre pares'),r=>num(r.top)),C('avg_',T('At peers','En pares'),r=>num(r.avg_)),C('low',T('Below ½ peers','Bajo ½ pares'),r=>num(r.low)),C('nw',T('New','Nuevos'),r=>num(r.nw)),C('nosale',T('No sales 3M','Sin ventas 3M'),r=>num(r.nosale)),
+   C('tA','A',r=>num(r.tA)),C('tB','B',r=>num(r.tB)),C('tC','C',r=>num(r.tC)),C('tD','D',r=>num(r.tD)),
+   C('n80','SKUs = '+S80.cut+'%',r=>`<b>${num(r.n80)}</b>`),C('imp',T('Right-size','Surtido ideal'),r=>`<b>${num(r.imp)}</b>`),C('exc',T('Extra SKUs','SKUs de más'),r=>`<b style="color:${r.exc?'#C77700':'#2E7D32'}">${num(r.exc)}</b>`),C('tailN',T('Extra with stock','De más con stock'),r=>num(r.tailN)),C('tailD',T('$ in the tail','$ en la cola'),r=>money(r.tailD))];
+  const ex=p.filter(x=>x.exc>0).sort((a,b)=>b.exc-a.exc).slice(0,14);
+  return `${dimBar('cnt')}<div class="card"><h2>SKU Count · ${T('how many SKUs do we need?','¿cuántos SKUs necesitamos?')}</h2>
+   <div class="sub"><b>${T('Peers','Pares')}</b>: ${T('each SKU is compared only with its own group (mattresses vs. mattresses), using weekly units. “Above peers” = above the group average; “Below ½” = under half of it.','cada SKU se compara solo con su propio grupo (colchones vs. colchones), con unidades semanales. “Sobre pares” = sobre el promedio del grupo; “Bajo ½” = menos de la mitad.')}<br><b>${T('Right-size','Surtido ideal')}</b>: ${T('the number of SKUs that make','la cantidad de SKUs que generan el')} ${S80.cut}% ${T('of sales, divided by','de las ventas, dividida entre')} ${S80.core}% (${T('if the best','si el mejor')} ${S80.core}% ${T('of the range drives','del surtido genera')} ${S80.cut}%). ${T('Example: 5 mattresses make 80% → about 25 active.','Ejemplo: 5 colchones hacen el 80% → unos 25 activos.')} ${T('Both numbers are in Scenario sliders.','Ambos números están en Escenarios.')}<br><b>${T('Active','Activo')}</b> = ${T('sold in the last 3 months or has stock.','vendió en los últimos 3 meses o tiene stock.')}</div>
+   ${table('cnt',cols,p,{sort:{k:'exc',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+  <div class="g2"><div class="card"><h2>${T('Sales concentration','Concentración de ventas')}</h2><div class="sub">${T('Current selection. The gold marker is the number of SKUs that reach the sales cutoff.','Selección actual. La marca dorada es el número de SKUs que alcanzan el corte de ventas.')}</div>${paretoChart(rows)}</div>
+  <div class="card"><h2>${T('Extra SKUs vs. the right-size','SKUs de más vs. el surtido ideal')}</h2><div class="cw">${hbars(ex.map(x=>({k:x.k,v:x.exc,col:'#C77700'})),{fmt:(v,x)=>num(v)+' / '+num(p.find(q=>q.k===x.k).act)+' '+T('active','activos'),dim:d})}</div></div></div>`;
+}
+function actLists(rows){
+  return [['buy',T('Buy now','Comprar ahora'),rows.filter(o=>o.FM>0).sort((a,b)=>b.FM-a.FM)],['gap',T('A/B without PO','A/B sin OC'),rows.filter(o=>o.gap).sort((a,b)=>b.FM-a.FM)],['cdpo',T('C/D with open PO','C/D con OC abierta'),rows.filter(o=>o.cdpo).sort((a,b)=>b.GR-a.GR)],
+   ['short',T('Run out this month','Se agotan este mes'),rows.filter(o=>o.short).sort((a,b)=>b.FM-a.FM)],['over',T('Overstock','Exceso'),rows.filter(o=>o.osd>0).sort((a,b)=>b.osd-a.osd)],['slow',T('Slow movers','Lentos'),rows.filter(o=>o.slow).sort((a,b)=>b.EC-a.EC)],['dead',T('No sales 3M with stock','Sin ventas 3M con stock'),rows.filter(o=>o.EC>0&&!(o.S>0)).sort((a,b)=>b.EC-a.EC)],['clear',T('Clearance candidates','Candidatos a liquidar'),rows.filter(o=>o.GP==='Yes'||o.GO==='Yes').sort((a,b)=>b.EC-a.EC)]];
 }
 function vActions(rows){
-  const tabs=[['buy',T('Buy now','Comprar ahora'),rows.filter(o=>o.FM>0).sort((a,b)=>b.FM-a.FM)],['short',T('Run out this month','Se agotan este mes'),rows.filter(o=>o.short).sort((a,b)=>b.FM-a.FM)],
-   ['over',T('Overstock','Exceso'),rows.filter(o=>o.osd>0).sort((a,b)=>b.osd-a.osd)],['slow',T('Slow movers','Lentos'),rows.filter(o=>o.slow).sort((a,b)=>b.EC-a.EC)],['clear',T('Clearance candidates','Candidatos a liquidar'),rows.filter(o=>o.GP==='Yes'||o.GO==='Yes').sort((a,b)=>b.EC-a.EC)]];
-  const k=SORT.act||'buy';SORT.act=k;const cur=tabs.find(x=>x[0]===k)||tabs[0];
-  return `<div class="card"><h2>${T('Action lists','Listas de acción')}</h2><div class="tabs">${tabs.map(x=>`<button class="tab ${x[0]===k?'on':''}" data-act="${x[0]}">${x[1]} (${num(x[2].length)})</button>`).join('')}</div>${table('acts_'+k,skuCols(),cur[2],{sort:{k:k==='over'?'EC':k==='slow'?'EC':'FM',d:-1},row:1})}</div>`;
+  const tabs=actLists(rows),k=SORT.act||'buy';SORT.act=k;const cur=tabs.find(x=>x[0]===k)||tabs[0];
+  return `<div class="card"><h2>${T('Action lists','Listas de acción')}</h2><div class="sub">${T('“A/B without PO” = tier A or B, below its coverage target and nothing on order. “C/D with open PO” = low-rank SKUs that still have orders coming.','“A/B sin OC” = tier A o B, bajo su meta de cobertura y sin nada en orden. “C/D con OC abierta” = SKUs de bajo rango que todavía tienen órdenes por llegar.')}</div><div class="tabs">${tabs.map(x=>`<button class="tab ${x[0]===k?'on':''}" data-act="${x[0]}">${x[1]} (${num(x[2].length)})</button>`).join('')}</div>${table('acts_'+k,skuCols(),cur[2],{sort:{k:['over','slow','dead'].includes(k)?'EC':'FM',d:-1},row:skuPop})}</div>`;
 }
-function vSku(rows){return `<div class="card"><h2>SKU</h2><div class="sub">${T('Use the search box on the left. Click a SKU for the full calculation.','Usa la búsqueda a la izquierda. Haz clic en un SKU para ver el cálculo completo.')}</div>${table('sku',skuCols(),rows,{sort:{k:'FM',d:-1},row:1,limit:250})}</div>`}
+function vSku(rows){return `<div class="card"><h2>SKU</h2><div class="sub">${T('Use the search box above. Click a SKU for the full calculation.','Usa la búsqueda de arriba. Haz clic en un SKU para ver el cálculo completo.')}</div>${table('sku',skuCols(),rows,{sort:{k:'FM',d:-1},row:skuPop,limit:250})}</div>`}
 function vLogic(){
-  const p=PRM,d=p.tier.days;
+  const p=merged(),b=BASE0,d=p.tier.days,ro=!SUPER?'disabled':'',keys=Object.keys(p.wois).filter(k=>k).sort();
   return `<div class="card"><h2>${T('How the plan is calculated','Cómo se calcula el plan')}</h2>
   <div class="sub">${T('This engine reproduces the Budget workbook (V13, Nov 2 2026) formula by formula. Checked against the Excel results on 7,991 SKUs: 0 differences, and the N+0 / N+1 / N+2 totals match to the dollar.','Este motor reproduce el libro de Budget (V13, 2 nov 2026) fórmula por fórmula. Verificado contra los resultados de Excel en 7,991 SKUs: 0 diferencias, y los totales N+0 / N+1 / N+2 cuadran al dólar.')}</div>
-  <div class="kv"><div><span>${T('Run date (as of)','Fecha de corrida')}</span><b>${new Date(Date.UTC(1899,11,30)+RES.asof*864e5).toISOString().slice(0,10)}</b></div><div><span>${T('Share of month left','Mes restante')}</span><b>${(RES.pctRem*100).toFixed(0)}%</b></div>
-  <div><span>${T('Growth N+0 / N+1 / N+2','Crecimiento N+0 / N+1 / N+2')}</span><b>${RES.g.map(x=>(x*100).toFixed(1)+'%').join(' / ')}</b></div><div><span>${T('Tier days A/B/C/New','Días tier A/B/C/Nuevo')}</span><b>${[d.A,d.B,d.C,d.N].map(x=>Math.round(x)).join(' / ')}</b></div></div>
-  <div class="note"><b>${T('Corrections applied vs. the workbook','Correcciones aplicadas vs. el libro')}</b></div>
-  <label style="display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px"><input type="checkbox" id="fixgm" ${FIX.gmPoints?'checked':''}><span>${T('High-margin flag: the PPA reports margin in percentage points (12.5 = 12.5%), but the workbook compared it to 0.3, so nearly every SKU over $100 cost was flagged “high margin”. Corrected to 30%.','Bandera de margen alto: PPA reporta el margen en puntos porcentuales (12.5 = 12.5%), pero el libro lo comparaba contra 0.3, por lo que casi todo SKU de más de $100 de costo salía como “margen alto”. Corregido a 30%.')}</span></label>
-  <div class="note"><b>${T('Kept as in the workbook, pending your decision','Se mantiene como en el libro, pendiente de tu decisión')}</b><ul style="margin:6px 0 0 18px;line-height:1.55">
-   <li>${T('Overstock uses a fixed 45 days, while tier coverage is 25–40 days.','El exceso usa 45 días fijos, mientras que la cobertura por tier es de 25–40 días.')}</li>
-   <li>${T('Slow movers compare against the WOI ceiling, while the purchase target uses the WOI average.','Los lentos se comparan contra el techo de WOI, mientras que el objetivo de compra usa el promedio.')}</li>
-   <li>${T('“Early slow mover” flags any SKU over 90 days old with stock, which inflates that class (~1,100 SKUs).','“Lento temprano” marca cualquier SKU de más de 90 días con stock, lo que infla esa clase (~1,100 SKUs).')}</li>
-   <li>${T('The purchase forecast is capped by last-30-day cost of sales.','El pronóstico de compra tiene tope en el costo de ventas de los últimos 30 días.')}</li></ul></div></div>
-  <div class="card"><h3>${T('Weeks-on-hand rules by department','Reglas de semanas de inventario por departamento')}</h3><div class="tw"><table class="t"><thead><tr><th>${T('Department','Departamento')}</th><th>${T('Target','Objetivo')}</th><th>${T('Ceiling','Techo')}</th></tr></thead><tbody>${Object.entries(p.wois).filter(([k])=>k).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,w])=>`<tr><td>${esc(k)}</td><td>${w.avg.toFixed(1)}</td><td>${w.max.toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  <div class="kv"><div><span>${T('Run date (as of)','Fecha de corrida')}</span><b>${new Date(Date.UTC(1899,11,30)+RES.asof*864e5).toISOString().slice(0,10)}</b></div><div><span>${T('Share of month left','Mes restante')}</span><b>${(RES.pctRem*100).toFixed(0)}%</b></div><div><span>${T('Growth N+0 / N+1 / N+2','Crecimiento N+0 / N+1 / N+2')}</span><b>${RES.g.map(x=>(x*100).toFixed(1)+'%').join(' / ')}</b></div></div>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0;font-size:14px"><input type="checkbox" id="fixgm" ${FIX.gmPoints?'checked':''}><span>${T('High-margin flag corrected: the PPA reports margin in points (12.5 = 12.5%) and the workbook compared it to 0.3. Now compared to 30%.','Bandera de margen alto corregida: el PPA reporta el margen en puntos (12.5 = 12.5%) y el libro lo comparaba contra 0.3. Ahora se compara contra 30%.')}</span></label>
+  <div class="note"><b>${T('Kept as in the workbook, pending your decision','Se mantiene como en el libro, pendiente de tu decisión')}</b><ul style="margin:6px 0 0 18px;line-height:1.55"><li>${T('Overstock uses a fixed 45 days while tier coverage is 25–40 days.','El exceso usa 45 días fijos y la cobertura por tier es de 25–40 días.')}</li><li>${T('Slow movers compare to the WOI ceiling; the purchase target uses the average.','Los lentos se comparan contra el techo de WOI; el objetivo de compra usa el promedio.')}</li><li>${T('“Early slow mover” flags any SKU over 90 days old with stock (~1,100 SKUs).','“Lento temprano” marca todo SKU de más de 90 días con stock (~1,100 SKUs).')}</li><li>${T('The purchase forecast is capped by last-30-day cost of sales.','El pronóstico de compra tiene tope en el costo de ventas de los últimos 30 días.')}</li></ul></div></div>
+  <div class="card"><h2>${T('Targets and parameters','Objetivos y parámetros')}</h2><div class="sub">${SUPER?T('Only you can change these. They apply to everyone and to every saved run (the plan is recalculated with them).','Solo tú puedes cambiarlos. Aplican para todos y para todas las corridas guardadas (el plan se recalcula con ellos).'):T('Read only. Targets are set by the Super Admin.','Solo lectura. Los objetivos los define el Super Admin.')}</div>
+  <h3>${T('Tier coverage days','Días de cobertura por tier')}</h3><div class="pe">${['A','B','C','N'].map(k=>`<span>${k==='N'?T('New','Nuevo'):'Tier '+k}</span><input type="number" step="1" min="0" data-day="${k}" value="${Math.round(d[k])}" ${ro}><span style="color:#5f6b7a">${T('workbook','libro')} ${b.tier.days[k]}</span>`).join('')}</div>
+  <h3 style="margin-top:14px">${T('Monthly growth factor % (N+0 follows the run date)','Factor de crecimiento mensual % (N+0 sigue la fecha de corrida)')}</h3><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px 8px;max-width:760px">${MON.map((m,i)=>`<label style="font-size:12px;color:#5f6b7a">${mn(i)}<input type="number" step="0.1" data-gf="${i}" value="${(p.factorMoM[i]*100).toFixed(2)}" ${ro} style="width:100%"></label>`).join('')}</div>
+  <h3 style="margin-top:14px">${T('Weeks on hand by department','Semanas de inventario por departamento')}</h3><div class="tw" style="max-height:420px;max-width:560px"><table class="t"><thead><tr><th>${T('Department','Departamento')}</th><th>${T('Target','Objetivo')}</th><th>${T('Ceiling','Techo')}</th><th>${T('Workbook','Libro')}</th></tr></thead><tbody>${keys.map(k=>`<tr><td>${esc(k)}</td><td><input type="number" step="0.1" min="0" data-wa="${esc(k)}" value="${p.wois[k].avg.toFixed(2)}" ${ro} style="width:80px"></td><td><input type="number" step="0.1" min="0" data-wm="${esc(k)}" value="${p.wois[k].max.toFixed(2)}" ${ro} style="width:80px"></td><td style="color:#5f6b7a">${b.wois[k].avg.toFixed(2)} / ${b.wois[k].max.toFixed(2)}</td></tr>`).join('')}</tbody></table></div>
+  ${SUPER?`<div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="cfgsave">${T('Save targets','Guardar objetivos')}</button><button class="btn ghost" id="cfgreset">${T('Back to workbook values','Volver a los valores del libro')}</button></div><div id="cfgmsg" class="note"></div>`:''}</div>`;
+}
+function bindLogic(){
+  const fg=$('fixgm');if(fg)fg.onchange=()=>{FIX.gmPoints=fg.checked;compute();renderBody()};
+  const sv=$('cfgsave');if(!sv)return;
+  sv.onclick=async()=>{
+    const cfg={wois:{},days:{},factorMoM:[]};
+    document.querySelectorAll('[data-day]').forEach(i=>cfg.days[i.dataset.day]=+i.value);
+    for(let i=0;i<12;i++)cfg.factorMoM.push(+document.querySelector(`[data-gf="${i}"]`).value/100);
+    document.querySelectorAll('[data-wa]').forEach(i=>{const k=i.dataset.wa;cfg.wois[k]={avg:+i.value,max:+[...document.querySelectorAll('[data-wm]')].find(x=>x.dataset.wm===k).value}});
+    $('cfgmsg').textContent=T('Saving…','Guardando…');
+    try{const r=await DH.rpc('budget_cfg_set',{p_cfg:cfg});if(!r||r.error)throw new Error(r&&r.error||'save');CFG=cfg;compute();renderBody();$('cfgmsg').textContent=T('Saved. The plan was recalculated.','Guardado. El plan se recalculó.')}
+    catch(e){$('cfgmsg').textContent=T('Could not save: ','No se pudo guardar: ')+e.message}
+  };
+  $('cfgreset').onclick=async()=>{if(!confirm(T('Go back to the workbook values for everyone?','¿Volver a los valores del libro para todos?')))return;try{await DH.rpc('budget_cfg_set',{p_cfg:{}});CFG={};compute();renderBody()}catch(e){$('cfgmsg').textContent=e.message}};
 }
 function vLoad(){
-  return `<div class="card"><h2>${T('Load a new run','Cargar una corrida nueva')}</h2><div class="sub">${T('Upload the two PPA exports from the same day. Nothing is saved until you press Save. Each run is kept as its own snapshot, so weekly or monthly loads both work.','Sube los dos reportes PPA del mismo día. No se guarda nada hasta que presiones Guardar. Cada corrida se guarda como snapshot, así que funciona semanal o mensual.')}</div>
-  <label class="lab">PPA L3M (${T('last 3 months','últimos 3 meses')})</label><input type="file" id="f3" accept=".csv,.CSV,text/csv">
-  <label class="lab">PPA L30D (${T('last 30 days','últimos 30 días')})</label><input type="file" id="f30" accept=".csv,.CSV,text/csv">
+  return `<div class="card"><h2>${T('Load a new run','Cargar una corrida nueva')}</h2><div class="sub">${T('Upload the two PPA exports from the same day. Nothing is saved until you press Save. Each run is kept as its own snapshot.','Sube los dos reportes PPA del mismo día. No se guarda nada hasta que presiones Guardar. Cada corrida se guarda como snapshot.')}</div>
+  <label class="lab">PPA L3M (${T('last 3 months','últimos 3 meses')})</label><input type="file" id="f3" accept=".csv,.CSV,text/csv"><label class="lab">PPA L30D (${T('last 30 days','últimos 30 días')})</label><input type="file" id="f30" accept=".csv,.CSV,text/csv">
   <div style="margin-top:12px"><button class="btn" id="prep">${T('Read and calculate','Leer y calcular')}</button></div><div id="prepOut" class="note"></div></div>
-  <div class="card"><h3>${T('Saved runs','Corridas guardadas')}</h3>${RUNS.length?`<div class="tw"><table class="t"><thead><tr><th>${T('Run date','Fecha')}</th><th>${T('Label','Etiqueta')}</th><th>SKUs</th><th>N+0</th><th>N+1</th><th>N+2</th><th></th></tr></thead><tbody>${RUNS.map(r=>`<tr><td>${esc(r.run_date)}</td><td class="tx">${esc(r.label||'')}</td><td>${num(r.n_rows)}</td><td>${r.summary?money(r.summary.b0):''}</td><td>${r.summary?money(r.summary.b1):''}</td><td>${r.summary?money(r.summary.b2):''}</td><td><button class="btn ghost" data-open="${r.id}">${T('Open','Abrir')}</button> <button class="btn ghost" data-del="${r.id}">${T('Delete','Borrar')}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="note">'+T('No runs saved yet.','Aún no hay corridas guardadas.')+'</div>'}</div>`;
+  <div class="card"><h3>${T('Saved runs','Corridas guardadas')}</h3>${RUNS.length?`<div class="tw"><table class="t"><thead><tr><th>${T('Run date','Fecha')}</th><th>${T('Label','Etiqueta')}</th><th>SKUs</th><th>N+0</th><th>N+1</th><th>N+2</th><th></th></tr></thead><tbody>${RUNS.map(r=>`<tr><td>${esc(r.run_date)}</td><td class="tx">${esc(r.label||'')}</td><td>${num(r.n_rows)}</td><td>${r.summary?money(r.summary.b0):''}</td><td>${r.summary?money(r.summary.b1):''}</td><td>${r.summary?money(r.summary.b2):''}</td><td><button class="btn ghost sm" data-open="${r.id}">${T('Open','Abrir')}</button> <button class="btn ghost sm" data-del="${r.id}">${T('Delete','Borrar')}</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="note">'+T('No runs saved yet.','Aún no hay corridas guardadas.')+'</div>'}</div>`;
 }
 function bindLoad(){
   const rd=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsArrayBuffer(f)});
@@ -292,30 +454,29 @@ function bindLoad(){
       PREP=BE.prepareInputs(dec(await rd(a)),dec(await rd(b)));
       const noRd=!BE.parseRunDate(PREP.runtext);
       if(noRd){const t=new Date();PREP.runtext='Run Date: '+String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0')+'/'+t.getFullYear()}
-      const r=BE.runEngine(PREP,BASE,{fix:FIX}),mp=r.rows.filter(x=>x.GV==='MAIN_PRODUCT'),s=c=>mp.reduce((q,x)=>q+(+x[c]||0),0);
+      const P=params(),r=BE.runEngine(PREP,P,{fix:FIX}),mp=r.rows.filter(x=>x.GV==='MAIN_PRODUCT'),s=c=>mp.reduce((q,x)=>q+(+x[c]||0),0);
       const rd_=new Date(Date.UTC(1899,11,30)+r.asof*864e5).toISOString().slice(0,10);
       PREP.sum={b0:Math.round(s('FM')),b1:Math.round(s('FP')),b2:Math.round(s('FS'))};PREP.rd=rd_;
       o.innerHTML=`<div style="color:var(--ink);font-size:14px;line-height:1.6"><b>${T('Run date','Fecha de corrida')}: ${rd_}</b> · ${num(PREP.l3m.length)} SKUs · ${T('Main product buy','Compra producto principal')}: N+0 ${money(PREP.sum.b0)} · N+1 ${money(PREP.sum.b1)} · N+2 ${money(PREP.sum.b2)}</div>
-       ${noRd?`<div class="err" style="margin:8px 0">${T('The file has no “Run Date” line (the top rows were removed). Pick the day the report was run:','El archivo no trae la línea “Run Date” (se quitaron las filas de arriba). Elige el día en que se corrió el reporte:')} <input type="date" id="prd" value="${rd_}" style="width:auto;margin-left:6px"></div>`:''}
+       ${noRd?`<div class="err" style="margin:8px 0">${T('The file has no “Run Date” line (the top rows were removed). Pick the day the report was run:','El archivo no trae la línea “Run Date” (se quitaron las filas de arriba). Elige el día en que se corrió el reporte:')} <input type="date" id="prd" value="${rd_}" style="margin-left:6px"></div>`:''}
        ${PREP.warn.filter(w=>!/Run date not found/.test(w)).map(w=>`<div class="err" style="margin:8px 0">${esc(w)}</div>`).join('')}
-       <label class="lab">${T('Label (optional)','Etiqueta (opcional)')}</label><input type="text" id="plabel" placeholder="${T('e.g. Weekly run','p. ej. Corrida semanal')}">
-       <div style="margin-top:10px"><button class="btn" id="psave">${T('Save this run','Guardar esta corrida')}</button></div>`;
-      if(noRd)$('prd').onchange=e=>{const v=e.target.value;if(!v)return;PREP.rd=v;PREP.runtext='Run Date: '+v.slice(5,7)+'/'+v.slice(8,10)+'/'+v.slice(0,4);const r3=BE.runEngine(PREP,BASE,{fix:FIX}),m3=r3.rows.filter(x=>x.GV==='MAIN_PRODUCT'),q=c=>Math.round(m3.reduce((a,x)=>a+(+x[c]||0),0));PREP.sum={b0:q('FM'),b1:q('FP'),b2:q('FS')}};
+       <label class="lab">${T('Label (optional)','Etiqueta (opcional)')}</label><input type="text" id="plabel" placeholder="${T('e.g. Weekly run','p. ej. Corrida semanal')}"><div style="margin-top:10px"><button class="btn" id="psave">${T('Save this run','Guardar esta corrida')}</button></div>`;
+      if(noRd)$('prd').onchange=e=>{const v=e.target.value;if(!v)return;PREP.rd=v;PREP.runtext='Run Date: '+v.slice(5,7)+'/'+v.slice(8,10)+'/'+v.slice(0,4);const r3=BE.runEngine(PREP,P,{fix:FIX}),m3=r3.rows.filter(x=>x.GV==='MAIN_PRODUCT'),q=c=>Math.round(m3.reduce((a,x)=>a+(+x[c]||0),0));PREP.sum={b0:q('FM'),b1:q('FP'),b2:q('FS')}};
       $('psave').onclick=async()=>{
         $('psave').disabled=true;$('psave').textContent=T('Saving…','Guardando…');
         try{const r2=await DH.rpc('budget_run_save',{p_run_date:PREP.rd,p_label:$('plabel').value||null,p_summary:PREP.sum,p_payload:BE.compact(PREP)});
-          if(!r2||r2.error)throw new Error(r2&&r2.error||'save');await loadRuns();await openRun(r2.id);VIEW='dash';render()}
+          if(!r2||r2.error)throw new Error(r2&&r2.error||'save');const a2=await DH.rpc('budget_runs_list',{});RUNS=a2.runs||[];await openRun(r2.id);VIEW='dash';render()}
         catch(e){$('psave').disabled=false;$('psave').textContent=T('Save this run','Guardar esta corrida');o.insertAdjacentHTML('beforeend','<div class="err">'+T('Could not save. ','No se pudo guardar. ')+esc(e.message)+'</div>')}};
     }catch(e){o.innerHTML='<div class="err">'+esc(e.message)+'</div>'}
   };
   document.querySelectorAll('[data-open]').forEach(b=>b.onclick=async()=>{try{await openRun(b.dataset.open);VIEW='dash';render()}catch(e){show(e.message)}});
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(T('Delete this saved run? This cannot be undone.','¿Borrar esta corrida guardada? No se puede deshacer.')))return;await DH.rpc('budget_run_delete',{p_id:b.dataset.del});await loadRuns();if(CUR&&CUR.id===b.dataset.del){CUR=null;if(RUNS.length)await openRun(RUNS[0].id)}render()});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{if(!confirm(T('Delete this saved run? This cannot be undone.','¿Borrar esta corrida guardada? No se puede deshacer.')))return;await DH.rpc('budget_run_delete',{p_id:b.dataset.del});const a2=await DH.rpc('budget_runs_list',{});RUNS=a2.runs||[];if(CUR&&CUR.id===b.dataset.del){CUR=null;if(RUNS.length)await openRun(RUNS[0].id)}render()});
 }
 function skuPop(o){
-  const rows=[[T('Description','Descripción'),o.desc],['SKU',o.A],[T('Vendor','Proveedor'),o.vendor],[T('Dept / group','Depto / grupo'),o.dept+' / '+(o.group||'—')],[T('Type','Tipo'),T(TYPES[o.GV][0],TYPES[o.GV][1])],
-   ['Tier (ABC → '+T('adjusted','ajustado')+')',o.EL+' → '+o.EM],[T('Velocity vs group','Velocidad vs grupo'),o.EN],[T('Age (days)','Edad (días)'),o.age],[T('Days since last sale','Días desde última venta'),o.lastSold],
-   [T('Unit cost','Costo unitario'),money(o.BR)],[T('Available / on hand','Disponible / en mano'),num(o.DG)+' / '+num(o.CW)],[T('Weekly units (3 mo)','Unidades/sem (3 m)'),(+o.DX).toFixed(2)],[T('Daily units (30 d)','Unidades/día (30 d)'),(+o.DV).toFixed(2)],
-   ['WOH / '+T('ceiling','techo'),f1(o.FY)+' / '+f1(o.FZ)],[T('Coverage target (units)','Meta de cobertura (unid.)'),o.ET===''?'—':(+o.ET).toFixed(1)],[T('On order this month','En orden este mes'),num(o.CC)],
+  const rows=[[T('Description','Descripción'),o.desc],['SKU',o.A],[T('Vendor','Proveedor'),o.vendor],[T('Dept / group','Depto / grupo'),o.dept+' / '+(o.group||'—')],[T('Type','Tipo'),T(TYPES[o.GV][0],TYPES[o.GV][1])],[T('Status (D)','Estatus (D)'),o.D||'—'],
+   ['Tier (ABC → '+T('adjusted','ajustado')+')',o.EL+' → '+o.EM],[T('Velocity vs peers','Velocidad vs pares'),o.EN],[T('Age (days)','Edad (días)'),o.age],[T('Days since last sale','Días desde última venta'),o.lastSold],
+   [T('Unit cost','Costo unitario'),money(o.BR)],[T('Available / on hand','Disponible / en mano'),num(o.DG)+' / '+num(o.CW)],[T('On order (units)','En orden (unid.)'),num(o.poU)],[T('Weekly units (3 mo)','Unidades/sem (3 m)'),(+o.DX).toFixed(2)],[T('Daily units (30 d)','Unidades/día (30 d)'),(+o.DV).toFixed(2)],
+   ['WOH / '+T('ceiling','techo'),f1(o.FY)+' / '+f1(o.FZ)],[T('Coverage target (units)','Meta de cobertura (unid.)'),o.ET===''?'—':(+o.ET).toFixed(1)],
    [T('Buy N+0 / N+1 / N+2','Compra N+0 / N+1 / N+2'),money(o.FM)+' / '+money(o.FP)+' / '+money(o.FS)],[T('Projected COGS N+0..N+2','COGS proyectado N+0..N+2'),money(o.FH)+' / '+money(o.FI)+' / '+money(o.FJ)],
    [T('Target inventory $','Inventario objetivo $'),money(o.GA)],[T('Slow-mover class','Clase de lento'),o.GD],[T('Action','Acción'),o.GE],['PPR '+T('rank','rank'),'#'+o.GT]];
   $('pop').innerHTML=`<div class="box"><div style="display:flex;justify-content:space-between;gap:10px"><h2 style="font:700 18px Georgia,serif;color:var(--navy)">${esc(o.A)}</h2><button class="btn ghost" id="pc">${T('Close','Cerrar')}</button></div><div class="kv" style="margin-top:10px">${rows.map(r=>`<div><span>${esc(r[0])}</span><b style="text-align:right">${esc(r[1])}</b></div>`).join('')}</div></div>`;
@@ -323,49 +484,39 @@ function skuPop(o){
 }
 
 /* ---------- shell ---------- */
-const TABS=()=>[['dash','DASH'],['dept',T('Departments','Departamentos')],['actions',T('Actions','Acciones')],['vendor',T('Vendors','Proveedores')],['groups',T('Groups','Grupos')],['tiers','Tiers'],['sku','SKU'],['logic',T('Logic','Lógica')]].concat(SUPER?[['load',T('Load data','Cargar datos')]]:[]);
-function renderBody(){
-  const m=$('main');if(!CUR&&VIEW!=='load'){return}
+const TABS=()=>[['dash','DASH'],['budget','Budget N+0/1/2'],['n0',T('N+0 quick','N+0 rápido')],['perf',T('Performance','Desempeño')],['inv',T('Inventory','Inventario')],['cnt','SKU Count'],['actions',T('Actions','Acciones')],['sku','SKU'],['logic',T('Logic & targets','Lógica y objetivos')]].concat(SUPER?[['load',T('Load data','Cargar datos')]]:[]);
+function renderBody(keepScroll){
+  const m=$('main');if(!CUR&&VIEW!=='load')return;
+  BIND={};const y=window.scrollY;
   const rows=VIEW==='load'?[]:sel();let h='';
-  const rd=CUR?CUR.run_date:'';
-  const filt=[];if(F.types.length&&F.types.length<3)filt.push(F.types.map(k=>T(TYPES[k][0],TYPES[k][1])).join(', '));if(F.tiers.length)filt.push('Tier '+F.tiers.join('/'));if(F.buyers.length)filt.push(F.buyers.join(', '));if(F.depts.length)filt.push(F.depts.join(', '));if(F.vendor)filt.push(F.vendor);
-  const wi=(WI.g||WI.woi!==100||WI.days!==100)?`<div class="wi">⚠️ <b>${T('What-if scenario active','Escenario activo')}</b> — ${T('numbers differ from the saved plan.','las cifras difieren del plan guardado.')} <button class="btn ghost" id="wreset2">${T('Back to the saved plan','Volver al plan guardado')}</button></div>`:'';
+  const wi=(WI.g||WI.woi!==100||WI.days!==100)?`<div class="wi">⚠️ <b>${T('What-if scenario active','Escenario activo')}</b> — ${T('numbers differ from the saved plan.','las cifras difieren del plan guardado.')} <button class="btn ghost sm" id="wreset2">${T('Back to the saved plan','Volver al plan guardado')}</button></div>`:'';
   h+=`<div class="tabs">${TABS().map(t=>`<button class="tab ${t[0]===VIEW?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>${wi}`;
-  if(VIEW!=='load'&&VIEW!=='logic')h+=`<div class="note" style="margin:-4px 0 12px">${T('Showing','Mostrando')} <b>${num(rows.length)}</b> ${T('of','de')} ${num(ROWS.length)} SKUs${filt.length?' · '+esc(filt.join(' · ')):''}</div>`;
-  if(VIEW==='dash')h+=vDash(rows);else if(VIEW==='dept')h+=vDept(rows);else if(VIEW==='actions')h+=vActions(rows);else if(VIEW==='vendor')h+=vVendor(rows);else if(VIEW==='groups')h+=vGroup(rows);
-  else if(VIEW==='tiers')h+=vTier(rows);else if(VIEW==='sku')h+=vSku(rows);else if(VIEW==='logic')h+=vLogic();else if(VIEW==='load')h+=vLoad();
+  const c=$('cnt');if(c)c.textContent=VIEW==='load'||VIEW==='logic'?'':T('Showing','Mostrando')+' '+num(rows.length)+' / '+num(ROWS.length)+' SKUs';
+  const V={dash:vDash,budget:vBudget,n0:vN0,perf:vPerf,inv:vInv,cnt:vCount,actions:vActions,sku:vSku}[VIEW];
+  h+=VIEW==='logic'?vLogic():VIEW==='load'?vLoad():V(rows);
   m.innerHTML=h;
-  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;renderBody()});
-  const w2=$('wreset2');if(w2)w2.onclick=()=>{WI.g=0;WI.woi=100;WI.days=100;compute();render()};
-  m.querySelectorAll('.wd').forEach(g=>g.onclick=()=>{F.depts=[g.dataset.k];render()});
-  m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SORT.act=b.dataset.act;renderBody()});
-  const fg=$('fixgm');if(fg)fg.onchange=()=>{FIX.gmPoints=fg.checked;compute();renderBody()};
-  if(VIEW==='dept'){const a=agg(rows,o=>o.dept);bindTable('dept',aggCols(''),a,{row:r=>{F.depts=[r.k];VIEW='dash';render()}})}
-  if(VIEW==='vendor'){const a=agg(rows,o=>o.vendor);bindTable('vend',aggCols(''),a,{row:r=>{F.vendor=r.k;VIEW='actions';render()}})}
-  if(VIEW==='groups')bindTable('grp',aggCols(''),agg(rows,o=>o.group||o.dept));
-  if(VIEW==='tiers'){bindTable('tier',aggCols(''),agg(rows,o=>o.EM));bindTable('sub',aggCols(''),agg(rows,o=>o.EN))}
-  if(VIEW==='actions'){const k=SORT.act||'buy',lists={buy:rows.filter(o=>o.FM>0),short:rows.filter(o=>o.short),over:rows.filter(o=>o.osd>0),slow:rows.filter(o=>o.slow),clear:rows.filter(o=>o.GP==='Yes'||o.GO==='Yes')};bindTable('acts_'+k,skuCols(),lists[k],{row:skuPop})}
-  if(VIEW==='sku')bindTable('sku',skuCols(),rows,{row:skuPop,limit:250});
+  m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;renderBody();window.scrollTo(0,0)});
+  m.querySelectorAll('[data-pd]').forEach(b=>b.onclick=()=>{PD[b.dataset.pd]=b.dataset.v;renderBody(true)});
+  const w2=$('wreset2');if(w2)w2.onclick=()=>$('wreset').click();
+  m.querySelectorAll('.ck').forEach(g=>g.onclick=()=>setDim(g.dataset.d,g.dataset.k));
+  m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SORT.act=b.dataset.act;renderBody(true)});
+  bindTables();
+  if(VIEW==='logic')bindLogic();
   if(VIEW==='load')bindLoad();
+  if(keepScroll)window.scrollTo(0,y);
 }
 function render(){
-  const rd=CUR?CUR.run_date:'';
-  $('hs').textContent=CUR?(T('Run date','Fecha de corrida')+' '+rd+(CUR.label?' · '+CUR.label:'')+' · '+num(ROWS.length)+' SKUs'):'';
-  const sel_=RUNS.length>1?`<div class="card"><label class="lab" style="margin-top:0">${T('Saved run','Corrida guardada')}</label><select id="runsel">${RUNS.map(r=>`<option value="${r.id}" ${CUR&&CUR.id===r.id?'selected':''}>${esc(r.run_date)}${r.label?' · '+esc(r.label):''}</option>`).join('')}</select></div>`:'';
-  $('side').innerHTML=(CUR?sel_+sideHtml():'');
-  if(CUR){bindSide();const rs=$('runsel');if(rs)rs.onchange=async()=>{await openRun(rs.value);render()}}
-  renderBody();
-  $('side').classList.toggle('hide',!CUR);
+  $('hs').textContent=CUR?(T('Run date','Fecha de corrida')+' '+CUR.run_date+(CUR.label?' · '+CUR.label:'')+' · '+num(ROWS.length)+' SKUs'):'';
+  if(CUR){$('bar').classList.remove('hide');renderBar(false)}else $('bar').classList.add('hide');
+  $('main').classList.remove('hide');renderBody();
 }
 (async function(){
   if(!DH.token()){location.href='index.html';return}
   $('h1').textContent='🧮 '+T('Budget & Replenishment','Presupuesto y reposición');
-  try{await Promise.all([loadParams(),loadRuns()])}catch(e){show(String(e.message)==='forbidden'?T('You do not have access to this report.','No tienes acceso a este reporte.'):T('Could not load the report. Try again.','No se pudo cargar el reporte. Intenta de nuevo.'));return}
-  $('wrap').classList.remove('hide');
-  const fb=document.createElement('button');fb.id='fbtn';fb.className='btn ghost';fb.textContent=T('Filters & scenarios','Filtros y escenarios');fb.onclick=()=>$('side').classList.toggle('closed');$('wrap').insertBefore(fb,$('side'));
+  try{await loadAll()}catch(e){show(String(e.message)==='forbidden'?T('You do not have access to this report.','No tienes acceso a este reporte.'):T('Could not load the report. Try again.','No se pudo cargar el reporte. Intenta de nuevo.'));return}
   if(RUNS.length){try{await openRun(RUNS[0].id)}catch(e){show(T('Could not open the latest run.','No se pudo abrir la última corrida.'));return}}
   else if(SUPER)VIEW='load';
-  else{$('main').innerHTML='<div class="card">'+T('No data loaded yet.','Aún no hay datos cargados.')+'</div>';return}
+  else{$('main').classList.remove('hide');$('main').innerHTML='<div class="card">'+T('No data loaded yet.','Aún no hay datos cargados.')+'</div>';return}
   render();
 })();
 </script>

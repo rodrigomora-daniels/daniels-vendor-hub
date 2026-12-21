@@ -84,7 +84,7 @@
       const M = blank(l[C.M]) ? '' : String(l[C.M]);
       const key = String(l[C.A]);
       o.A = l[C.A]; o.buyer = blank(l[CI('C')]) ? '' : String(l[CI('C')]); o.dept = blank(l[C.E]) ? '' : String(l[C.E]); o.group = blank(l[C.G]) ? '' : String(l[C.G]); o.vendor = blank(l[CI('I')]) ? '' : String(l[CI('I')]); o.desc = (blank(l[C.P]) ? '' : String(l[C.P])) + (blank(l[C.Q]) ? '' : ' ' + String(l[C.Q])); o.D = M;
-      o.S = S; o.T = T; o.U = U; o.V = V; o.BR = BR; o.CW = CW; o.DG = DG; o.DX = DX; o.DV = DV; o.DW = DW; o.DL = DL; o.DO = DO; o.CC = CC; o.CE = CE; o.CG = CG; o.CQ = CQ; o.age = BO ? Math.round(asof - BO) : null; o.lastSold = BX ? Math.round(asof - BX) : null;
+      o.S = S; o.T = T; o.U = U; o.V = V; o.BR = BR; o.CW = CW; o.DG = DG; o.DX = DX; o.DV = DV; o.DW = DW; o.DL = DL; o.DO = DO; o.CC = CC; o.CE = CE; o.CG = CG; o.CA = CA; o.CI = CIq; o.CK = CK; o.CM = CM; o.CQ = CQ; o.age = BO ? Math.round(asof - BO) : null; o.lastSold = BX ? Math.round(asof - BX) : null;
       o.EC = DG * BR; o.ED = CW - DH; o.EE = o.ED * BR; o.EF = CC + CE + CG + CIq + CK + CM + num(l[C.CO]);
       // EG New
       const age = asof - BO;
