@@ -290,13 +290,17 @@ function bindLoad(){
     o.textContent=T('Reading…','Leyendo…');
     try{
       PREP=BE.prepareInputs(dec(await rd(a)),dec(await rd(b)));
+      const noRd=!BE.parseRunDate(PREP.runtext);
+      if(noRd){const t=new Date();PREP.runtext='Run Date: '+String(t.getMonth()+1).padStart(2,'0')+'/'+String(t.getDate()).padStart(2,'0')+'/'+t.getFullYear()}
       const r=BE.runEngine(PREP,BASE,{fix:FIX}),mp=r.rows.filter(x=>x.GV==='MAIN_PRODUCT'),s=c=>mp.reduce((q,x)=>q+(+x[c]||0),0);
       const rd_=new Date(Date.UTC(1899,11,30)+r.asof*864e5).toISOString().slice(0,10);
       PREP.sum={b0:Math.round(s('FM')),b1:Math.round(s('FP')),b2:Math.round(s('FS'))};PREP.rd=rd_;
       o.innerHTML=`<div style="color:var(--ink);font-size:14px;line-height:1.6"><b>${T('Run date','Fecha de corrida')}: ${rd_}</b> · ${num(PREP.l3m.length)} SKUs · ${T('Main product buy','Compra producto principal')}: N+0 ${money(PREP.sum.b0)} · N+1 ${money(PREP.sum.b1)} · N+2 ${money(PREP.sum.b2)}</div>
-       ${PREP.warn.map(w=>`<div class="err" style="margin:8px 0">${esc(w)}</div>`).join('')}
+       ${noRd?`<div class="err" style="margin:8px 0">${T('The file has no “Run Date” line (the top rows were removed). Pick the day the report was run:','El archivo no trae la línea “Run Date” (se quitaron las filas de arriba). Elige el día en que se corrió el reporte:')} <input type="date" id="prd" value="${rd_}" style="width:auto;margin-left:6px"></div>`:''}
+       ${PREP.warn.filter(w=>!/Run date not found/.test(w)).map(w=>`<div class="err" style="margin:8px 0">${esc(w)}</div>`).join('')}
        <label class="lab">${T('Label (optional)','Etiqueta (opcional)')}</label><input type="text" id="plabel" placeholder="${T('e.g. Weekly run','p. ej. Corrida semanal')}">
        <div style="margin-top:10px"><button class="btn" id="psave">${T('Save this run','Guardar esta corrida')}</button></div>`;
+      if(noRd)$('prd').onchange=e=>{const v=e.target.value;if(!v)return;PREP.rd=v;PREP.runtext='Run Date: '+v.slice(5,7)+'/'+v.slice(8,10)+'/'+v.slice(0,4);const r3=BE.runEngine(PREP,BASE,{fix:FIX}),m3=r3.rows.filter(x=>x.GV==='MAIN_PRODUCT'),q=c=>Math.round(m3.reduce((a,x)=>a+(+x[c]||0),0));PREP.sum={b0:q('FM'),b1:q('FP'),b2:q('FS')}};
       $('psave').onclick=async()=>{
         $('psave').disabled=true;$('psave').textContent=T('Saving…','Guardando…');
         try{const r2=await DH.rpc('budget_run_save',{p_run_date:PREP.rd,p_label:$('plabel').value||null,p_summary:PREP.sum,p_payload:BE.compact(PREP)});
