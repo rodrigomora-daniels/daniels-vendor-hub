@@ -67,6 +67,7 @@
     'ventas_dept.html': [['Pick the period and the comparison; each department shows against the same period before.', 'Elige el periodo y la comparación; cada departamento se compara con el mismo periodo anterior.'],
       ['Tap a department to see the detail. View-only.', 'Toca un departamento para ver el detalle. Solo lectura.']],
     'ventas_dia_semana.html': [['Shows sales by day of the week so you can see which days are strongest. Pick the period at the top.', 'Muestra ventas por día de la semana para ver los días más fuertes. Elige el periodo arriba.']],
+    'budget.html': [['Plan of what to buy this month and the next two, with weeks on hand by department. Use the filters and sliders on the left.', 'Plan de qué comprar este mes y los dos siguientes, con semanas de inventario por departamento. Usa los filtros y sliders de la izquierda.']],
     'ventas_meta.html': [['Shows sales against the goal for each seller. Pick the store or period at the top.', 'Muestra las ventas contra la meta de cada vendedor. Elige la tienda o el periodo arriba.']],
     'pagos.html': [['Shows sales by payment method for the week. Change the week at the top. View-only.', 'Muestra ventas por método de pago de la semana. Cambia la semana arriba. Solo lectura.']],
     'topskus.html': [['The 10 best-selling items for the period. Change the period or store at the top.', 'Los 10 artículos más vendidos del periodo. Cambia el periodo o la tienda arriba.']],
