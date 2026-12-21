@@ -125,7 +125,7 @@ const HLAB=()=>[T('Healthy','Sano'),T('Above target','Sobre objetivo'),T('Slow m
 let RUNS=[],SUPER=false,CUR=null,INP=null,PRM=null,BASE0=null,CFG={},RES=null,ROWS=[],VIEW='dash',PREP=null,tmr=null,BIND={};
 let F={types:['MAIN_PRODUCT'],tiers:[],dstat:[],depts:[],groups:[],vendors:[],buyers:[],q:''};
 const WI={g:0,woi:100,days:100}; const FIX={gmPoints:true}; const S80={cut:80,core:20};
-const PD={budget:'dept',perf:'dept',inv:'dept',cnt:'dept'}; let SORT={};
+const PD={budget:'dept',perf:'dept',inv:'dept',cnt:'dept',turns:'dept',fc:'dept'}; let SORT={};
 function show(msg){$('err').textContent=msg;$('err').classList.remove('hide')}
 
 /* ---------- params ---------- */
@@ -168,7 +168,7 @@ function sel(){
 }
 
 /* ---------- pivot / metrics ---------- */
-function newAgg(k){return{k,n:0,act:0,stk:0,sold:0,top:0,avg_:0,low:0,nw:0,nosale:0,tA:0,tB:0,tC:0,tD:0,tN:0,t3:0,u3:0,q3:0,oh:0,av:0,tg:0,wk:0,wmax:0,b0:0,b1:0,b2:0,h0:0,h1:0,h2:0,fk:0,need:0,p0:0,p1:0,p2:0,po:0,sh:0,gap:0,gapb:0,cdpo:0,cdpoD:0,nbuy:0,osd:0,hOk:0,hExc:0,hSlow:0,hDead:0,cogsY:0,s30n:0,s30d:0,s3n:0,s3d:0,topSales:0,L:[]}}
+function newAgg(k){return{k,n:0,act:0,stk:0,sold:0,top:0,avg_:0,low:0,nw:0,nosale:0,tA:0,tB:0,tC:0,tD:0,tN:0,t3:0,u3:0,q3:0,oh:0,av:0,tg:0,wk:0,wmax:0,b0:0,b1:0,b2:0,h0:0,h1:0,h2:0,fk:0,need:0,p0:0,p1:0,p2:0,po:0,sh:0,gap:0,gapb:0,cdpo:0,cdpoD:0,nbuy:0,osd:0,hOk:0,hExc:0,hSlow:0,hDead:0,cogsY:0,s30n:0,s30d:0,s3n:0,s3d:0,topSales:0,po0:0,po1:0,po2:0,L:[]}}
 function addAgg(a,o){
   a.n++;if(o.active)a.act++;if(o.DG>0)a.stk++;if(o.S>0)a.sold++;
   if(o.EN==='Top'){a.top++;a.topSales+=Math.max(0,o.T)}else if(o.EN==='Average')a.avg_++;else if(o.EN==='Low')a.low++;else if(o.EN==='New')a.nw++;
@@ -176,7 +176,7 @@ function addAgg(a,o){
   a.t3+=o.T;a.u3+=o.U;a.q3+=o.S;a.oh+=o.CQ;a.av+=o.EC;a.tg+=o.GA;a.wk+=o.wk;a.wmax+=o.FZ*o.wk;
   a.b0+=o.FM;a.b1+=o.FP;a.b2+=o.FS;a.h0+=o.FH;a.h1+=o.FI;a.h2+=o.FJ;a.fk+=o.FK;a.need+=o.FH*RES.pctRem;a.p0+=o.FT;a.p1+=o.FU;a.p2+=o.FV;a.po+=o.GR;
   if(o.FM>0)a.nbuy++;if(o.short)a.sh++;if(o.gap){a.gap++;a.gapb+=o.FM}if(o.cdpo){a.cdpo++;a.cdpoD+=o.GR}
-  a.osd+=o.osd;
+  a.osd+=o.osd;a.po0+=(+o.CC||0)*o.BR;a.po1+=(+o.CE||0)*o.BR;a.po2+=(+o.CG||0)*o.BR;
   if(o.EC>0){if(!(o.S>0))a.hDead+=o.EC;else if(o.slow)a.hSlow+=o.EC;else{const ex=Math.max(0,o.EC-o.GA);a.hExc+=ex;a.hOk+=o.EC-ex}}
   a.cogsY+=Math.max(0,o.GW);
   a.s30n+=o.DV*30*o.BR;a.s30d+=(o.DV*30+Math.max(0,o.DG))*o.BR;a.s3n+=Math.max(0,o.S)*o.BR;a.s3d+=(Math.max(0,o.S)+Math.max(0,o.DG))*o.BR;
@@ -186,6 +186,9 @@ function finAgg(a){
   a.woh=a.wk?a.av/a.wk:null;a.wt=a.wk?a.tg/a.wk:null;a.wm=a.wk?a.wmax/a.wk:null;
   a.gm=a.t3>0?a.u3/a.t3:null;a.turns=a.oh>0?a.cogsY/a.oh:null;a.st30=a.s30d?a.s30n/a.s30d:null;a.st3=a.s3d?a.s3n/a.s3d:null;
   a.hoh=a.av>0?a.hOk/a.av:null;a.bt=a.b0+a.b1+a.b2;a.spa=a.act?a.t3/a.act:null;
+  a.e0=a.av+a.po0+a.b0-a.need;a.e1=a.e0+a.po1+a.b1-a.h1;a.e2=a.e1+a.po2+a.b2-a.h2;
+  const w=x=>x/4.345;a.pw0=a.h1>0?a.e0/w(a.h1):null;a.pw1=a.h2>0?a.e1/w(a.h2):null;a.pw2=a.h2>0?a.e2/w(a.h2):null;
+  a.m3=a.s3n/3;a.mom=a.m3>0?a.s30n/a.m3-1:null;a.gr0=a.m3>0?a.h0/a.m3-1:null;a.tt=a.wt?52/a.wt:null;a.doi=a.turns>0?365/a.turns:null;a.gmroi=a.oh>0?a.u3*4/a.oh:null;
   const L=a.L.sort((x,y)=>y[0]-x[0]),tp=L.reduce((s,x)=>s+Math.max(0,x[0]),0),cut=S80.cut/100,core=S80.core/100;let c=0,n80=0;
   if(tp>0)for(const x of L){if(c>=cut*tp)break;c+=Math.max(0,x[0]);n80++}
   a.n80=n80;a.imp=Math.ceil(n80/core);a.exc=Math.max(0,a.act-a.imp);const tail=L.slice(a.imp);a.tailN=tail.filter(x=>x[1]>0).length;a.tailD=tail.reduce((s,x)=>s+Math.max(0,x[1]),0);
@@ -483,16 +486,121 @@ function skuPop(o){
   $('pop').classList.remove('hide');$('pc').onclick=()=>$('pop').classList.add('hide');$('pop').onclick=e=>{if(e.target.id==='pop')$('pop').classList.add('hide')};
 }
 
+/* ---------- health / turns / forecast ---------- */
+let REF=null;
+function health(a,ref){
+  const cl=x=>Math.max(0,Math.min(100,x)),S={};
+  if(a.woh==null||!a.wt)S.woh=50;else if(a.woh<a.wt*.8)S.woh=cl(100*a.woh/(a.wt*.8));else if(a.woh<=a.wt)S.woh=100;else if(a.woh<=a.wm)S.woh=100-30*(a.woh-a.wt)/Math.max(1e-9,a.wm-a.wt);else S.woh=cl(70-(a.woh/a.wm-1)*70);
+  S.hoh=a.hoh==null?50:cl(a.hoh*100);
+  S.turns=(a.turns==null||!a.tt)?50:cl(100*a.turns/a.tt);
+  S.st=(a.st30==null||!ref.st30)?50:cl(50*a.st30/ref.st30);
+  S.asr=a.act?cl(100*(1-a.exc/a.act)):50;
+  const W={woh:.30,hoh:.25,turns:.15,st:.20,asr:.10};let tot=0;Object.keys(W).forEach(k=>tot+=S[k]*W[k]);
+  return {S,score:Math.round(tot),verdict:tot>=70?'good':tot>=40?'watch':'act'};
+}
+const VER=()=>({good:[T('Healthy','Sano'),'#2E7D32','#e9f5ea'],watch:[T('Watch','Vigilar'),'#C77700','#fff3df'],act:[T('Needs action','Requiere acción'),'#B03030','#fdecec']});
+function gauge(label,sc,val,hint){
+  const col=sc>=70?'#2E7D32':sc>=40?'#C77700':'#B03030';
+  return `<div class="kpi"><div class="l" style="margin:0 0 4px;font-weight:700;color:#1B3A6B">${label}</div><div style="height:10px;background:#E6EBF3;border-radius:6px;overflow:hidden"><div style="height:10px;width:${Math.round(sc)}%;background:${col}"></div></div><div class="v" style="font-size:20px;margin-top:6px">${val}</div><div class="d">${hint}</div></div>`;
+}
+function narrative(a,ref){
+  const L=[],A=[];const o=a.av-a.tg;
+  if(a.woh!=null&&a.wt){L.push(a.woh>a.wm?T(`You hold ${f1(a.woh)} weeks of sales; the target is ${f1(a.wt)} and the ceiling ${f1(a.wm)}. That is ${kf(o)} more inventory than needed.`,`Tienes ${f1(a.woh)} semanas de ventas; el objetivo es ${f1(a.wt)} y el techo ${f1(a.wm)}. Son ${kf(o)} más de inventario del necesario.`):a.woh<a.wt*.8?T(`Only ${f1(a.woh)} weeks on hand vs. a target of ${f1(a.wt)}: risk of running out.`,`Solo ${f1(a.woh)} semanas de inventario vs. objetivo de ${f1(a.wt)}: riesgo de quedarse sin producto.`):T(`Weeks on hand (${f1(a.woh)}) are within the target range (${f1(a.wt)}–${f1(a.wm)}).`,`Las semanas de inventario (${f1(a.woh)}) están dentro del rango objetivo (${f1(a.wt)}–${f1(a.wm)}).`))}
+  if(a.av>0){L.push(T(`${pc(a.hoh)} of the available inventory is healthy (sells and is within target). ${kf(a.hDead)} has had no sales in 3 months, ${kf(a.hSlow)} is slow, ${kf(a.hExc)} is above target.`,`${pc(a.hoh)} del inventario disponible está sano (rota y dentro de objetivo). ${kf(a.hDead)} no ha vendido en 3 meses, ${kf(a.hSlow)} es lento y ${kf(a.hExc)} está sobre el objetivo.`))}
+  if(a.turns!=null)L.push(T(`Inventory turns ${f1(a.turns)}x a year (${Math.round(a.doi)} days of inventory)${a.tt?`; the target weeks imply ${f1(a.tt)}x`:''}. Each inventory dollar earns ${a.gmroi!=null?'$'+a.gmroi.toFixed(2):'—'} of gross profit a year (GMROI).`,`Rotación ${f1(a.turns)}x al año (${Math.round(a.doi)} días de inventario)${a.tt?`; las semanas objetivo implican ${f1(a.tt)}x`:''}. Cada dólar de inventario genera ${a.gmroi!=null?'$'+a.gmroi.toFixed(2):'—'} de utilidad bruta al año (GMROI).`));
+  if(a.mom!=null)L.push(a.mom>.1?T(`Momentum: the last 30 days sell ${pc(a.mom)} above the 3-month monthly average.`,`Impulso: los últimos 30 días venden ${pc(a.mom)} sobre el promedio mensual de 3 meses.`):a.mom<-.1?T(`Momentum: the last 30 days sell ${pc(-a.mom)} below the 3-month monthly average.`,`Impulso: los últimos 30 días venden ${pc(-a.mom)} bajo el promedio mensual de 3 meses.`):T('Momentum: the last 30 days are in line with the 3-month average.','Impulso: los últimos 30 días van en línea con el promedio de 3 meses.'));
+  if(a.exc>0)L.push(T(`Assortment: ${num(a.act)} active SKUs; ${num(a.n80)} make ${S80.cut}% of sales, so about ${num(a.imp)} would be enough. ${num(a.exc)} SKUs are extra.`,`Surtido: ${num(a.act)} SKUs activos; ${num(a.n80)} hacen el ${S80.cut}% de las ventas, así que bastarían unos ${num(a.imp)}. Sobran ${num(a.exc)} SKUs.`));
+  if(a.b0>0)A.push(T(`Buy ${kf(a.b0)} now (${num(a.nbuy)} SKUs), then ${kf(a.b1)} next month and ${kf(a.b2)} the month after.`,`Comprar ${kf(a.b0)} ahora (${num(a.nbuy)} SKUs), luego ${kf(a.b1)} el mes siguiente y ${kf(a.b2)} el que sigue.`));
+  if(a.gap>0)A.push(T(`${num(a.gap)} A/B SKUs have nothing on order and are below target coverage — place orders (${kf(a.gapb)}).`,`${num(a.gap)} SKUs A/B no tienen nada en orden y están bajo la cobertura objetivo — colocar órdenes (${kf(a.gapb)}).`));
+  if(a.cdpo>0)A.push(T(`${num(a.cdpo)} C/D SKUs still have open POs (${kf(a.cdpoD)}) — review or cancel.`,`${num(a.cdpo)} SKUs C/D todavía tienen OC abiertas (${kf(a.cdpoD)}) — revisar o cancelar.`));
+  if(a.hDead+a.hSlow>a.av*.25)A.push(T(`Clear ${kf(a.hDead+a.hSlow)} of dead/slow stock (promotion, bundle or return to vendor).`,`Liquidar ${kf(a.hDead+a.hSlow)} de inventario muerto/lento (promoción, paquete o devolución al proveedor).`));
+  if(a.sh>0)A.push(T(`${num(a.sh)} selling SKUs run out this month.`,`${num(a.sh)} SKUs que sí venden se agotan este mes.`));
+  return {L,A};
+}
+const GLOSS=()=>[[T('Weeks on hand (WOH)','Semanas de inventario (WOH)'),T('Available inventory at cost ÷ average weekly sales at cost. “4 weeks” = we would sell out in a month at today’s pace.','Inventario disponible a costo ÷ ventas semanales promedio a costo. “4 semanas” = nos quedaríamos sin producto en un mes al ritmo actual.')],
+ [T('Target and ceiling','Objetivo y techo'),T('Each department has a target (ideal) and a ceiling (maximum) in weeks. Set by Rodrigo in Logic & targets.','Cada departamento tiene un objetivo (ideal) y un techo (máximo) en semanas. Los define Rodrigo en Lógica y objetivos.')],
+ [T('Inventory turns','Rotación de inventario'),T('Annual cost of sales ÷ inventory at cost. 6x = the inventory is sold and replaced 6 times a year. Days of inventory = 365 ÷ turns.','Costo de ventas anual ÷ inventario a costo. 6x = el inventario se vende y se repone 6 veces al año. Días de inventario = 365 ÷ rotación.')],
+ [T('GMROI','GMROI'),T('Annual gross profit ÷ inventory at cost. $2.00 = every inventory dollar returns two dollars of gross profit per year.','Utilidad bruta anual ÷ inventario a costo. $2.00 = cada dólar de inventario devuelve dos dólares de utilidad bruta al año.')],
+ [T('Sell-through','Sell-through'),T('Units sold ÷ (units sold + units available), weighted by cost. High = product moves; low = it sits.','Unidades vendidas ÷ (vendidas + disponibles), ponderado por costo. Alto = el producto se mueve; bajo = se queda parado.')],
+ [T('Tier A / B / C / D / New','Tier A / B / C / D / Nuevo'),T('Ranking of each SKU by sales (30 days and 3 months) and profit. A = top sellers, D = a C that was pushed down because the stock is far above the ceiling. New = recently launched.','Ranking de cada SKU por ventas (30 días y 3 meses) y utilidad. A = los que más venden, D = un C bajado porque el stock excede mucho el techo. Nuevo = recién lanzado.')],
+ [T('Healthy / above target / slow / no sales','Sano / sobre objetivo / lento / sin ventas'),T('Every inventory dollar goes in one bucket: sells and within target (healthy), sells but too much (above target), flagged slow by age, or no sales in 3 months.','Cada dólar de inventario cae en un grupo: rota y dentro de objetivo (sano), rota pero en exceso (sobre objetivo), lento por antigüedad, o sin ventas en 3 meses.')],
+ [T('Buy N+0 / N+1 / N+2','Compra N+0 / N+1 / N+2'),T('How much to buy (at cost) this month, next month and the month after, so each SKU reaches its coverage days. Existing stock and open POs are already subtracted.','Cuánto comprar (a costo) este mes, el próximo y el siguiente para que cada SKU llegue a sus días de cobertura. El inventario y las OC abiertas ya están restados.')],
+ [T('Right-size','Surtido ideal'),T('How many SKUs a category needs: the SKUs that make 80% of sales, divided by 20%.','Cuántos SKUs necesita una categoría: los SKUs que hacen el 80% de las ventas, divididos entre 20%.')],
+ [T('Health score','Puntaje de salud'),T('0–100: weeks on hand vs target 30%, healthy inventory 25%, sell-through 20%, turns vs target 15%, assortment 10%. 70+ healthy, 40–70 watch, under 40 needs action.','0–100: semanas vs objetivo 30%, inventario sano 25%, sell-through 20%, rotación vs objetivo 15%, surtido 10%. 70+ sano, 40–70 vigilar, menos de 40 requiere acción.')]];
+function vHealth(rows){
+  const t=total(rows),ref=REF,h=health(t,ref),V=VER()[h.verdict],nar=narrative(t,ref);
+  const deps=[...new Set(ROWS.map(o=>o.dept))].sort();
+  const name=F.depts.length===1?F.depts[0]:F.depts.length?F.depts.length+' '+T('departments','departamentos'):T('Everything selected','Toda la selección');
+  const dp=pivot(rows,'dept').map(a=>Object.assign(a,{h:health(a,ref)})).filter(a=>a.n>0);
+  const cols=[C('k',T('Department','Departamento')),C('sc',T('Score','Puntaje'),r=>`<span class="tag" style="background:${VER()[r.h.verdict][2]};color:${VER()[r.h.verdict][1]}">${r.h.score} · ${VER()[r.h.verdict][0]}</span>`,{v:r=>r.h.score}),C('av',T('Available $','Disponible $'),r=>money(r.av)),C('woh','WOH',r=>f1(r.woh)),C('wt',T('Target','Objetivo'),r=>f1(r.wt)),C('hoh',T('% healthy','% sano'),r=>pc(r.hoh)),C('turns',T('Turns','Rotación'),r=>f1(r.turns)+'x'),C('st30','Sell-thru 30d',r=>pc(r.st30)),C('mom',T('Momentum','Impulso'),r=>r.mom==null?'—':(r.mom>0?'+':'')+pc(r.mom)),C('exc',T('Extra SKUs','SKUs de más'),r=>num(r.exc)),C('b0','Buy N+0',r=>money(r.b0))];
+  const sub=pivot(rows,'group').filter(a=>a.n>0).map(a=>Object.assign(a,{h:health(a,ref)}));
+  const tcols=cols.slice().map(c=>c.k==='k'?C('k',T('Group','Grupo')):c);
+  const vend=pivot(rows,'vendor').filter(a=>a.av>0).sort((a,b)=>b.av-a.av).slice(0,15).map(a=>Object.assign(a,{h:health(a,ref)}));
+  const vcols=cols.slice().map(c=>c.k==='k'?C('k',T('Vendor','Proveedor')):c);
+  return `<div class="card"><h2>${T('How healthy is it?','¿Qué tan sano está?')}</h2><div class="sub">${T('Pick a department (or use the filters above: group, vendor, buyer…) to see its health in plain language.','Elige un departamento (o usa los filtros de arriba: grupo, vendor, comprador…) para ver su salud en lenguaje sencillo.')}</div>
+   <div class="dimbar"><span class="lb">${T('Department','Departamento')}</span><select id="hdep"><option value="">${T('All','Todos')}</option>${deps.map(d=>`<option ${F.depts.length===1&&F.depts[0]===d?'selected':''}>${esc(d)}</option>`).join('')}</select></div>
+   <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><div style="background:${V[2]};border:2px solid ${V[1]};border-radius:16px;padding:12px 22px;text-align:center"><div style="font:700 40px Georgia,serif;color:${V[1]}">${h.score}</div><div style="font-weight:700;color:${V[1]}">${V[0]}</div></div><div style="flex:1;min-width:260px"><h3>${esc(name)}</h3><ul style="margin-left:18px;line-height:1.6;font-size:14px">${nar.L.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+   <div class="kpis">${gauge(T('Weeks on hand vs target','Semanas vs objetivo'),h.S.woh,f1(t.woh)+' wk',T('Target','Objetivo')+' '+f1(t.wt)+' · '+T('ceiling','techo')+' '+f1(t.wm))}${gauge(T('Healthy inventory','Inventario sano'),h.S.hoh,pc(t.hoh),T('Not healthy','No sano')+': '+kf(t.hExc+t.hSlow+t.hDead))}${gauge(T('Turns vs target','Rotación vs objetivo'),h.S.turns,f1(t.turns)+'x',T('Target','Objetivo')+' '+f1(t.tt)+'x · '+Math.round(t.doi||0)+' '+T('days','días'))}${gauge('Sell-through 30d',h.S.st,pc(t.st30),T('Company','Compañía')+' '+pc(ref.st30))}${gauge(T('Assortment','Surtido'),h.S.asr,num(t.act)+' '+T('active','activos'),T('Right-size','Ideal')+' '+num(t.imp))}</div>
+   ${nar.A.length?`<h3 style="margin-top:14px">${T('What to do','Qué hacer')}</h3><ul style="margin-left:18px;line-height:1.6;font-size:14px">${nar.A.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}</div>
+  <div class="card"><h2>${T('All departments, worst first','Todos los departamentos, del más débil al más sano')}</h2><div class="sub">${T('Click a row to open that department.','Haz clic en una fila para abrir ese departamento.')}</div>${table('hall',cols,dp,{sort:{k:'sc',d:1},row:r=>setDim('dept',r.k)})}</div>
+  ${sub.length>1?`<div class="card"><h2>${T('By group','Por grupo')}</h2>${table('hgrp',tcols,sub,{sort:{k:'sc',d:1},row:r=>setDim('group',r.k)})}</div>`:''}
+  <div class="card"><h2>${T('Top vendors by inventory','Principales proveedores por inventario')}</h2>${table('hven',vcols,vend,{sort:{k:'av',d:-1},row:r=>setDim('vendor',r.k)})}</div>
+  <div class="g2"><div class="card"><h2>${T('Inventory: of what?','Inventario: ¿de qué?')}</h2><div class="cw">${hstack(sub.filter(x=>x.av>0).sort((a,b)=>b.av-a.av).slice(0,14).map(x=>({k:x.k,p:[x.hOk,x.hExc,x.hSlow,x.hDead]})),HCOL,HLAB(),{dim:'group'})}</div></div><div class="card"><h2>${T('Tier mix','Mezcla por tier')}</h2>${tierMix(pivot(rows,'tier'),t)}</div></div>
+  <div class="card"><h2>${T('SKUs that need attention','SKUs que requieren atención')}</h2>${table('hsku',skuCols(),rows.filter(o=>o.FM>0||o.gap||o.short).sort((a,b)=>b.FM-a.FM),{sort:{k:'FM',d:-1},row:skuPop,limit:50})}</div>
+  <div class="card"><h2>${T('How to read this report','Cómo leer este reporte')}</h2><div class="sub">${T('Plain definitions of every number.','Definición sencilla de cada número.')}</div>${GLOSS().map(g=>`<details style="border-top:1px solid #eef1f6;padding:8px 0"><summary style="cursor:pointer;font-weight:700;color:#1B3A6B">${esc(g[0])}</summary><div style="font-size:14px;margin-top:4px;line-height:1.5">${esc(g[1])}</div></details>`).join('')}</div>`;
+}
+function vTurns(rows){
+  const d=PD.turns,p=pivot(rows,d).filter(a=>a.oh>0||a.cogsY>0),t=total(rows),tiers=pivot(rows,'tier').sort((a,b)=>'ABCDN'.indexOf(a.k)-'ABCDN'.indexOf(b.k));
+  const col=r=>r.turns==null||!r.tt?'#1B3A6B':r.turns>=r.tt?'#2E7D32':r.turns>=r.tt*.6?'#C77700':'#B03030';
+  const cols=[C('k',T(DIMS[d][0],DIMS[d][1])),C('oh',T('On hand $','En mano $'),r=>money(r.oh)),C('cogsY',T('Annual COGS $','COGS anual $'),r=>money(r.cogsY)),C('turns',T('Turns','Rotación'),r=>`<b>${f1(r.turns)}x</b>`),C('tt',T('Target turns','Rotación objetivo'),r=>f1(r.tt)+'x'),C('gap',T('vs target','vs objetivo'),r=>r.turns==null||!r.tt?'—':`<b style="color:${col(r)}">${r.turns>=r.tt?'+':''}${((r.turns/r.tt-1)*100).toFixed(0)}%</b>`,{v:r=>r.turns==null||!r.tt?-1e9:r.turns/r.tt}),C('doi',T('Days of inventory','Días de inventario'),r=>r.doi==null?'—':num(r.doi)),C('gmroi','GMROI',r=>r.gmroi==null?'—':'$'+r.gmroi.toFixed(2)),C('gm','GM %',r=>pc(r.gm)),C('st30','Sell-thru 30d',r=>pc(r.st30)),C('st3','Sell-thru 3M',r=>pc(r.st3)),C('mom',T('Momentum','Impulso'),r=>r.mom==null?'—':(r.mom>0?'+':'')+pc(r.mom))];
+  const top=p.filter(x=>x.turns!=null).sort((a,b)=>b.oh-a.oh).slice(0,14);
+  return `${dimBar('turns')}<div class="kpis">${kpi(f1(t.turns)+'x',T('Inventory turns','Rotación de inventario'),T('Target','Objetivo')+' '+f1(t.tt)+'x','main')}${kpi(num(t.doi||0),T('Days of inventory','Días de inventario'),'365 ÷ '+T('turns','rotación'))}${kpi('$'+(t.gmroi||0).toFixed(2),'GMROI',T('Gross profit per inventory dollar, per year','Utilidad bruta por dólar de inventario, al año'))}${kpi(pc(t.st30),'Sell-through 30d','3M '+pc(t.st3))}${kpi((t.mom>0?'+':'')+pc(t.mom),T('Momentum','Impulso'),T('Last 30 days vs. 3-month monthly average','Últimos 30 días vs. promedio mensual de 3 meses'),t.mom<-.1?'warn':'')}</div>
+  <div class="card" style="margin-top:14px"><h2>${T('Turns and return on inventory','Rotación y retorno sobre inventario')}</h2><div class="sub">${T('Annual COGS = last-3-months cost of sales × 4. Target turns = 52 ÷ target weeks on hand. GMROI = annual gross profit ÷ inventory at cost. Momentum compares the last 30 days with the 3-month monthly average.','COGS anual = costo de ventas de los últimos 3 meses × 4. Rotación objetivo = 52 ÷ semanas objetivo. GMROI = utilidad bruta anual ÷ inventario a costo. El impulso compara los últimos 30 días con el promedio mensual de 3 meses.')}</div>${table('trn',cols,p,{sort:{k:'oh',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+  <div class="g2"><div class="card"><h2>${T('Turns (colored vs target)','Rotación (color vs objetivo)')}</h2><div class="cw">${hbars(top.map(x=>({k:x.k,v:x.turns,col:col(x)})),{fmt:(v,x)=>v.toFixed(1)+'x / '+T('target','obj.')+' '+f1(p.find(q=>q.k===x.k).tt),dim:d})}</div><div class="note">${T('Green = at or above target, amber = 60–100% of target, red = below 60%. Sorted by inventory $.','Verde = en o sobre objetivo, ámbar = 60–100% del objetivo, rojo = bajo 60%. Ordenado por inventario $.')}</div></div>
+  <div class="card"><h2>GMROI</h2><div class="cw">${hbars(top.filter(x=>x.gmroi!=null).map(x=>({k:x.k,v:Math.max(0,x.gmroi),col:x.gmroi<1?'#B03030':x.gmroi<2?'#C77700':'#2E7D32'})),{fmt:v=>'$'+v.toFixed(2),dim:d})}</div><div class="note">${T('Red under $1, amber $1–2, green over $2.','Rojo bajo $1, ámbar $1–2, verde sobre $2.')}</div></div></div>
+  <div class="card"><h2>${T('Turns by tier','Rotación por tier')}</h2>${table('trt',cols.map(c=>c.k==='k'?C('k','Tier'):c),tiers,{sort:{k:'k',d:1},total:t,row:r=>setDim('tier',r.k)})}</div>`;
+}
+function fcChart(t){
+  const m=mo0(),items=[[T('3M avg','Prom. 3M'),t.m3,'#9DB4CC'],[T('Last 30d','Últ. 30d'),t.s30n,'#4A8FB8'],['N+0 '+mn(m),t.h0,'#1B3A6B'],['N+1 '+mn(m+1),t.h1,'#1B3A6B'],['N+2 '+mn(m+2),t.h2,'#1B3A6B']];
+  const W=560,H=250,L=56,mx=Math.max(...items.map(x=>x[1]),1)*1.15,bw=68,gap=(W-L-10-bw*5)/4;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;for(let k=0;k<=4;k++){const y=H-34-(H-60)*k/4;s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#E6EBF3"/><text x="${L-6}" y="${y+4}" font-size="11" fill="#5f6b7a" text-anchor="end">${kf(mx*k/4)}</text>`}
+  items.forEach((x,i)=>{const h=(H-60)*x[1]/mx,xx=L+8+i*(bw+gap);s+=`<rect x="${xx}" y="${H-34-h}" width="${bw}" height="${h}" fill="${x[2]}" rx="3"/><text x="${xx+bw/2}" y="${H-38-h}" font-size="12" font-weight="700" text-anchor="middle" fill="#1B3A6B">${kf(x[1])}</text><text x="${xx+bw/2}" y="${H-14}" font-size="11.5" text-anchor="middle">${esc(x[0])}</text>`});
+  return s+'</svg>';
+}
+function invFlowChart(t){
+  const m=mo0(),it=[['N+0 '+mn(m),t.e0,t.tg],['N+1 '+mn(m+1),t.e1,t.tg],['N+2 '+mn(m+2),t.e2,t.tg]],W=520,H=240,L=56,bw=90,mx=Math.max(t.av,t.tg,...it.map(x=>x[1]),1)*1.15,gap=(W-L-10-bw*4)/3;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;for(let k=0;k<=4;k++){const y=H-34-(H-60)*k/4;s+=`<line x1="${L}" x2="${W-10}" y1="${y}" y2="${y}" stroke="#E6EBF3"/><text x="${L-6}" y="${y+4}" font-size="11" fill="#5f6b7a" text-anchor="end">${kf(mx*k/4)}</text>`}
+  const all=[[T('Now','Hoy'),t.av,'#9DB4CC']].concat(it.map(x=>[x[0],x[1],x[1]<0?'#B03030':'#1B3A6B']));
+  all.forEach((x,i)=>{const h=Math.max(0,(H-60)*x[1]/mx),xx=L+8+i*(bw+gap);s+=`<rect x="${xx}" y="${H-34-h}" width="${bw}" height="${h}" fill="${x[2]}" rx="3"/><text x="${xx+bw/2}" y="${H-38-h}" font-size="12" font-weight="700" text-anchor="middle" fill="#1B3A6B">${kf(x[1])}</text><text x="${xx+bw/2}" y="${H-14}" font-size="11.5" text-anchor="middle">${esc(x[0])}</text>`});
+  const ty=H-34-(H-60)*t.tg/mx;s+=`<line x1="${L}" x2="${W-10}" y1="${ty}" y2="${ty}" stroke="#C8922A" stroke-width="2.5" stroke-dasharray="6 4"/><text x="${W-12}" y="${ty-5}" font-size="11.5" fill="#5a3f06" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="end" font-weight="700">${T('Target inventory','Inventario objetivo')} ${kf(t.tg)}</text>`;
+  return s+'</svg>';
+}
+function vForecast(rows){
+  const d=PD.fc,p=pivot(rows,d),t=total(rows),m=mo0(),mm=[m,m+1,m+2];
+  const cols=[C('k',T(DIMS[d][0],DIMS[d][1])),C('m3',T('3M monthly avg COGS','COGS mensual prom. 3M'),r=>money(r.m3)),C('s30n',T('Last 30d COGS','COGS últ. 30d'),r=>money(r.s30n)),C('mom',T('Momentum','Impulso'),r=>r.mom==null?'—':(r.mom>0?'+':'')+pc(r.mom)),
+   C('h0','N+0 COGS',r=>money(r.h0)),C('h1','N+1 COGS',r=>money(r.h1)),C('h2','N+2 COGS',r=>money(r.h2)),C('gr0',T('N+0 vs 3M avg','N+0 vs prom. 3M'),r=>r.gr0==null?'—':(r.gr0>0?'+':'')+pc(r.gr0)),C('p0',T('Sales N+0','Ventas N+0'),r=>money(r.p0)),C('p1',T('Sales N+1','Ventas N+1'),r=>money(r.p1)),C('p2',T('Sales N+2','Ventas N+2'),r=>money(r.p2))];
+  const icols=[C('k',T(DIMS[d][0],DIMS[d][1])),C('av',T('Inventory now','Inventario hoy'),r=>money(r.av)),C('po0',T('PO arriving N+0','OC llegando N+0'),r=>money(r.po0)),C('b0','Buy N+0',r=>money(r.b0)),C('e0',T('End N+0','Fin N+0'),r=>money(r.e0)),C('po1',T('PO N+1','OC N+1'),r=>money(r.po1)),C('b1','Buy N+1',r=>money(r.b1)),C('e1',T('End N+1','Fin N+1'),r=>money(r.e1)),C('po2',T('PO N+2','OC N+2'),r=>money(r.po2)),C('b2','Buy N+2',r=>money(r.b2)),C('e2',T('End N+2','Fin N+2'),r=>money(r.e2)),C('tg',T('Target inv','Inv. objetivo'),r=>money(r.tg)),C('pw2',T('WOH end N+2','WOH fin N+2'),r=>f1(r.pw2))];
+  const risk=pivot(rows,'dept').filter(a=>a.wt&&a.pw2!=null&&(a.pw2<a.wt*.8||a.pw2>a.wm)).sort((a,b)=>b.av-a.av);
+  const gf=PRM.factorMoM;
+  return `${dimBar('fc')}<div class="kpis">${kpi(kf(t.h0),T('Projected COGS N+0','COGS proyectado N+0')+' · '+mn(m),T('vs 3M monthly avg','vs prom. mensual 3M')+': '+(t.gr0==null?'—':(t.gr0>0?'+':'')+pc(t.gr0)),'main')}${kpi(kf(t.h1),'N+1 · '+mn(m+1),T('Sales','Ventas')+' '+kf(t.p1))}${kpi(kf(t.h2),'N+2 · '+mn(m+2),T('Sales','Ventas')+' '+kf(t.p2))}${kpi(kf(t.e2),T('Projected inventory, end N+2','Inventario proyectado, fin N+2'),T('Target','Objetivo')+' '+kf(t.tg)+' · WOH '+f1(t.pw2),t.e2<0?'bad':'')}${kpi((t.mom>0?'+':'')+pc(t.mom),T('Momentum','Impulso'),T('Last 30d vs 3M monthly avg','Últ. 30d vs prom. mensual 3M'))}</div>
+  <div class="g2" style="margin-top:14px"><div class="card"><h2>${T('Cost of sales forecast','Pronóstico de costo de ventas')}</h2><div class="sub">${T('Trailing pace vs. the next three months (seasonality factor + growth).','Ritmo reciente vs. los próximos tres meses (factor de estacionalidad + crecimiento).')}</div>${fcChart(t)}</div>
+  <div class="card"><h2>${T('Projected inventory','Inventario proyectado')}</h2><div class="sub">${T('Today + POs arriving + planned buys − forecast cost of sales. Estimate: SKU rounding is not applied.','Hoy + OC que llegan + compras planeadas − costo de ventas proyectado. Estimado: no se aplica redondeo por SKU.')}</div>${invFlowChart(t)}</div></div>
+  <div class="card"><h2>${T('Forecast by','Pronóstico por')} ${T(DIMS[d][0],DIMS[d][1]).toLowerCase()}</h2><div class="sub">${T('Projected COGS and sales come from each SKU’s 3-month pace, the monthly seasonality factors (median growth 2022–2025) and the 30-day pace. Sales are retail $, COGS is cost $.','El COGS y las ventas proyectados salen del ritmo de 3 meses de cada SKU, los factores de estacionalidad (crecimiento mediano 2022–2025) y el ritmo de 30 días. Ventas en $ de venta, COGS en $ de costo.')}</div>${table('fc',cols,p,{sort:{k:'h0',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+  <div class="card"><h2>${T('Inventory flow','Flujo de inventario')}</h2>${table('fci',icols,p,{sort:{k:'av',d:-1},total:t,row:r=>setDim(d,r.k)})}</div>
+  <div class="card"><h2>${T('Departments at risk by end of N+2','Departamentos en riesgo al fin de N+2')}</h2><div class="sub">${T('Projected weeks on hand below 80% of target (could run out) or above the ceiling (too much).','Semanas proyectadas bajo 80% del objetivo (podrían agotarse) o sobre el techo (demasiado).')}</div>${risk.length?hbars(risk.slice(0,14).map(a=>({k:a.k,v:a.pw2,col:a.pw2<a.wt*.8?'#B03030':'#C77700'})),{fmt:(v,x)=>f1(v)+' wk / '+T('target','obj.')+' '+f1(risk.find(q=>q.k===x.k).wt),dim:'dept'}):'<div class="note">'+T('None — all departments end inside the target range.','Ninguno — todos los departamentos terminan dentro del rango objetivo.')+'</div>'}</div>
+  <div class="card"><h2>${T('Seasonality used','Estacionalidad usada')}</h2><div class="sub">${T('Month-over-month growth factor applied to the forecast (editable in Logic & targets).','Factor de crecimiento mes a mes aplicado al pronóstico (editable en Lógica y objetivos).')}</div><div class="cw">${hbars(gf.map((g,i)=>({k:mn(i),v:Math.max(0,g)*100,col:mm.includes(i)?'#C8922A':'#9DB4CC'})),{fmt:v=>v.toFixed(1)+'%',L:60})}</div></div>`;
+}
+
 /* ---------- shell ---------- */
-const TABS=()=>[['dash','DASH'],['budget','Budget N+0/1/2'],['n0',T('N+0 quick','N+0 rápido')],['perf',T('Performance','Desempeño')],['inv',T('Inventory','Inventario')],['cnt','SKU Count'],['actions',T('Actions','Acciones')],['sku','SKU'],['logic',T('Logic & targets','Lógica y objetivos')]].concat(SUPER?[['load',T('Load data','Cargar datos')]]:[]);
+const TABS=()=>[['dash','DASH'],['health',T('Health','Salud')],['budget','Budget N+0/1/2'],['n0',T('N+0 quick','N+0 rápido')],['forecast',T('Forecast','Pronóstico')],['perf',T('Performance','Desempeño')],['turns',T('Turns','Rotación')],['inv',T('Inventory','Inventario')],['cnt','SKU Count'],['actions',T('Actions','Acciones')],['sku','SKU'],['logic',T('Logic & targets','Lógica y objetivos')]].concat(SUPER?[['load',T('Load data','Cargar datos')]]:[]);
 function renderBody(keepScroll){
   const m=$('main');if(!CUR&&VIEW!=='load')return;
   BIND={};const y=window.scrollY;
-  const rows=VIEW==='load'?[]:sel();let h='';
+  const rows=VIEW==='load'?[]:sel();REF=total(ROWS.filter(o=>o.GV==='MAIN_PRODUCT'||F.types.includes(o.GV)));let h='';
   const wi=(WI.g||WI.woi!==100||WI.days!==100)?`<div class="wi">⚠️ <b>${T('What-if scenario active','Escenario activo')}</b> — ${T('numbers differ from the saved plan.','las cifras difieren del plan guardado.')} <button class="btn ghost sm" id="wreset2">${T('Back to the saved plan','Volver al plan guardado')}</button></div>`:'';
   h+=`<div class="tabs">${TABS().map(t=>`<button class="tab ${t[0]===VIEW?'on':''}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div>${wi}`;
   const c=$('cnt');if(c)c.textContent=VIEW==='load'||VIEW==='logic'?'':T('Showing','Mostrando')+' '+num(rows.length)+' / '+num(ROWS.length)+' SKUs';
-  const V={dash:vDash,budget:vBudget,n0:vN0,perf:vPerf,inv:vInv,cnt:vCount,actions:vActions,sku:vSku}[VIEW];
+  const V={dash:vDash,health:vHealth,forecast:vForecast,turns:vTurns,budget:vBudget,n0:vN0,perf:vPerf,inv:vInv,cnt:vCount,actions:vActions,sku:vSku}[VIEW];
   h+=VIEW==='logic'?vLogic():VIEW==='load'?vLoad():V(rows);
   m.innerHTML=h;
   m.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{VIEW=b.dataset.v;renderBody();window.scrollTo(0,0)});
@@ -501,6 +609,7 @@ function renderBody(keepScroll){
   m.querySelectorAll('.ck').forEach(g=>g.onclick=()=>setDim(g.dataset.d,g.dataset.k));
   m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{SORT.act=b.dataset.act;renderBody(true)});
   bindTables();
+  const hd=$('hdep');if(hd)hd.onchange=()=>{if(hd.value)setDim('dept',hd.value);else{F.depts=[];renderBar();renderBody()}};
   if(VIEW==='logic')bindLogic();
   if(VIEW==='load')bindLoad();
   if(keepScroll)window.scrollTo(0,y);
