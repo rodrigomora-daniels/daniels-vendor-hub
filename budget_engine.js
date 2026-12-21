@@ -225,6 +225,7 @@
       const r = all[i]; if (!r.length || (r.length === 1 && r[0] === '')) continue;
       const sku = (r[10] || '').trim();            // CSV col K = SKU  (Excel L)
       if (!sku) continue;
+      if (/^\d(\.\d+)?E\+\d+$/i.test(sku)) throw new Error('The SKU column came through in scientific notation (e.g. ' + sku + '), so digits were lost. This happens when the CSV is re-saved from Excel. Upload the original CSV exported from Infinity (you can delete the top rows in a text editor, not in Excel).');
       if (/^Totl/i.test(r[0] || '') || /^Totals/i.test(r[4] || '')) { tot = r; continue; }
       const out = [sku].concat(r.map((v, j) => cell(v, j + 1)));
       while (out.length < CI('EE') + 1) out.push(null);
