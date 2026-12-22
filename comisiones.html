@@ -94,7 +94,7 @@ function render(){
 function sumView(F){
   const o=sum(F,'tot_o'),n=sum(F,'tot_n'),e=sum(F,'erp'),b=sum(F,'bonus');
   const hasGoal=F.some(x=>x.meta>0);
-  const bad=F.filter(x=>Math.abs(x.diff)>=0.01);
+  const bad=F.filter(x=>Math.abs(x.diff)>=0.5);
   let h=bad.length?'<div class="err">Today\'s rules do not match Infinity for '+bad.length+' seller(s): '+bad.slice(0,5).map(x=>esc(x.n)+' ('+money(x.diff)+')').join(', ')+'. See "Check vs Infinity". Do not pay from this month until it is explained.</div>':'<div class="ok">Recalculated commissions match Infinity for all '+F.length+' sellers.</div>';
   h+='<div class="kp"><div><b>'+m0(sum(F,'base'))+'</b><span>Net delivered sales (Retail + Services)</span></div>'+
     '<div><b>'+m0(e)+'</b><span>Infinity Total Commission</span></div>'+
@@ -110,8 +110,8 @@ function sumView(F){
   return h+'</div>';
 }
 function recView(F){
-  let h='<div class="card"><h2>Check against Infinity — '+mlabel(R.mes)+'</h2><p class="sub">Today\'s rules recalculated line by line must equal Infinity\'s Total Commission. A difference other than $0.00 means a rule or a rate is not what Infinity applies.</p><div class="tw"><table><thead><tr><th>Seller</th><th>Store</th><th>Merchandise</th><th>Warranty / FP</th><th>Delivery</th><th>Spiff</th><th>Recalculated</th><th>Infinity</th><th>Difference</th></tr></thead><tbody>';
-  F.forEach(x=>{h+='<tr><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td><td>'+money(x.merch_o)+'</td><td>'+money(x.war_o)+'</td><td>'+money(x.dl)+'</td><td>'+money(x.spiff)+'</td><td>'+money(x.tot_o)+'</td><td>'+money(x.erp)+'</td><td class="'+(Math.abs(x.diff)<0.01?'up':'dn')+'">'+money(x.diff)+'</td></tr>'});
+  let h='<div class="card"><h2>Check against Infinity — '+mlabel(R.mes)+'</h2><p class="sub">Today\'s rules recalculated line by line must equal Infinity\'s Total Commission. Infinity rounds each line to the cent, so differences under $0.50 per seller are rounding. Anything larger means a rule or a rate is not what Infinity applies.</p><div class="tw"><table><thead><tr><th>Seller</th><th>Store</th><th>Merchandise</th><th>Warranty / FP</th><th>Delivery</th><th>Spiff</th><th>Recalculated</th><th>Infinity</th><th>Difference</th></tr></thead><tbody>';
+  F.forEach(x=>{h+='<tr><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td><td>'+money(x.merch_o)+'</td><td>'+money(x.war_o)+'</td><td>'+money(x.dl)+'</td><td>'+money(x.spiff)+'</td><td>'+money(x.tot_o)+'</td><td>'+money(x.erp)+'</td><td class="'+(Math.abs(x.diff)<0.5?'up':'dn')+'">'+money(x.diff)+'</td></tr>'});
   const dd=sum(F,'diff');
   h+='<tr class="tot"><td>Total</td><td></td><td>'+money(sum(F,'merch_o'))+'</td><td>'+money(sum(F,'war_o'))+'</td><td>'+money(sum(F,'dl'))+'</td><td>'+money(sum(F,'spiff'))+'</td><td>'+money(sum(F,'tot_o'))+'</td><td>'+money(sum(F,'erp'))+'</td><td>'+money(dd)+'</td></tr></tbody></table></div></div>';
   return h;
