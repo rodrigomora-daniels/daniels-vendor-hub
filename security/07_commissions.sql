@@ -243,3 +243,5 @@ select 'comisiones','comisiones.html','💵',14,true,'Commissions (calculator)',
   'Monthly seller commissions calculated from the Infinity commission report: today''s rules, checked against Infinity, and the 2027 goal-based scheme with tier bonus.',
   'Comisiones mensuales por vendedor calculadas con el reporte de comisiones de Infinity: reglas de hoy, cuadradas contra Infinity, y el esquema 2027 con metas y bono por tiers.'
 where not exists (select 1 from public.reportes where slug='comisiones');
+
+-- See migration commissions_failsafe (applied): comm_prefix_rate, comm_cargas.completa, atomic load (comm_cargar/comm_aprender with p_esperadas), comm_reporte uses SKU -> 3-digit prefix -> blended rate.

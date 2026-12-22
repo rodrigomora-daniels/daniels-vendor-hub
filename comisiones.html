@@ -94,7 +94,9 @@ function render(){
 function sumView(F){
   const o=sum(F,'tot_o'),n=sum(F,'tot_n'),e=sum(F,'erp'),b=sum(F,'bonus');
   const hasGoal=F.some(x=>x.meta>0);
-  let h='<div class="kp"><div><b>'+m0(sum(F,'base'))+'</b><span>Net delivered sales (Retail + Services)</span></div>'+
+  const bad=F.filter(x=>Math.abs(x.diff)>=0.01);
+  let h=bad.length?'<div class="err">Today\'s rules do not match Infinity for '+bad.length+' seller(s): '+bad.slice(0,5).map(x=>esc(x.n)+' ('+money(x.diff)+')').join(', ')+'. See "Check vs Infinity". Do not pay from this month until it is explained.</div>':'<div class="ok">Recalculated commissions match Infinity for all '+F.length+' sellers.</div>';
+  h+='<div class="kp"><div><b>'+m0(sum(F,'base'))+'</b><span>Net delivered sales (Retail + Services)</span></div>'+
     '<div><b>'+m0(e)+'</b><span>Infinity Total Commission</span></div>'+
     '<div><b>'+m0(o)+'</b><span>Today\'s rules, recalculated</span></div>'+
     (hasGoal?'<div><b>'+m0(n)+'</b><span>New scheme (goal-based + bonus '+m0(b)+')</span></div>':'')+
@@ -104,7 +106,7 @@ function sumView(F){
     h+='<tr><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td><td>'+m0(x.base)+'</td><td>'+(x.meta>0?m0(x.meta)+(x.fte<1?' <span class="mu">('+x.fte+' FTE)</span>':''):'<span class="mu">—</span>')+'</td><td>'+(x.att!=null?(x.att*100).toFixed(0)+'%':'—')+'</td><td>'+money(x.tot_o)+'</td><td>'+money(x.merch_n)+'</td><td>'+money(x.war_n)+'</td><td>'+money(x.spiff)+'</td><td>'+money(x.bonus)+'</td><td><b>'+money(x.tot_n)+'</b></td><td class="'+(d>=0?'up':'dn')+'">'+(x.meta>0?money(d):'—')+'</td><td>'+money(x.pb_n)+'</td></tr>';});
   h+='<tr class="tot"><td>Total</td><td></td><td>'+m0(sum(F,'base'))+'</td><td></td><td></td><td>'+money(o)+'</td><td>'+money(sum(F,'merch_n'))+'</td><td>'+money(sum(F,'war_n'))+'</td><td>'+money(sum(F,'spiff'))+'</td><td>'+money(b)+'</td><td>'+money(n)+'</td><td>'+money(n-o)+'</td><td>'+money(sum(F,'pb_n'))+'</td></tr></tbody></table></div>';
   const est=sum(F,'est');
-  if(est>0)h+='<p class="sub" style="margin-top:10px">Category rate (4% / 5%) was not known for '+m0(est)+' of profit on lines Infinity paid at 0%. For those lines the blended '+R.cfg.merch_blend+'% is used until the SKU appears in a month where a seller reached the threshold. Treat the affected sellers as estimates.</p>';
+  if(est>0)h+='<p class="sub" style="margin-top:10px">For '+m0(est)+' of profit the 4% / 5% category could not be determined (new product family). The blended '+R.cfg.merch_blend+'% is used there, so treat the affected sellers\' merchandise commission as an estimate.</p>';
   return h+'</div>';
 }
 function recView(F){
@@ -133,7 +135,7 @@ function cfgCard(){
   CFG.forEach(([k,l])=>{h+='<div><label>'+l+'</label><input class="ci" data-k="'+k+'" type="number" step="any" value="'+(R.cfg[k]!=null?R.cfg[k]:'')+'" '+(sup?'':'disabled')+'></div>'});
   return h+'</div>'+(sup?'<p style="margin-top:10px"><button class="btn" id="csave">Save rules</button></p>':'')+'</div>';
 }
-function methView(){return '<div class="card meth"><h2>How it is calculated</h2><h3>Input</h3><p>The Infinity "Sales Person Report" at line level (delivered sales, by posted date, commission by department tier), exported to CSV once a month. Loading a month replaces any earlier load of the same month.</p><h3>Today\'s rules (check)</h3><ul><li>A seller whose month of net delivered Retail + Services reaches the threshold earns Infinity\'s merchandise percentage (4% appliances and electronics, 5% furniture and accessories) on profit, and 15% on warranties, furniture care and debt cancellation.</li><li>Below the threshold: no merchandise commission and 5% on warranties and furniture care.</li><li>Delivery is 3% either way. Merchandise spiffs are always paid.</li></ul><h3>New scheme</h3><ul><li>The threshold is the seller\'s monthly goal (store goal per full-time seller, times FTE).</li><li>Above the goal, a bonus is paid on the extra sales: first band 1.5%, second 2.5%, third 3.5%, with a monthly cap per seller.</li><li>All sales are delivered sales.</li></ul><h3>Category rates</h3><p>Infinity shows the 4% or 5% only on lines of sellers who reached the threshold. The calculator remembers the rate of every SKU from those lines and uses it for the same SKU when a seller is below the threshold. A SKU it has never seen uses the blended rate and is flagged as an estimate.</p></div>'}
+function methView(){return '<div class="card meth"><h2>How it is calculated</h2><h3>Input</h3><p>The Infinity "Sales Person Report" at line level (delivered sales, by posted date, commission by department tier), exported to CSV once a month. Loading a month replaces any earlier load of the same month.</p><h3>Today\'s rules (check)</h3><ul><li>A seller whose month of net delivered Retail + Services reaches the threshold earns Infinity\'s merchandise percentage (4% appliances and electronics, 5% furniture and accessories) on profit, and 15% on warranties, furniture care and debt cancellation.</li><li>Below the threshold: no merchandise commission and 5% on warranties and furniture care.</li><li>Delivery is 3% either way. Merchandise spiffs are always paid.</li></ul><h3>New scheme</h3><ul><li>The threshold is the seller\'s monthly goal (store goal per full-time seller, times FTE).</li><li>Above the goal, a bonus is paid on the extra sales: first band 1.5%, second 2.5%, third 3.5%, with a monthly cap per seller.</li><li>All sales are delivered sales.</li></ul><h3>Category rates</h3><p>Infinity shows the 4% or 5% only on lines of sellers who reached the threshold. The calculator remembers the rate of every SKU from those lines. For a SKU it has not seen, it uses the first three digits of the SKU, which identify the product family and have always matched the 4% or 5% in Infinity. Only a family never seen before uses the blended rate and is flagged as an estimate.</p></div>'}
 
 function bind(){
   document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
@@ -157,12 +159,14 @@ async function loadFile(f){
     const H={};rows[hi].forEach((h,i)=>H[h.trim()]=i);
     const g=(r,k)=>r[H[k]];
     const L=[];for(const r of rows.slice(hi+1)){const t=String(g(r,'Location')||'').trim();if(!t||!String(g(r,'SlsNo')||'').trim())continue;
-      L.push({t,c:String(g(r,'SlsNo')).trim(),n:String(g(r,'Name')||'').trim(),i:String(g(r,'Invoice')||'').trim(),fe:dt(g(r,'Date Written')),fd:dt(g(r,'Deliv Date')),fp:dt(g(r,'Posted Date')),s:String(g(r,'SKU')||'').trim(),m:String(g(r,'Model')||'').trim(),q:num(g(r,'Qty')),b:num(g(r,'Total Comm Retail$ + Service')),pr:num(g(r,'Commisionable Profit')),pc:num(g(r,'Comm Pct%')),mc:num(g(r,'Merch Comm Amt')),er:num(g(r,'Ext Warr Retail')),ec:num(g(r,'Ext Warr Comm')),sp:num(g(r,'Merch Spiff')),fr:num(g(r,'Furniture Care Retail')),fc:num(g(r,'Furniture Care Comm.')),dr:num(g(r,'Total Deliv')),dc:num(g(r,'Total Deliv Comm')),cr:num(g(r,'Debt Cancellation')),cc:num(g(r,'Debt Cancellation Comm')),tc:num(g(r,'Total Commission')),pa:num(g(r,'Profit Booster Amt')),pm:num(g(r,'Profit Booster Comm'))})}
+      L.push({t,c:String(g(r,'SlsNo')).trim(),n:String(g(r,'Name')||'').trim(),i:String(g(r,'Invoice')||'').trim(),fe:dt(g(r,'Date Written')),fd:dt(g(r,'Deliv Date')),fp:dt(g(r,'Posted Date')),s:String(g(r,'SKU')||'').trim().replace(/\.0+$/,''),m:String(g(r,'Model')||'').trim(),q:num(g(r,'Qty')),b:num(g(r,'Total Comm Retail$ + Service')),pr:num(g(r,'Commisionable Profit')),pc:num(g(r,'Comm Pct%')),mc:num(g(r,'Merch Comm Amt')),er:num(g(r,'Ext Warr Retail')),ec:num(g(r,'Ext Warr Comm')),sp:num(g(r,'Merch Spiff')),fr:num(g(r,'Furniture Care Retail')),fc:num(g(r,'Furniture Care Comm.')),dr:num(g(r,'Total Deliv')),dc:num(g(r,'Total Deliv Comm')),cr:num(g(r,'Debt Cancellation')),cc:num(g(r,'Debt Cancellation Comm')),tc:num(g(r,'Total Commission')),pa:num(g(r,'Profit Booster Amt')),pm:num(g(r,'Profit Booster Comm'))})}
     if(!L.length)throw new Error('No sales lines found.');
     const N=400;
     for(let i=0;i<L.length;i+=N){note('Loading '+Math.min(i+N,L.length)+' of '+L.length+' lines…',true);
-      const r=await DH.rpc('comm_cargar',{p_mes:mes,p_archivo:f.name,p_reset:i===0,p_lineas:L.slice(i,i+N)});if(!r||r.error)throw new Error('The server rejected the load.')}
-    await DH.rpc('comm_aprender',{p_mes:mes});
+      let r=null;for(let k=0;k<3&&!(r&&r.ok);k++){try{r=await DH.rpc('comm_cargar',{p_mes:mes,p_archivo:f.name,p_reset:i===0,p_lineas:L.slice(i,i+N)})}catch(e){r=null;if(i===0)break;await new Promise(z=>setTimeout(z,1500))}}
+      if(!r||!r.ok)throw new Error('The load stopped at line '+i+'. Nothing was changed; the previous data for this month is intact. Try again.')}
+    const fz=await DH.rpc('comm_aprender',{p_mes:mes,p_esperadas:L.length});
+    if(!fz||!fz.ok)throw new Error(fz&&fz.error==='incomplete'?'Only '+fz.got+' of '+fz.expected+' lines arrived. Nothing was changed. Try again.':'Could not finish the load. Nothing was changed.');
     await load(mes);note(L.length+' lines loaded for '+mlabel(mes)+'.',true);
   }catch(e){note(e.message||'Could not load the file.',false)}
   $('file').value='';$('file').disabled=false;
