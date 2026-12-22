@@ -245,3 +245,5 @@ select 'comisiones','comisiones.html','💵',14,true,'Commissions (calculator)',
 where not exists (select 1 from public.reportes where slug='comisiones');
 
 -- See migration commissions_failsafe (applied): comm_prefix_rate, comm_cargas.completa, atomic load (comm_cargar/comm_aprender with p_esperadas), comm_reporte uses SKU -> 3-digit prefix -> blended rate.
+
+-- 2026-12-22: _m27_dias() switched from vsal_dia (written) to deliv_vend_dia_v (delivered, EU/CN/RR); EC stays on vsal_dia (no delivered series).
