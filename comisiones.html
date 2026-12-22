@@ -87,6 +87,7 @@ function render(){
   if(TAB==='sum')v.innerHTML=sumView(F);
   else if(TAB==='rec')v.innerHTML=recView(F);
   else if(TAB==='goals')v.innerHTML=goalsView();
+  else if(TAB==='pay')v.innerHTML=payView(F);
   else if(TAB==='cfg')v.innerHTML=cfgCard();
   else v.innerHTML=methView();
   bind();
@@ -116,6 +117,25 @@ function recView(F){
   h+='<tr class="tot"><td>Total</td><td></td><td>'+money(sum(F,'merch_o'))+'</td><td>'+money(sum(F,'war_o'))+'</td><td>'+money(sum(F,'dl'))+'</td><td>'+money(sum(F,'spiff'))+'</td><td>'+money(sum(F,'tot_o'))+'</td><td>'+money(sum(F,'erp'))+'</td><td>'+money(dd)+'</td></tr></tbody></table></div></div>';
   return h;
 }
+function payRows(F){return F.map(x=>{const nw=x.meta>0;const m=nw?x.merch_n:x.merch_o,w=nw?x.war_n:x.war_o,b=nw?x.bonus:0;const tot=Math.round((m+w+x.dl+x.spiff+b)*100)/100;return {x,nw,m,w,b,tot}})}
+function payView(F){
+  const P=payRows(F);const T=k=>P.reduce((s,r)=>s+r[k],0);
+  let h='<div class="card"><h2>Payroll file — '+mlabel(R.mes)+'</h2><p class="sub">One line per seller with the commission to pay. Sellers with a goal loaded for the month are paid under the new scheme; the rest under today\'s rules. Profit Booster is shown apart because Infinity does not include it in Total Commission. Hourly base pay is not included.</p>';
+  if(R.super)h+='<p style="margin-bottom:10px"><button class="btn" id="dlpay">Download payroll file (CSV)</button></p>';
+  h+='<div class="tw"><table><thead><tr><th>Seller</th><th>Store</th><th>Basis</th><th>Delivered</th><th>Merchandise</th><th>Warranty / FP</th><th>Delivery</th><th>Spiffs</th><th>Tier bonus</th><th>Commission to pay</th><th>Profit Booster</th></tr></thead><tbody>';
+  P.forEach(r=>{h+='<tr><td>'+esc(r.x.n)+'</td><td>'+esc(r.x.t)+'</td><td>'+(r.nw?'Goal':'Today')+'</td><td>'+m0(r.x.base)+'</td><td>'+money(r.m)+'</td><td>'+money(r.w)+'</td><td>'+money(r.x.dl)+'</td><td>'+money(r.x.spiff)+'</td><td>'+money(r.b)+'</td><td><b>'+money(r.tot)+'</b></td><td>'+money(r.x.pb_n)+'</td></tr>'});
+  h+='<tr class="tot"><td>Total</td><td></td><td></td><td>'+m0(sum(F,'base'))+'</td><td>'+money(T('m'))+'</td><td>'+money(T('w'))+'</td><td>'+money(sum(F,'dl'))+'</td><td>'+money(sum(F,'spiff'))+'</td><td>'+money(T('b'))+'</td><td>'+money(T('tot'))+'</td><td>'+money(sum(F,'pb_n'))+'</td></tr></tbody></table></div></div>';
+  return h;
+}
+function dlPay(){
+  const P=payRows(R.filas);
+  const rows=[['Month','Store','Seller code','Seller name','Basis','Net delivered sales','Monthly goal','Percent of goal','Merchandise commission','Warranty / FP commission','Delivery commission','Spiffs','Tier bonus','Commission to pay','Profit Booster commission','Commission to pay incl. Profit Booster']];
+  P.forEach(r=>rows.push([R.mes.slice(0,7),r.x.t,r.x.c,r.x.n,r.nw?'Goal':'Today',r.x.base.toFixed(2),r.nw?r.x.meta.toFixed(2):'',r.x.att!=null?(r.x.att*100).toFixed(1)+'%':'',r.m.toFixed(2),r.w.toFixed(2),r.x.dl.toFixed(2),r.x.spiff.toFixed(2),r.b.toFixed(2),r.tot.toFixed(2),r.x.pb_n.toFixed(2),(r.tot+r.x.pb_n).toFixed(2)]));
+  const T=k=>P.reduce((s,r)=>s+r[k],0);
+  rows.push(['','','','TOTAL','',sum(R.filas,'base').toFixed(2),'','',T('m').toFixed(2),T('w').toFixed(2),sum(R.filas,'dl').toFixed(2),sum(R.filas,'spiff').toFixed(2),T('b').toFixed(2),T('tot').toFixed(2),sum(R.filas,'pb_n').toFixed(2),(T('tot')+sum(R.filas,'pb_n')).toFixed(2)]);
+  const t=rows.map(r=>r.map(c=>{c=String(c==null?'':c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')).join('\r\n');
+  const b=new Blob(['\ufeff'+t],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Daniels_Commissions_'+R.mes.slice(0,7)+'.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+}
 function goalsView(){
   const mm=R.mes.slice(0,7);const sup=R.super;
   const metas={};R.metas.forEach(x=>metas[x.t]=x);
@@ -138,6 +158,7 @@ function cfgCard(){
 function methView(){return '<div class="card meth"><h2>How it is calculated</h2><h3>Input</h3><p>The Infinity "Sales Person Report" at line level (delivered sales, by posted date, commission by department tier), exported to CSV once a month. Loading a month replaces any earlier load of the same month.</p><h3>Today\'s rules (check)</h3><ul><li>A seller whose month of net delivered Retail + Services reaches the threshold earns Infinity\'s merchandise percentage (4% appliances and electronics, 5% furniture and accessories) on profit, and 15% on warranties, furniture care and debt cancellation.</li><li>Below the threshold: no merchandise commission and 5% on warranties and furniture care.</li><li>Delivery is 3% either way. Merchandise spiffs are always paid.</li></ul><h3>New scheme</h3><ul><li>The threshold is the seller\'s monthly goal (store goal per full-time seller, times FTE).</li><li>Above the goal, a bonus is paid on the extra sales: first band 1.5%, second 2.5%, third 3.5%, with a monthly cap per seller.</li><li>All sales are delivered sales.</li></ul><h3>Category rates</h3><p>Infinity shows the 4% or 5% only on lines of sellers who reached the threshold. The calculator remembers the rate of every SKU from those lines. For a SKU it has not seen, it uses the first three digits of the SKU, which identify the product family and have always matched the 4% or 5% in Infinity. Only a family never seen before uses the blended rate and is flagged as an estimate.</p></div>'}
 
 function bind(){
+  const dp=$('dlpay');if(dp)dp.onclick=dlPay;
   document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
   const ms=$('msave');if(ms)ms.onclick=async()=>{ms.disabled=true;try{for(const i of document.querySelectorAll('.mi')){const r=await DH.rpc('comm_meta_set',{p_mes:R.mes,p_tienda:i.dataset.t,p_meta:+i.value||0,p_estado:'draft'});if(r&&r.error)throw 0}await load(R.mes)}catch(e){note('Could not save.',false)}ms.disabled=false};
   const fs=$('fsave');if(fs)fs.onclick=async()=>{fs.disabled=true;try{for(const i of document.querySelectorAll('.fi')){const r=await DH.rpc('comm_fte_set',{p_mes:R.mes,p_codigo:i.dataset.c,p_fte:i.value===''?1:+i.value});if(r&&r.error)throw 0}await load(R.mes)}catch(e){note('Could not save.',false)}fs.disabled=false};
@@ -184,7 +205,7 @@ async function load(mes){
 (async function(){
   if(!DH.token()){location.href='index.html';return}
   $('wm').textContent=Array(60).fill('My Workspace · confidential').join('   ');
-  $('tabs').innerHTML=[['sum','Statements'],['rec','Check vs Infinity'],['goals','Goals'],['cfg','Rules'],['met','Method']].map(t=>'<button class="chip" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  $('tabs').innerHTML=[['sum','Statements'],['rec','Check vs Infinity'],['pay','Payroll file'],['goals','Goals'],['cfg','Rules'],['met','Method']].map(t=>'<button class="chip" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
   $('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
   await load();
 })();
