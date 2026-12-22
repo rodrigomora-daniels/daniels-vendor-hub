@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Commissions</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--lt:#D6E4F7;--ink:#1E2735;--gray:#5f6b7a;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink);font-size:16px;-webkit-user-select:none;user-select:none}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff}
+  header h1{font:700 20px Georgia,'Times New Roman',serif}
+  header p{font-size:14px;opacity:.85;margin-top:2px}
+  main{max-width:1240px;margin:0 auto;padding:14px 12px 80px}
+  .card{background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 1px 0 var(--line),0 10px 26px -22px rgba(18,40,74,.5);margin-bottom:14px}
+  .card h2{font:700 18px Georgia,serif;color:var(--navy);margin-bottom:6px}
+  .sub{font-size:15px;color:var(--gray);line-height:1.5;margin-bottom:10px}
+  .err{background:#fdecea;color:var(--red);border-radius:8px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+  .ok{background:#e8f5e9;color:var(--green);border-radius:8px;padding:10px 12px;font-size:15px;margin-bottom:12px}
+  .hide{display:none!important}
+  .tabs,.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .chip{border:1.5px solid #cfd6e2;background:#fff;color:var(--navy);border-radius:999px;min-height:42px;padding:0 16px;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn{min-height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--navy);color:#fff;font:700 15px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn[disabled]{opacity:.5}
+  .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
+  .kp>div{background:#F6F8FB;border-radius:12px;padding:12px 14px}
+  .kp b{display:block;font:700 23px Georgia,serif;color:var(--navy)}
+  .kp span{font-size:14px;color:var(--gray)}
+  .tw{overflow:auto;max-width:100%;max-height:75vh;-webkit-overflow-scrolling:touch}
+  table{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+  th{background:#D6E4F7;color:var(--navy);text-align:right;padding:9px 11px;font-weight:700;white-space:nowrap;position:sticky;top:0;z-index:3}
+  td{padding:8px 11px;text-align:right;border-bottom:1px solid #eef1f6;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 #e1e6ee}
+  th:first-child{background:#D6E4F7;z-index:4}
+  tr.tot td{font-weight:700;border-top:2px solid var(--navy);background:#FAFBFD}
+  tr.sh td{background:#EEF3FB;font-weight:700;color:var(--navy);text-align:left}
+  .up{color:var(--green);font-weight:700}.dn{color:var(--red);font-weight:700}.mu{color:var(--gray)}
+  .ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+  label{display:block;font-size:14px;font-weight:700;color:var(--navy);margin-bottom:4px}
+  select,input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #cfd6e2;border-radius:10px;min-height:44px;background:#fff;-webkit-user-select:text;user-select:text}
+  .meth p,.meth li{font-size:16px;line-height:1.6;margin-bottom:10px}
+  .meth h3{font:700 17px Georgia,serif;color:var(--navy);margin:14px 0 6px}
+  .meth ul{padding-left:22px}
+  #wm{position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;font:700 34px Georgia,serif;color:#1B3A6B;display:flex;flex-wrap:wrap;gap:90px;overflow:hidden;transform:rotate(-18deg) scale(1.4)}
+  @media print{body *{display:none!important}}
+</style>
+<meta name="dh-i18n" content="off">
+<script src="dh-chrome.js" defer></script>
+<script src="dh-secure.js" defer></script>
+</head>
+<body>
+<header><h1>Commissions</h1><p id="hsub">Monthly commission calculator — checked against Infinity</p></header>
+<main>
+  <div id="err" class="err hide" role="alert"></div>
+  <div id="app" class="hide">
+    <div class="card"><div class="ctl">
+      <div><label for="mes">Month</label><select id="mes"></select></div>
+      <div id="ld" class="hide"><label for="file">Load Infinity commission report (CSV)</label><input type="file" id="file" accept=".csv,text/csv"></div>
+    </div><div id="msg" class="hide" style="margin-top:10px"></div></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </div>
+</main>
+<div id="wm" aria-hidden="true"></div>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>(n<0?'-':'')+'$'+Math.abs(Number(n||0)).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const m0=n=>(n<0?'-':'')+'$'+Math.round(Math.abs(Number(n||0))).toLocaleString('en-US');
+const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SN={EU:'Euclid',CN:'Chino',RR:'Cerritos',WH:'Warehouse'};
+let R=null,TAB='sum',MES=null;
+document.addEventListener('contextmenu',e=>e.preventDefault());
+const mlabel=d=>{const [y,m]=String(d).split('-');return MN[+m-1]+' '+y};
+function note(t,ok){const m=$('msg');m.className=ok?'ok':'err';m.textContent=t;m.classList.remove('hide')}
+const sum=(a,k)=>a.reduce((s,x)=>s+(+x[k]||0),0);
+
+function render(){
+  const v=$('view');
+  if(!R||R.vacio){v.innerHTML='<div class="card"><h2>No data yet</h2><p class="sub">'+(R&&R.super?'Load the Infinity commission report (Sales Person Report, delivered sales, by posted date) for the month using the file box above.':'No month has been loaded yet.')+'</p></div>'+(R&&R.super?cfgCard()+'':'');bind();return}
+  document.querySelectorAll('#tabs .chip').forEach(b=>b.classList.toggle('on',b.dataset.t===TAB));
+  const F=R.filas;
+  if(TAB==='sum')v.innerHTML=sumView(F);
+  else if(TAB==='rec')v.innerHTML=recView(F);
+  else if(TAB==='goals')v.innerHTML=goalsView();
+  else if(TAB==='cfg')v.innerHTML=cfgCard();
+  else v.innerHTML=methView();
+  bind();
+}
+function sumView(F){
+  const o=sum(F,'tot_o'),n=sum(F,'tot_n'),e=sum(F,'erp'),b=sum(F,'bonus');
+  const hasGoal=F.some(x=>x.meta>0);
+  let h='<div class="kp"><div><b>'+m0(sum(F,'base'))+'</b><span>Net delivered sales (Retail + Services)</span></div>'+
+    '<div><b>'+m0(e)+'</b><span>Infinity Total Commission</span></div>'+
+    '<div><b>'+m0(o)+'</b><span>Today\'s rules, recalculated</span></div>'+
+    (hasGoal?'<div><b>'+m0(n)+'</b><span>New scheme (goal-based + bonus '+m0(b)+')</span></div>':'')+
+    '<div><b>'+m0(sum(F,'pb_n'))+'</b><span>Profit Booster at '+R.cfg.pb_rate+'% (Infinity shows '+m0(sum(F,'pb_erp'))+')</span></div></div>';
+  h+='<div class="card"><h2>Seller statements — '+mlabel(R.mes)+'</h2><p class="sub">Commission at today\'s rules uses the $'+Number(R.cfg.thr).toLocaleString()+' threshold. The new scheme uses each seller\'s monthly goal as the threshold and adds the tier bonus. Spiffs are paid in both. Profit Booster is shown apart from the totals.</p><div class="tw"><table><thead><tr><th>Seller</th><th>Store</th><th>Delivered</th><th>Goal</th><th>% goal</th><th>Today</th><th>New: merch</th><th>New: warranty/FP</th><th>Spiff</th><th>Bonus</th><th>New total</th><th>Δ vs today</th><th>Profit Booster</th></tr></thead><tbody>';
+  F.forEach(x=>{const d=x.tot_n-x.tot_o;
+    h+='<tr><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td><td>'+m0(x.base)+'</td><td>'+(x.meta>0?m0(x.meta)+(x.fte<1?' <span class="mu">('+x.fte+' FTE)</span>':''):'<span class="mu">—</span>')+'</td><td>'+(x.att!=null?(x.att*100).toFixed(0)+'%':'—')+'</td><td>'+money(x.tot_o)+'</td><td>'+money(x.merch_n)+'</td><td>'+money(x.war_n)+'</td><td>'+money(x.spiff)+'</td><td>'+money(x.bonus)+'</td><td><b>'+money(x.tot_n)+'</b></td><td class="'+(d>=0?'up':'dn')+'">'+(x.meta>0?money(d):'—')+'</td><td>'+money(x.pb_n)+'</td></tr>';});
+  h+='<tr class="tot"><td>Total</td><td></td><td>'+m0(sum(F,'base'))+'</td><td></td><td></td><td>'+money(o)+'</td><td>'+money(sum(F,'merch_n'))+'</td><td>'+money(sum(F,'war_n'))+'</td><td>'+money(sum(F,'spiff'))+'</td><td>'+money(b)+'</td><td>'+money(n)+'</td><td>'+money(n-o)+'</td><td>'+money(sum(F,'pb_n'))+'</td></tr></tbody></table></div>';
+  const est=sum(F,'est');
+  if(est>0)h+='<p class="sub" style="margin-top:10px">Category rate (4% / 5%) was not known for '+m0(est)+' of profit on lines Infinity paid at 0%. For those lines the blended '+R.cfg.merch_blend+'% is used until the SKU appears in a month where a seller reached the threshold. Treat the affected sellers as estimates.</p>';
+  return h+'</div>';
+}
+function recView(F){
+  let h='<div class="card"><h2>Check against Infinity — '+mlabel(R.mes)+'</h2><p class="sub">Today\'s rules recalculated line by line must equal Infinity\'s Total Commission. A difference other than $0.00 means a rule or a rate is not what Infinity applies.</p><div class="tw"><table><thead><tr><th>Seller</th><th>Store</th><th>Merchandise</th><th>Warranty / FP</th><th>Delivery</th><th>Spiff</th><th>Recalculated</th><th>Infinity</th><th>Difference</th></tr></thead><tbody>';
+  F.forEach(x=>{h+='<tr><td>'+esc(x.n)+'</td><td>'+esc(x.t)+'</td><td>'+money(x.merch_o)+'</td><td>'+money(x.war_o)+'</td><td>'+money(x.dl)+'</td><td>'+money(x.spiff)+'</td><td>'+money(x.tot_o)+'</td><td>'+money(x.erp)+'</td><td class="'+(Math.abs(x.diff)<0.01?'up':'dn')+'">'+money(x.diff)+'</td></tr>'});
+  const dd=sum(F,'diff');
+  h+='<tr class="tot"><td>Total</td><td></td><td>'+money(sum(F,'merch_o'))+'</td><td>'+money(sum(F,'war_o'))+'</td><td>'+money(sum(F,'dl'))+'</td><td>'+money(sum(F,'spiff'))+'</td><td>'+money(sum(F,'tot_o'))+'</td><td>'+money(sum(F,'erp'))+'</td><td>'+money(dd)+'</td></tr></tbody></table></div></div>';
+  return h;
+}
+function goalsView(){
+  const mm=R.mes.slice(0,7);const sup=R.super;
+  const metas={};R.metas.forEach(x=>metas[x.t]=x);
+  let h='<div class="card"><h2>Goal per full-time seller — '+mlabel(R.mes)+'</h2><p class="sub">Monthly goal per seller, by store. It is the threshold for the base commission and the start of the tier bonus. Change a number and everything recalculates. Part-time sellers get a share of the goal.</p><div class="ctl">';
+  ['EU','CN','RR'].forEach(t=>{h+='<div><label>'+SN[t]+'</label><input class="mi" data-t="'+t+'" type="number" step="100" value="'+(metas[t]?metas[t].m:'')+'" '+(sup?'':'disabled')+'></div>'});
+  h+='</div>';
+  if(sup)h+='<p style="margin-top:10px"><button class="btn" id="msave">Save goals</button></p>';
+  h+='</div><div class="card"><h2>Part-time sellers (FTE)</h2><p class="sub">Seller code and share of a full-time goal for this month, for example 0.5. Leave blank to remove.</p><div class="tw"><table style="min-width:420px"><thead><tr><th>Seller</th><th>Code</th><th>FTE</th></tr></thead><tbody>';
+  const ft={};R.ftes.forEach(x=>ft[x.c]=x.f);
+  R.filas.forEach(x=>{h+='<tr><td>'+esc(x.n)+'</td><td>'+esc(x.c)+'</td><td><input class="fi" data-c="'+esc(x.c)+'" type="number" step="0.25" min="0" max="1" style="width:90px" value="'+(ft[x.c]!=null?ft[x.c]:'')+'" '+(sup?'':'disabled')+'></td></tr>'});
+  return h+'</tbody></table></div>'+(sup?'<p style="margin-top:10px"><button class="btn" id="fsave">Save FTE</button></p>':'')+'</div>';
+}
+const CFG=[['thr','Today\'s threshold ($, Retail + Services)'],['war_hi','Warranty / FP rate at or above threshold (%)'],['war_lo','Warranty / FP rate below threshold (%)'],['svc','Delivery rate (%)'],['merch_blend','Blended merchandise rate for unknown SKUs (% of profit)'],['pb_rate','Profit Booster commission (% of PB amount)'],['t1','Bonus starts at (× goal)'],['t2','Second band starts at (× goal)'],['t3','Third band starts at (× goal)'],['r1','Bonus rate, first band (%)'],['r2','Bonus rate, second band (%)'],['r3','Bonus rate, third band (%)'],['cap','Bonus cap per seller per month ($)']];
+function cfgCard(){
+  if(!R)return '';const sup=R.super;
+  let h='<div class="card"><h2>Rules and rates</h2><p class="sub">All rates used by the calculation. The bonus is paid on sales above the goal, band by band (not on the whole month).</p><div class="ctl">';
+  CFG.forEach(([k,l])=>{h+='<div><label>'+l+'</label><input class="ci" data-k="'+k+'" type="number" step="any" value="'+(R.cfg[k]!=null?R.cfg[k]:'')+'" '+(sup?'':'disabled')+'></div>'});
+  return h+'</div>'+(sup?'<p style="margin-top:10px"><button class="btn" id="csave">Save rules</button></p>':'')+'</div>';
+}
+function methView(){return '<div class="card meth"><h2>How it is calculated</h2><h3>Input</h3><p>The Infinity "Sales Person Report" at line level (delivered sales, by posted date, commission by department tier), exported to CSV once a month. Loading a month replaces any earlier load of the same month.</p><h3>Today\'s rules (check)</h3><ul><li>A seller whose month of net delivered Retail + Services reaches the threshold earns Infinity\'s merchandise percentage (4% appliances and electronics, 5% furniture and accessories) on profit, and 15% on warranties, furniture care and debt cancellation.</li><li>Below the threshold: no merchandise commission and 5% on warranties and furniture care.</li><li>Delivery is 3% either way. Merchandise spiffs are always paid.</li></ul><h3>New scheme</h3><ul><li>The threshold is the seller\'s monthly goal (store goal per full-time seller, times FTE).</li><li>Above the goal, a bonus is paid on the extra sales: first band 1.5%, second 2.5%, third 3.5%, with a monthly cap per seller.</li><li>All sales are delivered sales.</li></ul><h3>Category rates</h3><p>Infinity shows the 4% or 5% only on lines of sellers who reached the threshold. The calculator remembers the rate of every SKU from those lines and uses it for the same SKU when a seller is below the threshold. A SKU it has never seen uses the blended rate and is flagged as an estimate.</p></div>'}
+
+function bind(){
+  document.querySelectorAll('#tabs .chip').forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render()});
+  const ms=$('msave');if(ms)ms.onclick=async()=>{ms.disabled=true;try{for(const i of document.querySelectorAll('.mi')){const r=await DH.rpc('comm_meta_set',{p_mes:R.mes,p_tienda:i.dataset.t,p_meta:+i.value||0,p_estado:'draft'});if(r&&r.error)throw 0}await load(R.mes)}catch(e){note('Could not save.',false)}ms.disabled=false};
+  const fs=$('fsave');if(fs)fs.onclick=async()=>{fs.disabled=true;try{for(const i of document.querySelectorAll('.fi')){const r=await DH.rpc('comm_fte_set',{p_mes:R.mes,p_codigo:i.dataset.c,p_fte:i.value===''?1:+i.value});if(r&&r.error)throw 0}await load(R.mes)}catch(e){note('Could not save.',false)}fs.disabled=false};
+  const cs=$('csave');if(cs)cs.onclick=async()=>{cs.disabled=true;try{for(const i of document.querySelectorAll('.ci')){if(i.value!==String(R.cfg[i.dataset.k])){const r=await DH.rpc('comm_cfg_set',{p_k:i.dataset.k,p_v:String(i.value)});if(r&&r.error)throw 0}}await load(R.mes)}catch(e){note('Could not save.',false)}cs.disabled=false};
+}
+function csv(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(c);c=''}else if(ch==='\n'){r.push(c);rows.push(r);r=[];c=''}else if(ch!=='\r')c+=ch}if(c!==''||r.length){r.push(c);rows.push(r)}return rows}
+const dt=s=>{const m=String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);return m?m[3]+'-'+m[1].padStart(2,'0')+'-'+m[2].padStart(2,'0'):null};
+const num=s=>{const v=parseFloat(String(s||'').replace(/[$,\s]/g,''));return isNaN(v)?0:v};
+async function loadFile(f){
+  const msg=$('msg');$('file').disabled=true;
+  try{
+    const rows=csv(await f.text());
+    const hi=rows.findIndex(r=>r.map(x=>x.trim()).includes('Location')&&r.map(x=>x.trim()).includes('SlsNo'));
+    if(hi<0)throw new Error('This does not look like the Infinity commission report.');
+    const head=rows.slice(0,hi).join(' ');const pm=head.match(/Sales From\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\s+To\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+    if(!pm)throw new Error('The report period was not found in the header.');
+    if(pm[1]!==pm[4]||pm[3]!==pm[6])throw new Error('The report must cover exactly one calendar month.');
+    const mes=pm[3]+'-'+pm[1].padStart(2,'0')+'-01';
+    const H={};rows[hi].forEach((h,i)=>H[h.trim()]=i);
+    const g=(r,k)=>r[H[k]];
+    const L=[];for(const r of rows.slice(hi+1)){const t=String(g(r,'Location')||'').trim();if(!t||!String(g(r,'SlsNo')||'').trim())continue;
+      L.push({t,c:String(g(r,'SlsNo')).trim(),n:String(g(r,'Name')||'').trim(),i:String(g(r,'Invoice')||'').trim(),fe:dt(g(r,'Date Written')),fd:dt(g(r,'Deliv Date')),fp:dt(g(r,'Posted Date')),s:String(g(r,'SKU')||'').trim(),m:String(g(r,'Model')||'').trim(),q:num(g(r,'Qty')),b:num(g(r,'Total Comm Retail$ + Service')),pr:num(g(r,'Commisionable Profit')),pc:num(g(r,'Comm Pct%')),mc:num(g(r,'Merch Comm Amt')),er:num(g(r,'Ext Warr Retail')),ec:num(g(r,'Ext Warr Comm')),sp:num(g(r,'Merch Spiff')),fr:num(g(r,'Furniture Care Retail')),fc:num(g(r,'Furniture Care Comm.')),dr:num(g(r,'Total Deliv')),dc:num(g(r,'Total Deliv Comm')),cr:num(g(r,'Debt Cancellation')),cc:num(g(r,'Debt Cancellation Comm')),tc:num(g(r,'Total Commission')),pa:num(g(r,'Profit Booster Amt')),pm:num(g(r,'Profit Booster Comm'))})}
+    if(!L.length)throw new Error('No sales lines found.');
+    const N=400;
+    for(let i=0;i<L.length;i+=N){note('Loading '+Math.min(i+N,L.length)+' of '+L.length+' lines…',true);
+      const r=await DH.rpc('comm_cargar',{p_mes:mes,p_archivo:f.name,p_reset:i===0,p_lineas:L.slice(i,i+N)});if(!r||r.error)throw new Error('The server rejected the load.')}
+    await DH.rpc('comm_aprender',{p_mes:mes});
+    await load(mes);note(L.length+' lines loaded for '+mlabel(mes)+'.',true);
+  }catch(e){note(e.message||'Could not load the file.',false)}
+  $('file').value='';$('file').disabled=false;
+}
+async function load(mes){
+  let r;try{r=await DH.rpcR('comm_reporte',mes?{p_mes:mes}:{})}catch(e){r=null}
+  if(!r||r.error){$('err').textContent=r&&r.error==='forbidden'?'You do not have access to this report.':'Could not load. Try again.';$('err').classList.remove('hide');$('app').classList.add('hide');return}
+  R=r;MES=r.mes||null;
+  $('err').classList.add('hide');$('app').classList.remove('hide');
+  $('ld').classList.toggle('hide',!r.super);
+  const sel=$('mes');sel.innerHTML=(r.meses||[]).map(x=>'<option value="'+x.mes+'"'+(x.mes===r.mes?' selected':'')+'>'+mlabel(x.mes)+'</option>').join('')||'<option>—</option>';
+  sel.onchange=()=>load(sel.value);
+  render();
+}
+(async function(){
+  if(!DH.token()){location.href='index.html';return}
+  $('wm').textContent=Array(60).fill('My Workspace · confidential').join('   ');
+  $('tabs').innerHTML=[['sum','Statements'],['rec','Check vs Infinity'],['goals','Goals'],['cfg','Rules'],['met','Method']].map(t=>'<button class="chip" data-t="'+t[0]+'">'+t[1]+'</button>').join('');
+  $('file').onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+  await load();
+})();
+</script>
+</body>
+</html>
