@@ -128,6 +128,7 @@
       <div class="ctl">
         <div id="g-type"><span class="lab" id="l-type"></span><div class="chips" id="types" role="group"></div></div>
         <div id="pick"></div>
+        <div id="g-cmp"><span class="lab" id="l-cmp"></span><div class="chips" id="cmps" role="group"></div><div id="cmpx"></div></div>
         <div id="g-yr" class="hide"></div>
         <div><span class="lab" id="l-store"></span><div class="chips" id="stores" role="group"></div></div>
         <div id="g-q" class="hide"></div>
@@ -180,7 +181,7 @@ const md=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])};
 const mdy=s=>{const p=s.split('-');return +p[1]+'/'+(+p[2])+'/'+p[0]};
 const monthEnd=s=>{const p=s.split('-').map(Number);return S0(Date.UTC(p[0],p[1],0))};
 // ---- state
-let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL',wh:false,gm:false}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
+let EST=null, WK=null, SEL={tab:'dash',year:null,q:'',type:'week',cmp:'prior',cf:null,ct:null,week:null,month:null,ytdEnd:null,from:null,to:null,store:'ALL',wh:false,gm:false}, SORT={k:'net',d:-1}, SHOWALL=false, CUR=null, CACHE={};
 const IX={f:0,t:1,c:2,nm:3,net:4,me:5,di:6,gp:7,np:8,ins:9,ext:10,fp:11,dl:12,pb:13,pz:14,vn:15};
 
 async function rows(a,b){
@@ -245,9 +246,13 @@ function period(){
   if(SEL.type==='month'){const p=from.split('-').map(Number);pf=S0(Date.UTC(p[0],p[1]-2,1));pt=add(pf,len-1);const me=monthEnd(pf);if(pt>me)pt=me}
   else if(SEL.type==='ytd'){pf=null;pt=null}
   else {pf=add(from,-len);pt=add(from,-1)}
+  if(SEL.cmp==='y2'){pf=add(from,-728);pt=add(to,-728)}
+  else if(SEL.cmp==='y3'){pf=add(from,-1092);pt=add(to,-1092)}
+  else if(SEL.cmp==='custom'&&SEL.cf&&SEL.ct&&SEL.cf<=SEL.ct){pf=SEL.cf;pt=SEL.ct}
   return {from,to,len,label,prev:pf?{from:pf,to:pt}:null,ly:{from:add(from,-364),to:add(to,-364)}};
 }
-const pname=()=>({week:[T('Prior week','Semana anterior')],month:[T('Prior month','Mes anterior')],custom:[T('Prior period','Periodo anterior')],ytd:[T('Prior period','Periodo anterior')]})[SEL.type][0];
+const pname=()=>SEL.cmp==='y2'?T('2 years ago (comparable days)','Hace 2 años (días comparables)'):SEL.cmp==='y3'?T('3 years ago (comparable days)','Hace 3 años (días comparables)'):SEL.cmp==='custom'?T('Chosen period','Periodo elegido'):({week:[T('Prior week','Semana anterior')],month:[T('Prior month','Mes anterior')],custom:[T('Prior period','Periodo anterior')],ytd:[T('Prior period','Periodo anterior')]})[SEL.type][0];
+const cmpShort=()=>SEL.cmp==='y2'?T('vs 2Y','vs 2 años'):SEL.cmp==='y3'?T('vs 3Y','vs 3 años'):SEL.cmp==='custom'?T('vs chosen','vs elegido'):cmpShort();
 const lyname=()=>T('Same period last year (comparable days)','Mismo periodo del año pasado (días comparables)');
 
 async function load(){
@@ -306,7 +311,13 @@ function controls(P){
   $('tabs').innerHTML=TABS().map(t=>`<button class="tab${SEL.tab===t[0]?' on':''}" role="tab" aria-selected="${SEL.tab===t[0]}" data-t="${t[0]}">${esc(t[1])}</button>`).join('');
   $('tabs').querySelectorAll('.tab').forEach(b=>b.onclick=()=>{SEL.tab=b.dataset.t;render()});
   const mat=['month','weekly','sm'].includes(SEL.tab);
-  $('g-type').classList.toggle('hide',mat); $('pick').classList.toggle('hide',mat);
+  $('g-type').classList.toggle('hide',mat); $('pick').classList.toggle('hide',mat); $('g-cmp').classList.toggle('hide',mat||!['dash','print','detail','disc'].includes(SEL.tab)&&false);
+  $('l-cmp').textContent=T('Compare with','Comparar con');
+  const CM=[['prior',T('Prior period','Periodo anterior')],['y2',T('2 years ago','Hace 2 años')],['y3',T('3 years ago','Hace 3 años')],['custom',T('Pick dates','Elegir fechas')]];
+  $('cmps').innerHTML=CM.map(x=>`<button class="chip${SEL.cmp===x[0]?' on':''}" data-c="${x[0]}" aria-pressed="${SEL.cmp===x[0]}">${esc(x[1])}</button>`).join('');
+  $('cmps').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{SEL.cmp=b.dataset.c;if(SEL.cmp==='custom'&&!SEL.cf){const q=period();SEL.cf=add(q.from,-364*2);SEL.ct=add(q.to,-364*2)}render()});
+  $('cmpx').innerHTML=SEL.cmp==='custom'?`<div class="ctl"><div><label for="c1">${esc(T('From','Desde'))}</label><input type="date" id="c1" value="${SEL.cf||''}" min="${EST.desde}" max="${EST.hasta}"></div><div><label for="c2">${esc(T('To','Hasta'))}</label><input type="date" id="c2" value="${SEL.ct||''}" min="${EST.desde}" max="${EST.hasta}"></div></div>`:'';
+  const c1=$('c1'),c2=$('c2');if(c1){const f=()=>{if(c1.value&&c2.value&&c1.value<=c2.value&&diff(c1.value,c2.value)<400){SEL.cf=c1.value;SEL.ct=c2.value;render()}};c1.onchange=f;c2.onchange=f}
   $('g-yr').classList.toggle('hide',!mat);
   if(mat){let o='';for(let y=+EST.hasta.slice(0,4);y>=+EST.desde.slice(0,4);y--)o+=`<option value="${y}"${y===SEL.year?' selected':''}>${y}</option>`;
     $('g-yr').innerHTML=`<label for="py">${esc(T('Year','Año'))}</label><select id="py">${o}</select>`;$('py').onchange=()=>{SEL.year=+$('py').value;render()}}
@@ -486,7 +497,7 @@ function storeTable(P,cur,prev,ly){
   $('h-tbl').textContent=T('Store scorecard','Resumen por tienda');
   $('s-tbl').textContent=T('Same numbers the managers review on Mondays. Changes are against last year (comparable days)'+(P.prev?' and the prior period.':'.'),'Los mismos números que se revisan los lunes con los gerentes. Los cambios son contra el año pasado (días comparables)'+(P.prev?' y el periodo anterior.':'.'));
   const sl=storeList(cur,ly,prev), c=byStore(cur), l=byStore(ly), p=byStore(prev);
-  const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[T('vs prior','vs ant.')]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %')].concat(SEL.gm?[T('GM %','MB %')]:[]).concat([T('Ext. serv $ · % net','Serv. ext. $ · % neto'),T('Furn. prot. $ · % net','Prot. muebles $ · % neto'),'PB $ · % '+T('net','neto'),T('Svc % net','Serv. % neto'),T('Attach % net','Attach. % neto')]));
+  const heads=[T('Store','Tienda'),T('Net sales','Ventas netas'),T('vs LY','vs AA')].concat(P.prev?[cmpShort()]:[]).concat([T('# sales','# ventas'),T('Avg sale','Venta prom.'),T('Disc %','Desc. %')].concat(SEL.gm?[T('GM %','MB %')]:[]).concat([T('Ext. serv $ · % net','Serv. ext. $ · % neto'),T('Furn. prot. $ · % net','Prot. muebles $ · % neto'),'PB $ · % '+T('net','neto'),T('Svc % net','Serv. % neto'),T('Attach % net','Attach. % neto')]));
   const pp_=(v,n)=>n>0?` <span style="color:#6B6B6B;font-size:.85em">· ${(v/n*100).toFixed(1)}%</span>`:'';
   const row=(name,cr,lr,pr,tot)=>{const A=agg(cr,'ALL'),L=agg(lr,'ALL'),B=P.prev?agg(pr,'ALL'):null;
     return `<tr${tot?' class="tot"':` data-s="${esc(name==='E-commerce'?'EC':name)}"`}><td>${esc(name)}</td><td>${money(A.net)}</td>${cellD(A.net,L.n?L.net:null,'pct')}${P.prev?cellD(A.net,B.n?B.net:null,'pct'):''}<td>${Math.round(A.vn).toLocaleString('en-US')}</td><td>${money(M.avg(A))}</td><td>${pc1(M.disc(A))}</td>${SEL.gm?`<td>${pc1(M.gm(A))}</td>`:''}<td>${money(A.ext)}${pp_(A.ext,A.net)}</td><td>${money(A.fp)}${pp_(A.fp,A.net)}</td><td>${money(A.pb)}${pp_(A.pb,A.net)}</td><td>${pc1(M.svc(A))}</td><td>${pc1(M.att(A))}</td></tr>`};
@@ -504,7 +515,7 @@ function people(P,cur,prev,ly){
     return {k:o.k,nm:o.nm,stores,A,B,Y,net:A.net,vn:A.vn,avg:M.avg(A),disc:M.disc(A),gm:M.gm(A),ext:A.ext,fp:A.fp,pb:A.pb,svc:M.svc(A),att:M.att(A),vly:Y&&Y.net>0?(A.net-Y.net)/Y.net:-9e9,vpr:B&&B.net>0?(A.net-B.net)/B.net:-9e9}});
   L=L.filter(x=>Math.abs(x.net)>0.5||x.vn);
   const k=SORT.k;L.sort((a,b)=>(typeof a[k]==='string'?a[k].localeCompare(b[k]):(a[k]-b[k]))*SORT.d);
-  const cols=[['nm',T('Salesperson','Vendedor')],['net',T('Net sales','Ventas netas')],['vly',T('vs LY','vs AA')]].concat(P.prev?[['vpr',T('vs prior','vs ant.')]]:[]).concat([['vn','# sales'],['avg',T('Avg sale','Venta prom.')],['disc',T('Disc %','Desc. %')]].concat(SEL.gm?[['gm',T('GM %','MB %')]]:[]).concat([['ext',T('Ext. serv $','Serv. ext. $')],['fp',T('Furn. prot. $','Prot. muebles $')],['pb','PB $'],['svc',T('Svc % net','Serv. % neto')],['att',T('Attach % net','Attach. % neto')]]));
+  const cols=[['nm',T('Salesperson','Vendedor')],['net',T('Net sales','Ventas netas')],['vly',T('vs LY','vs AA')]].concat(P.prev?[['vpr',cmpShort()]]:[]).concat([['vn','# sales'],['avg',T('Avg sale','Venta prom.')],['disc',T('Disc %','Desc. %')]].concat(SEL.gm?[['gm',T('GM %','MB %')]]:[]).concat([['ext',T('Ext. serv $','Serv. ext. $')],['fp',T('Furn. prot. $','Prot. muebles $')],['pb','PB $'],['svc',T('Svc % net','Serv. % neto')],['att',T('Attach % net','Attach. % neto')]]));
   const lim=SHOWALL?L.length:25, mx=Math.max(1,...L.map(x=>x.net));
   const dl=(v,has)=>{if(v<-1e9)return `<td class="eq">${esc(T('new','nuevo'))}</td>`;const x=v*100;if(Math.abs(x)>999)return `<td class="eq">n/m</td>`;return `<td class="${x>0.05?'up':x<-0.05?'dn':'eq'}">${x>0.05?'▲ +':x<-0.05?'▼ ':''}${x.toFixed(1)}%</td>`};
   $('tbl-ppl').innerHTML=`<tr>${cols.map(c=>`<th class="s" tabindex="0" data-k="${c[0]}" aria-sort="${SORT.k===c[0]?(SORT.d>0?'ascending':'descending'):'none'}">${esc(c[1])}${SORT.k===c[0]?(SORT.d>0?' ▲':' ▼'):''}</th>`).join('')}</tr>`+
