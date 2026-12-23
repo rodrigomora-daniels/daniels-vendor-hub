@@ -4,6 +4,9 @@ Repo: rodrigomora-daniels/daniels-vendor-hub (main, GitHub Pages) · Supabase: e
 App: https://rodrigomora-daniels.github.io/daniels-vendor-hub/index.html
 Punto de restauración: commit `9838fca` (último cambio funcional del 16 nov; el tag no se pudo subir a GitHub desde este entorno).
 
+## 2026-12-23 (tarde) — Resources: editores por categoría (sw v432)
+- Nueva tabla `recursos_editores`: Angel Delgado puede subir, reemplazar y editar recursos solo de la categoría Sales Resources (Appliance Chart, etc.). No ve el botón de SAL ni puede tocar otras categorías.
+
 ## 2026-12-23 (tarde) — Renglones rápidos en los formularios de My Evaluation (sw v431)
 - Nuevo `dh-snips.js`: panel de botones a la izquierda del cuadro de texto; cada botón agrega su renglón completo (bilingüe, según el idioma) y al volver a tocarlo lo quita. El texto sigue editable.
 - Aplicado a: Quick Appraisal (fortalezas / áreas a mejorar, reemplaza los chips de áreas), Employee files (aviso, compromiso, nota, baja) y la evaluación del supervisor (fortalezas, áreas de mejora y qué se hace, prioridades y comentarios).
