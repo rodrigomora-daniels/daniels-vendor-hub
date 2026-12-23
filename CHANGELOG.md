@@ -4,6 +4,12 @@ Repo: rodrigomora-daniels/daniels-vendor-hub (main, GitHub Pages) · Supabase: e
 App: https://rodrigomora-daniels.github.io/daniels-vendor-hub/index.html
 Punto de restauración: commit `9838fca` (último cambio funcional del 16 nov; el tag no se pudo subir a GitHub desde este entorno).
 
+## 2026-12-23 — My Evaluation: texto estándar prellenado + botón de imprimir (sw v430)
+- Employee files (compromiso, aviso verbal/escrito/último aviso, nota, baja): título y texto estándar prellenados, editables; cambiar el nivel del aviso actualiza el texto si no se ha editado. No se puede guardar sin completar el texto estándar.
+- Evaluación del supervisor: Fortalezas, Áreas de mejora y Comentarios generales vienen prellenados (bilingüe); la terminación exige explicación distinta del texto estándar.
+- Quick Appraisal: una valoración "mala" ya no se guarda con el texto estándar sin detalles.
+- Botón Imprimir/Print: Quick Appraisal, cada entrada del expediente, expediente completo de la persona, compromisos del empleado y revisión de la evaluación. Nuevo `dh-print.js` (formato limpio con firmas y pie confidencial).
+
 ## Línea de tiempo
 
 | Fecha | Cambio | Commits |

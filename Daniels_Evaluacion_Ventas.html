@@ -70,6 +70,7 @@
 </div>
 
 <script src="dh-session.js"></script>
+<script src="dh-print.js"></script>
 <script>
 /* ════════════════════════════════════════════════════════════
    SUPABASE CONFIG — identical to Tier1/Tier2/Cockpit
@@ -1337,7 +1338,18 @@ function nextDimension() {
 }
 
 /* ════════ RECOMMENDATION & COMMENTS (supervisor evaluations only; confidential) ════════ */
+/* Standard text, ready to save: the manager completes it and adds what is different. */
+const STD_RECO = {
+  fortalezas: 'Reliable and does the work as expected. Works well with the team and treats customers with respect.\nExamples: \n\nConfiable y hace el trabajo como se espera. Trabaja bien con el equipo y trata con respeto a los clientes.\nEjemplos: ',
+  debilidades: 'Area to improve: \nWhat is being done about it (training, coaching, follow-up date): \n\nÁrea de mejora: \nQué se está haciendo al respecto (capacitación, acompañamiento, fecha de seguimiento): ',
+  comentarios: 'Overall, performance in this period is: \nPriorities agreed for the next period:\n1. \n2. \n\nEn general, el desempeño de este periodo es: \nPrioridades acordadas para el siguiente periodo:\n1. \n2. '
+};
+let recoPrefilledFor = null;
 function renderRecoScreen() {
+  if (recoPrefilledFor !== recoData) {
+    recoPrefilledFor = recoData;
+    ['fortalezas', 'debilidades', 'comentarios'].forEach(k => { if (!recoData[k]) recoData[k] = STD_RECO[k]; });
+  }
   const content = document.getElementById('app-content');
   const fld = 'padding:9px 10px;border:2px solid #e8e4dc;border-radius:8px;font-size:13px;width:100%;font-family:inherit;';
   const opts = Object.keys(RECO_LABELS).map(k => `<div class="bars-option${recoData.tipo === k ? ' selected' : ''}" onclick="setRecoTipo('${k}')" style="padding:9px 12px;margin-bottom:6px;"><div class="txt">${RECO_LABELS[k]}</div></div>`).join('');
@@ -1377,7 +1389,7 @@ function renderRecoScreen() {
 }
 function setRecoTipo(k) { recoData.tipo = k; renderRecoScreen(); }
 function confirmReco() {
-  if (recoData.tipo === 'termination' && (recoData.comentarios || '').trim().length < 10) { document.getElementById('reco-error').classList.add('show'); return; }
+  if (recoData.tipo === 'termination' && ((recoData.comentarios || '').trim().length < 10 || (recoData.comentarios || '').trim() === STD_RECO.comentarios.trim())) { document.getElementById('reco-error').classList.add('show'); return; }
   renderReviewScreen();
 }
 
@@ -1422,9 +1434,31 @@ function renderReviewScreen() {
       ${quotaRow}
       ${rows}
       <div class="error-msg" id="submit-error"></div>
+      <button class="btn" style="margin-top:14px;" onclick="printEvalReview()">🖨 Print / Imprimir</button>
       <button class="btn btn-primary" id="btn-submit" style="margin-top:20px" onclick="submitEvaluation()">${submitLabel}</button>
       <button class="btn" style="margin-top:10px;background:transparent;color:var(--navy);text-decoration:underline;font-weight:600;" onclick="currentDimIdx=currentDimSet().length-1;renderQuestionScreen();">← Back to edit / Regresar a editar</button>
     </div>`;
+}
+
+function printEvalReview() {
+  const dims = currentDimSet();
+  const strip = h => String(h || '').replace(/<[^>]*>/g, '');
+  const rows = dims.map(dim => {
+    const raw = responses[dim.key];
+    const val = naDims[dim.key] ? 'N/A' : isRatedMode() ? raw + '/5' : String.fromCharCode(65 + raw);
+    const note = (dimNotes && dimNotes[dim.key]) ? ' — ' + dimNotes[dim.key] : '';
+    return [strip(dim.title), val + note];
+  });
+  const sup = evalMode === 'supervisor';
+  const sections = [];
+  if (sup) {
+    sections.push({ h: 'Recommendation / Recomendación', t: (RECO_LABELS[recoData.tipo] || RECO_LABELS.none) + (recoData.aumento ? ' · $' + recoData.aumento : '') });
+    if (recoData.fortalezas) sections.push({ h: 'Strengths / Fortalezas', t: recoData.fortalezas });
+    if (recoData.debilidades) sections.push({ h: 'Areas to improve / Áreas de mejora', t: recoData.debilidades });
+    if (recoData.comentarios) sections.push({ h: 'General comments / Comentarios generales', t: recoData.comentarios });
+  }
+  DH.print({ heading: 'My Evaluation', title: isRatedMode() ? 'Evaluation / Evaluación' : 'Self-Assessment / Autoevaluación',
+    meta: [].concat(isRatedMode() && selectedEvaluado ? [['Employee / Empleado', selectedEvaluado.nombre_completo]] : [], rows), sections: sections, sign: sup });
 }
 
 async function submitEvaluation() {

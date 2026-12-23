@@ -43,6 +43,7 @@
 </style>
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
+<script src="dh-print.js" defer></script>
 </head>
 <body>
 <header><h1>⭐ Quick Appraisal / Valoración rápida</h1></header>
@@ -115,16 +116,25 @@ function renderForm(keepText){
    <label for="tx">${esc(T('Comments (already filled, edit if you need to)','Comentarios (ya vienen llenados, edítalos si necesitas)'))}</label>
    <textarea id="tx" maxlength="4000" data-no-i18n oninput="EDITED=true"></textarea>
    <label for="dt">${esc(T('Date','Fecha'))}</label><input type="date" id="dt" value="${todayS()}">
-   <div class="acts"><button class="btn pri" id="sv" onclick="save()">${esc(T('Save appraisal','Guardar valoración'))}</button><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>
+   <div class="acts"><button class="btn pri" id="sv" onclick="save()">${esc(T('Save appraisal','Guardar valoración'))}</button><button class="btn" onclick="printAppr()">🖨 ${esc(T('Print','Imprimir'))}</button><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>
    <div class="priv">${esc(T('It is saved in the employee\'s file. Only their chain of command, HR and the owners can see it. The employee does not see it.','Se guarda en el expediente del empleado. Solo lo ven su cadena de mando, RH y los dueños. El empleado no lo ve.'))}</div>`
    :`<div class="acts"><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>`}</div>`;
   if(RES){$('tx').value=keep!==null?keep:stdText();}
+}
+function printAppr(){
+  if(!RES||!CUR)return;
+  const names=AREA_LABELS[RES].filter(a=>AREAS.has(a[0])).map(a=>T(a[1],a[2])).join(', ');
+  const rec={none:'',raise:T('Recommend a raise','Recomiendo aumento'),hold:T('No raise now','Sin aumento por ahora'),follow:T('Follow-up in 30 days','Seguimiento en 30 días')}[RECO];
+  DH.print({heading:T('Quick Appraisal','Valoración rápida'),title:T('Quick Appraisal','Valoración rápida'),
+    meta:[[T('Employee','Empleado'),CUR.nombre],[T('Position','Puesto'),CUR.puesto||''],[T('Location','Ubicación'),CUR.ubicacion||''],[T('Date','Fecha'),fmt(($('dt')&&$('dt').value)||todayS())],
+      [T('Result','Resultado'),RES==='good'?T('Good performance','Buen desempeño'):T('Bad performance','Mal desempeño')],[RES==='good'?T('Strengths','Fortalezas'):T('Areas to improve','Áreas a mejorar'),names],[T('Recommendation','Recomendación'),rec]],
+    sections:[{h:T('Comments','Comentarios'),t:$('tx').value}],sign:true});
 }
 function back(){CUR=null;RES=null;renderList();window.scrollTo(0,0);}
 async function save(){
   if(BUSY||!RES)return;
   const txt=$('tx').value.trim();
-  if(RES==='bad'&&txt.length<20){say('err',T('Add the details of what happened.','Agrega el detalle de lo que pasó.'));return;}
+  if(RES==='bad'&&(txt.length<20||txt===stdText().trim())){say('err',T('Add the details of what happened.','Agrega el detalle de lo que pasó.'));return;}
   BUSY=true;$('sv').disabled=true;
   try{
     const r=await DH.rpc('val_guardar',{p_roster:CUR.roster_id,p_resultado:RES,p_texto:txt,p_reco:RECO==='none'?null:RECO,p_fecha:$('dt').value||null});

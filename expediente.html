@@ -49,6 +49,7 @@
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
 <script src="dh-viewer.js" defer></script>
+<script src="dh-print.js" defer></script>
 </head>
 <body>
 <header><h1>🗂 Employee files / Expedientes</h1><a href="index.html">← Home / Inicio</a></header>
@@ -65,7 +66,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const fmt=d=>{if(!d)return '';const p=String(d).slice(0,10).split('-');return p[1]+'/'+p[2]+'/'+p[0];};
 const ES=()=>((window.DH&&DH.i18n&&DH.i18n.lang)==='es');
 const T=(en,es)=>ES()?es:en;
-let TEAM=[], CUR=null, TYPE=null, PENDING=[], FILES={}, Q='';
+let TEAM=[], CUR=null, TYPE=null, PENDING=[], FILES={}, Q='', ITEMS=[], PER={}, TXED=false, TMPL=null;
 const TL={compromiso:['📝 Commitment / Compromiso','c'],warning:['⚠️ Warning / Aviso disciplinario','w'],nota:['🗒 Note / Nota','n'],baja:['🚪 Separation / Baja','b'],valoracion:['⭐ Appraisal / Valoración','v']};
 const LV={verbal:'Verbal',escrito:'Written / Escrito',final:'Final',good:'👍 Good performance / Buen desempeño',bad:'👎 Bad performance / Mal desempeño'};
 function err(t){const m=$('msg');m.textContent=t;m.className='msg';window.scrollTo(0,0);}
@@ -86,7 +87,7 @@ async function loadMine(){
   const box=$('mine'); if(!PENDING.length){box.classList.add('hide');box.innerHTML='';return;}
   box.classList.remove('hide');
   box.innerHTML='<div class="card"><h2>📝 My commitments / Mis compromisos</h2>'+PENDING.map(c=>`<div class="ev compromiso"><div class="m" data-no-i18n>${fmt(c.fecha)} · ${esc(c.autor||'')} · ${T('Due','Fecha límite')} ${fmt(c.fecha_limite)}</div><h3 data-no-i18n>${esc(c.titulo)}</h3><div class="tx" data-no-i18n>${esc(c.texto)}</div>`
-    +(c.enterado_at?`<div class="fl"><span>✅ ${T('You confirmed this on','Lo confirmaste el')} ${fmt(c.enterado_at)}</span></div>`:`<div style="margin-top:10px"><button class="btn gold" onclick="enterado('${c.id}',this)">✅ I commit / Me comprometo</button></div>`)+'</div>').join('')+'</div>';
+    +(c.enterado_at?`<div class="fl"><span>✅ ${T('You confirmed this on','Lo confirmaste el')} ${fmt(c.enterado_at)}</span></div>`:`<div style="margin-top:10px"><button class="btn gold" onclick="enterado('${c.id}',this)">✅ I commit / Me comprometo</button></div>`)+`<div style="margin-top:8px"><button class="btn ghost sm" onclick="printMine('${c.id}')">🖨 Print / Imprimir</button></div>`+'</div>').join('')+'</div>';
 }
 async function enterado(id,b){
   if(!confirm(T('Confirm that you read this commitment and agree to it? / ¿Confirmas que leíste este compromiso y estás de acuerdo?','¿Confirmas que leíste este compromiso y estás de acuerdo?')))return;
@@ -111,9 +112,9 @@ async function openPerson(rid){
 async function showPerson(){
   let r; try{r=await DH.rpc('exp_listar',{p_roster:CUR});}catch(e){err(e2(e));return;}
   if(r.error){err(e2('forbidden'));return;}
-  const per=r.persona||{}, items=r.items||[];
+  const per=r.persona||{}, items=r.items||[]; ITEMS=items; PER=per;
   $('team').classList.add('hide'); const box=$('person'); box.classList.remove('hide');
-  box.innerHTML=`<div class="top"><button class="btn ghost sm" onclick="backTeam()">← ${T('All people','Todos')}</button><div class="grow"><h2 style="margin:0" data-no-i18n>${esc(per.nombre||'')}</h2><div class="fl" data-no-i18n>${esc(per.puesto||'')}${per.ubicacion?' · '+esc(per.ubicacion):''}</div></div></div>
+  box.innerHTML=`<div class="top"><button class="btn ghost sm" onclick="backTeam()">← ${T('All people','Todos')}</button><button class="btn ghost sm" onclick="printFile()">🖨 ${T('Print file','Imprimir expediente')}</button><div class="grow"><h2 style="margin:0" data-no-i18n>${esc(per.nombre||'')}</h2><div class="fl" data-no-i18n>${esc(per.puesto||'')}${per.ubicacion?' · '+esc(per.ubicacion):''}</div></div></div>
    <div class="priv">${T('Warnings, notes and separations are visible only to managers. The employee sees only their own commitments.','Los avisos, notas y bajas los ven solo los managers. El empleado ve únicamente sus propios compromisos.')}</div>
    <div class="chips">${Object.keys(TL).filter(k=>k!=='valoracion').map(k=>`<button class="chip" onclick="newEntry('${k}')">+ ${TL[k][0]}</button>`).join('')}</div>
    <div id="form" class="card hide"></div>
@@ -127,25 +128,55 @@ function ev(i){
   return `<div class="ev ${i.tipo} ${i.anulado?'void':''}"><div class="m" data-no-i18n><span class="tag ${t[1]}">${t[0]}</span>${i.nivel?`<span class="tag w">${LV[i.nivel]||i.nivel}</span>`:''}${st} · ${fmt(i.fecha)} · ${esc(i.autor||'')}${i.fecha_limite?' · '+T('Due','Límite')+' '+fmt(i.fecha_limite):''}</div>
    <h3 data-no-i18n>${esc(i.titulo)}</h3>${i.texto?`<div class="tx" data-no-i18n>${esc(i.texto)}</div>`:''}
    ${(i.archivos||[]).length?`<div class="files">${i.archivos.map((a,n)=>`<button onclick="openFile('${a}')">📎 ${T('Attachment','Adjunto')} ${n+1}</button>`).join('')}</div>`:''}
+   <div style="margin-top:8px"><button class="btn ghost sm" onclick="printEntry('${i.id}')">🖨 ${T('Print','Imprimir')}</button></div>
    ${i.anulado?`<div class="fl">🚫 ${T('Voided','Anulada')}: <span data-no-i18n>${esc(i.anulado_motivo||'')}</span></div>`:(i.puede_anular?`<div style="margin-top:8px"><button class="btn ghost sm" onclick="anular('${i.id}')">${T('Void / Anular','Anular')}</button></div>`:'')}</div>`;
 }
 function openFile(id){ if(!window.DH||!DH.view){err(T('Could not open the file. / No se pudo abrir el archivo.','No se pudo abrir el archivo.'));return;} DH.view(id,{title:T('Attachment / Adjunto','Adjunto')}); }
 function backTeam(){CUR=null;try{history.replaceState(null,'',location.pathname);}catch(e){} renderTeam();window.scrollTo(0,0);}
 let PEND=[];
+/* Standard text, ready to save. The manager completes what is blank and adds whatever else is needed. */
+function tmpl(tipo,nivel){
+  if(tipo==='warning'){
+    const t=nivel==='verbal'?T('Verbal warning','Aviso verbal'):nivel==='final'?T('Final warning','Último aviso'):T('Written warning','Aviso escrito');
+    const nxt=nivel==='verbal'?T('a written warning may follow.','puede seguir un aviso escrito.'):nivel==='final'?T('employment may be terminated.','la relación de trabajo puede terminar.'):T('a final warning may follow.','puede seguir un último aviso.');
+    return {titulo:t+' — ',texto:T('Date and time of the event: \n\nWhat happened (facts, not opinions): \n\n\nPolicy or expectation that was not met: \n\n\nPrevious conversations or warnings about this: \n\n\nWhat is expected from now on: \n\n\nIf this happens again, '+nxt+'\n\nThe employee was informed of this notice in a meeting with the manager.','Fecha y hora del hecho: \n\nQué pasó (hechos, no opiniones): \n\n\nPolítica o expectativa que no se cumplió: \n\n\nConversaciones o avisos anteriores sobre esto: \n\n\nQué se espera de aquí en adelante: \n\n\nSi vuelve a pasar, '+nxt+'\n\nEl empleado fue informado de este aviso en una reunión con el gerente.')};
+  }
+  if(tipo==='compromiso')return {titulo:T('Commitment to improve','Compromiso de mejora'),texto:T('I understand what is expected of me and I commit to:\n1. \n2. \n3. \n\nHow it will be measured: \n\nSupport I will receive from my manager: \n\nReview date: ','Entiendo lo que se espera de mí y me comprometo a:\n1. \n2. \n3. \n\nCómo se va a medir: \n\nApoyo que recibiré de mi gerente: \n\nFecha de revisión: ')};
+  if(tipo==='baja')return {titulo:T('Separation of employment','Baja del empleado'),texto:T('Last day worked: \n\nReason for the separation: \n\n\nSummary of events or previous warnings: \n\n\nCompany property returned (keys, badge, uniform, etc.): \n\nFinal pay and benefits handled by HR: \n\nEligible for rehire (yes / no): ','Último día trabajado: \n\nMotivo de la baja: \n\n\nResumen de los hechos o avisos anteriores: \n\n\nPropiedad de la empresa devuelta (llaves, gafete, uniforme, etc.): \n\nPago final y prestaciones a cargo de RH: \n\n¿Recontratable? (sí / no): ')};
+  return {titulo:T('Note','Nota'),texto:T('What was discussed or observed: \n\n\nContext: \n\n\nAgreed next steps: ','Qué se habló u observó: \n\n\nContexto: \n\n\nPróximos pasos acordados: ')};
+}
+function lvlChange(){
+  if(TXED)return; const m=tmpl('warning',$('f-n').value);
+  const t=$('f-t'); if(!t.value.trim()||t.value===TMPL.titulo)t.value=m.titulo; $('f-x').value=m.texto; TMPL=m;
+}
+function entryDoc(i,per){
+  const t=TL[i.tipo]||['',''];
+  return {heading:T('Employee file','Expediente del empleado'),title:t[0].replace(/^[^A-Za-zÁÉÍÓÚ]+/,''),
+    meta:[[T('Employee','Empleado'),per.nombre||''],[T('Position','Puesto'),per.puesto||''],[T('Location','Ubicación'),per.ubicacion||''],[T('Date','Fecha'),fmt(i.fecha)],[T('Level','Nivel'),i.nivel?(LV[i.nivel]||i.nivel):''],
+      [T('Due date','Fecha límite'),i.fecha_limite?fmt(i.fecha_limite):''],[T('Entered by','Registrado por'),i.autor||''],
+      [T('Employee confirmed','Empleado confirmó'),i.tipo==='compromiso'?(i.enterado_at?fmt(i.enterado_at):T('Not yet','Todavía no')):''],[T('Status','Estado'),i.anulado?T('Voided: ','Anulada: ')+(i.anulado_motivo||''):'']],
+    sections:[{h:i.titulo||'',t:i.texto||''}],sign:i.tipo!=='nota'};
+}
+function printEntry(id){const i=ITEMS.find(x=>x.id===id);if(!i)return;const d=entryDoc(i,PER);DH.print(d);}
+function printFile(){if(!ITEMS.length){err(T('Nothing to print yet. / Todavía no hay nada que imprimir.','Todavía no hay nada que imprimir.'));return;}
+  DH.print({heading:T('Employee file','Expediente del empleado'),pages:ITEMS.slice().reverse().map(i=>entryDoc(i,PER))});}
+function printMine(id){const c=PENDING.find(x=>x.id===id);if(!c)return;
+  DH.print({heading:T('Commitment','Compromiso'),title:T('Commitment','Compromiso'),meta:[[T('Date','Fecha'),fmt(c.fecha)],[T('Entered by','Registrado por'),c.autor||''],[T('Due date','Fecha límite'),fmt(c.fecha_limite)],[T('Confirmed by the employee','Confirmado por el empleado'),c.enterado_at?fmt(c.enterado_at):T('Not yet','Todavía no')]],sections:[{h:c.titulo||'',t:c.texto||''}],sign:true});}
 function newEntry(tipo){
   TYPE=tipo; PEND=[]; const f=$('form'); f.classList.remove('hide');
   const t=TL[tipo];
   f.innerHTML=`<h2>${t[0]}</h2>
-   ${tipo==='warning'?`<label>${T('Level','Nivel')}</label><select id="f-n"><option value="verbal">${T('Verbal warning','Aviso verbal')}</option><option value="escrito" selected>${T('Written warning','Aviso escrito')}</option><option value="final">${T('Final warning','Último aviso')}</option></select>`:''}
+   ${tipo==='warning'?`<label>${T('Level','Nivel')}</label><select id="f-n" onchange="lvlChange()"><option value="verbal">${T('Verbal warning','Aviso verbal')}</option><option value="escrito" selected>${T('Written warning','Aviso escrito')}</option><option value="final">${T('Final warning','Último aviso')}</option></select>`:''}
    <label>${T('Title','Título')}</label><input id="f-t" maxlength="200" placeholder="${esc(tipo==='compromiso'?T('e.g. Arrive on time every day','Ej. Llegar a tiempo todos los días'):tipo==='baja'?T('e.g. Separation — attitude','Ej. Baja — actitud'):T('Short description','Descripción corta'))}">
    <div class="row"><div><label>${T('Date of the event','Fecha del hecho')}</label><input id="f-d" type="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}"></div>
    ${tipo==='compromiso'?`<div><label>${T('Due date (next period)','Fecha límite (siguiente periodo)')}</label><input id="f-l" type="date"></div>`:''}</div>
-   <label>${T('What happened / details','Qué pasó / detalles')}</label><textarea id="f-x" maxlength="8000"></textarea>
+   <label>${T('What happened / details','Qué pasó / detalles')}</label><textarea id="f-x" maxlength="8000" style="min-height:240px" oninput="TXED=true"></textarea>
    <label>${T('Attachments (emails as PDF, photos, documents)','Adjuntos (correos en PDF, fotos, documentos)')}</label>
    <input id="f-f" type="file" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" onchange="pickFiles(this)">
    <div id="f-fl" class="fl"></div>
    ${tipo==='compromiso'?`<div class="fl">${T('The employee gets a notification and confirms it with a button.','El empleado recibe una notificación y lo confirma con un botón.')}</div>`:''}
    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="f-s" onclick="saveEntry()">${T('Save to file','Guardar en el expediente')}</button><button class="btn ghost" onclick="$('form').classList.add('hide')">${T('Cancel','Cancelar')}</button></div>`;
+  TXED=false; TMPL=tmpl(tipo,tipo==='warning'?'escrito':null); $('f-t').value=TMPL.titulo; $('f-x').value=TMPL.texto;
   f.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function pickFiles(inp){
@@ -161,6 +192,7 @@ async function pickFiles(inp){
 }
 async function saveEntry(){
   const titulo=$('f-t').value.trim(); if(!titulo){err(T('Add a title. / Agrega un título.','Agrega un título.'));return;}
+  if(!TXED||$('f-x').value.trim()===(TMPL&&TMPL.texto.trim())){err(T('Complete the details before saving. / Completa los detalles antes de guardar.','Completa los detalles antes de guardar.'));return;}
   if(TYPE==='compromiso'&&!$('f-l').value){err(T('A commitment needs a due date. / Un compromiso necesita fecha límite.','Un compromiso necesita fecha límite.'));return;}
   if(TYPE==='baja'&&!confirm(T('Record this separation in the file? / ¿Registrar esta baja en el expediente?','¿Registrar esta baja en el expediente?')))return;
   const b=$('f-s'); b.disabled=true;
