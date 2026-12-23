@@ -71,6 +71,7 @@
 
 <script src="dh-session.js"></script>
 <script src="dh-print.js"></script>
+<script src="dh-snips.js"></script>
 <script>
 /* ════════════════════════════════════════════════════════════
    SUPABASE CONFIG — identical to Tier1/Tier2/Cockpit
@@ -1377,15 +1378,16 @@ function renderRecoScreen() {
       <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:8px;">Explain (optional) / Explica (opcional)</label>
       <textarea rows="2" maxlength="1000" oninput="recoData.apto_expl=this.value" style="${fld}">${esc(recoData.apto_expl)}</textarea>
       <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:14px;">Strengths / Fortalezas</label>
-      <textarea rows="2" maxlength="2000" oninput="recoData.fortalezas=this.value" style="${fld}">${esc(recoData.fortalezas)}</textarea>
+      <textarea id="reco-f" rows="5" maxlength="2000" oninput="recoData.fortalezas=this.value" style="${fld}">${esc(recoData.fortalezas)}</textarea>
       <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">Areas to improve and what is being done about it / Áreas de mejora y qué se está haciendo</label>
-      <textarea rows="2" maxlength="2000" oninput="recoData.debilidades=this.value" style="${fld}">${esc(recoData.debilidades)}</textarea>
+      <textarea id="reco-d" rows="5" maxlength="2000" oninput="recoData.debilidades=this.value" style="${fld}">${esc(recoData.debilidades)}</textarea>
       <label style="font-size:13px;font-weight:700;color:var(--navy);display:block;margin-top:10px;">General comments / Comentarios generales</label>
-      <textarea rows="3" maxlength="2000" oninput="recoData.comentarios=this.value" style="${fld}">${esc(recoData.comentarios)}</textarea>
+      <textarea id="reco-c" rows="6" maxlength="2000" oninput="recoData.comentarios=this.value" style="${fld}">${esc(recoData.comentarios)}</textarea>
       <div class="error-msg" id="reco-error">A termination recommendation needs a written explanation in the comments. / Una recomendación de terminación requiere una explicación por escrito en los comentarios.</div>
       <button class="btn btn-primary" style="margin-top:14px;" onclick="confirmReco()">Continue / Continuar</button>
       <button class="btn" style="margin-top:10px;background:transparent;color:var(--navy);text-decoration:underline;font-weight:600;" onclick="currentDimIdx=currentDimSet().length-1;renderQuestionScreen()">← Back / Regresar</button>
     </div>`;
+  if (window.DH && DH.snips) { DH.snips.mount(document.getElementById('reco-f'), 'ev_str'); DH.snips.mount(document.getElementById('reco-d'), 'ev_imp'); DH.snips.mount(document.getElementById('reco-c'), 'ev_com'); }
 }
 function setRecoTipo(k) { recoData.tipo = k; renderRecoScreen(); }
 function confirmReco() {

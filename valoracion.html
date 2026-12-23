@@ -44,6 +44,7 @@
 <meta name="dh-i18n" content="on">
 <script src="dh-chrome.js" defer></script>
 <script src="dh-print.js" defer></script>
+<script src="dh-snips.js" defer></script>
 </head>
 <body>
 <header><h1>⭐ Quick Appraisal / Valoración rápida</h1></header>
@@ -102,24 +103,22 @@ function renderList2(){
 }
 function pick(id){CUR=TEAM.find(p=>p.roster_id===id);RES=null;AREAS=new Set();RECO='none';EDITED=false;say('','');renderForm();window.scrollTo(0,0);}
 function setRes(r){RES=r;AREAS=new Set();EDITED=false;renderForm();}
-function togArea(k){AREAS.has(k)?AREAS.delete(k):AREAS.add(k);if(!EDITED){$('tx').value=stdText();}renderForm(true);}
+function togArea(k){}
 function renderForm(keepText){
   $('list').classList.add('hide');const f=$('form');f.classList.remove('hide');
   const keep=keepText&&$('tx')?$('tx').value:null;
   const reco=[['none','No recommendation','Sin recomendación'],['raise','Recommend a raise','Recomiendo aumento'],['hold','No raise now','Sin aumento por ahora'],['follow','Follow-up in 30 days','Seguimiento en 30 días']];
   f.innerHTML=`<div class="card"><h2 data-no-i18n>${esc(CUR.nombre)}</h2><div class="sub" data-no-i18n>${esc(CUR.puesto||'')}${CUR.ubicacion?' · '+esc(CUR.ubicacion):''}</div>
    <div class="big"><button class="good ${RES==='good'?'on':''}" onclick="setRes('good')"><span>👍</span>${esc(T('Good performance','Buen desempeño'))}</button><button class="bad ${RES==='bad'?'on':''}" onclick="setRes('bad')"><span>👎</span>${esc(T('Bad performance','Mal desempeño'))}</button></div>
-   ${RES?`<label>${esc(RES==='good'?T('Strengths (optional)','Fortalezas (opcional)'):T('Areas to improve (optional)','Áreas a mejorar (opcional)'))}</label>
-   <div class="chips">${AREA_LABELS[RES].map(a=>`<button class="chip ${AREAS.has(a[0])?'on':''}" onclick="togArea('${a[0]}')">${esc(T(a[1],a[2]))}</button>`).join('')}</div>
-   <label>${esc(T('Recommendation (optional)','Recomendación (opcional)'))}</label>
+   ${RES?`   <label>${esc(T('Recommendation (optional)','Recomendación (opcional)'))}</label>
    <div class="chips">${reco.map(r=>`<button class="chip ${RECO===r[0]?'on':''}" onclick="RECO='${r[0]}';renderForm(true)">${esc(T(r[1],r[2]))}</button>`).join('')}</div>
-   <label for="tx">${esc(T('Comments (already filled, edit if you need to)','Comentarios (ya vienen llenados, edítalos si necesitas)'))}</label>
+   <label for="tx">${esc(T('Comments: tap the quick lines on the left to add them, or write your own','Comentarios: toca los renglones rápidos de la izquierda para agregarlos, o escribe los tuyos'))}</label>
    <textarea id="tx" maxlength="4000" data-no-i18n oninput="EDITED=true"></textarea>
    <label for="dt">${esc(T('Date','Fecha'))}</label><input type="date" id="dt" value="${todayS()}">
    <div class="acts"><button class="btn pri" id="sv" onclick="save()">${esc(T('Save appraisal','Guardar valoración'))}</button><button class="btn" onclick="printAppr()">🖨 ${esc(T('Print','Imprimir'))}</button><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>
    <div class="priv">${esc(T('It is saved in the employee\'s file. Only their chain of command, HR and the owners can see it. The employee does not see it.','Se guarda en el expediente del empleado. Solo lo ven su cadena de mando, RH y los dueños. El empleado no lo ve.'))}</div>`
    :`<div class="acts"><button class="btn" onclick="back()">${esc(T('Cancel','Cancelar'))}</button></div>`}</div>`;
-  if(RES){$('tx').value=keep!==null?keep:stdText();}
+  if(RES){$('tx').value=keep!==null?keep:stdText();DH.snips&&DH.snips.mount($('tx'),RES==='good'?'appr_good':'appr_bad');}
 }
 function printAppr(){
   if(!RES||!CUR)return;

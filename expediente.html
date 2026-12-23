@@ -50,6 +50,7 @@
 <script src="dh-chrome.js" defer></script>
 <script src="dh-viewer.js" defer></script>
 <script src="dh-print.js" defer></script>
+<script src="dh-snips.js" defer></script>
 </head>
 <body>
 <header><h1>🗂 Employee files / Expedientes</h1><a href="index.html">← Home / Inicio</a></header>
@@ -170,13 +171,14 @@ function newEntry(tipo){
    <label>${T('Title','Título')}</label><input id="f-t" maxlength="200" placeholder="${esc(tipo==='compromiso'?T('e.g. Arrive on time every day','Ej. Llegar a tiempo todos los días'):tipo==='baja'?T('e.g. Separation — attitude','Ej. Baja — actitud'):T('Short description','Descripción corta'))}">
    <div class="row"><div><label>${T('Date of the event','Fecha del hecho')}</label><input id="f-d" type="date" value="${new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}"></div>
    ${tipo==='compromiso'?`<div><label>${T('Due date (next period)','Fecha límite (siguiente periodo)')}</label><input id="f-l" type="date"></div>`:''}</div>
-   <label>${T('What happened / details','Qué pasó / detalles')}</label><textarea id="f-x" maxlength="8000" style="min-height:240px" oninput="TXED=true"></textarea>
+   <label>${T('What happened / details: tap the quick lines on the left to add them, or write your own','Qué pasó / detalles: toca los renglones rápidos de la izquierda para agregarlos, o escribe los tuyos')}</label><textarea id="f-x" maxlength="8000" style="min-height:240px" oninput="TXED=true"></textarea>
    <label>${T('Attachments (emails as PDF, photos, documents)','Adjuntos (correos en PDF, fotos, documentos)')}</label>
    <input id="f-f" type="file" multiple accept="application/pdf,image/*,.doc,.docx,.xls,.xlsx" onchange="pickFiles(this)">
    <div id="f-fl" class="fl"></div>
    ${tipo==='compromiso'?`<div class="fl">${T('The employee gets a notification and confirms it with a button.','El empleado recibe una notificación y lo confirma con un botón.')}</div>`:''}
    <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="btn" id="f-s" onclick="saveEntry()">${T('Save to file','Guardar en el expediente')}</button><button class="btn ghost" onclick="$('form').classList.add('hide')">${T('Cancel','Cancelar')}</button></div>`;
   TXED=false; TMPL=tmpl(tipo,tipo==='warning'?'escrito':null); $('f-t').value=TMPL.titulo; $('f-x').value=TMPL.texto;
+  if(DH.snips)DH.snips.mount($('f-x'),{warning:'warn',compromiso:'commit',nota:'note',baja:'sep'}[tipo]);
   f.scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function pickFiles(inp){

@@ -4,6 +4,10 @@ Repo: rodrigomora-daniels/daniels-vendor-hub (main, GitHub Pages) · Supabase: e
 App: https://rodrigomora-daniels.github.io/daniels-vendor-hub/index.html
 Punto de restauración: commit `9838fca` (último cambio funcional del 16 nov; el tag no se pudo subir a GitHub desde este entorno).
 
+## 2026-12-23 (tarde) — Renglones rápidos en los formularios de My Evaluation (sw v431)
+- Nuevo `dh-snips.js`: panel de botones a la izquierda del cuadro de texto; cada botón agrega su renglón completo (bilingüe, según el idioma) y al volver a tocarlo lo quita. El texto sigue editable.
+- Aplicado a: Quick Appraisal (fortalezas / áreas a mejorar, reemplaza los chips de áreas), Employee files (aviso, compromiso, nota, baja) y la evaluación del supervisor (fortalezas, áreas de mejora y qué se hace, prioridades y comentarios).
+
 ## 2026-12-23 — My Evaluation: texto estándar prellenado + botón de imprimir (sw v430)
 - Employee files (compromiso, aviso verbal/escrito/último aviso, nota, baja): título y texto estándar prellenados, editables; cambiar el nivel del aviso actualiza el texto si no se ha editado. No se puede guardar sin completar el texto estándar.
 - Evaluación del supervisor: Fortalezas, Áreas de mejora y Comentarios generales vienen prellenados (bilingüe); la terminación exige explicación distinta del texto estándar.
