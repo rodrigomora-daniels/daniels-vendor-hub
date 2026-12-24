@@ -4,6 +4,12 @@ Repo: rodrigomora-daniels/daniels-vendor-hub (main, GitHub Pages) · Supabase: e
 App: https://rodrigomora-daniels.github.io/daniels-vendor-hub/index.html
 Punto de restauración: commit `9838fca` (último cambio funcional del 16 nov; el tag no se pudo subir a GitHub desde este entorno).
 
+## 2026-12-23 (tarde) — Price Changes / Cambios de precio (sw v433)
+- Nuevo módulo `precios.html` (menú: Price Changes). Los compradores cargan listas de cambios de precio (Excel .xlsx, CSV o pegado desde Excel: SKU, descripción, precio viejo, precio nuevo, tiendas opcional), eligen fecha de aplicación y tiendas (una, varias o todas).
+- Gerentes de tienda y supervisores (los mismos de la Agenda; Guadalupe incluida) solo marcan el check de cada artículo (o "marcar todo") de SU tienda; no pueden modificar nada más. Rodrigo puede marcar cualquier tienda. Vistas Día / Semana / Mes; arriba, pendientes por tienda; lo atrasado de fechas anteriores aparece aparte.
+- Push: al cargar una lista a los gerentes de las tiendas afectadas; todos los días 8:35 am PT (cron `precios-recordatorio`) a los gerentes con pendientes vencidos hasta que los marquen; al comprador cuando una tienda termina su lista.
+- DB: `precios_compradores`, `precios_lotes`, `precios_items`, `precios_hecho`, `precios_log`; RPCs `precios_mi_acceso/ver/cargar/marcar/marcar_lote/cancelar/compradores`. Compradores iniciales: Angel Delgado, Jose Padron, Rosie Aguilar, Misael Estrada (+ Rodrigo); Rodrigo los administra desde el botón Buyers.
+
 ## 2026-12-23 (tarde) — Resources: editores por categoría (sw v432)
 - Nueva tabla `recursos_editores`: Angel Delgado puede subir, reemplazar y editar recursos solo de la categoría Sales Resources (Appliance Chart, etc.). No ve el botón de SAL ni puede tocar otras categorías.
 

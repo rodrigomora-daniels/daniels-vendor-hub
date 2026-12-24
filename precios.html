@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content"><script src="dh-phone.js"></script><link rel="stylesheet" href="dh-mobile.css">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1B3A6B">
+<title>My Workspace — Price Changes</title>
+<style>
+  :root{--navy:#1B3A6B;--gold:#C8922A;--ink:#1E2735;--gray:#6B6B6B;--red:#C0392B;--green:#2E7D32;--line:#dfe5ee}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',Arial,sans-serif;background:#EEF1F6;color:var(--ink)}
+  header{background:var(--navy);border-bottom:3px solid var(--gold);padding:12px 20px;color:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}
+  header h1{font:700 19px Georgia,'Times New Roman',serif}
+  header a{color:#fff;font-size:14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+  main{max-width:1000px;margin:0 auto;padding:14px 12px 80px}
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .btn{border:1px solid #c5ccd8;background:#fff;color:var(--navy);border-radius:10px;padding:0 14px;min-height:44px;font:700 14px 'Segoe UI',Arial,sans-serif;cursor:pointer}
+  .btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .btn.ok{background:var(--green);color:#fff;border-color:var(--green)}
+  .btn.d{color:var(--red);border-color:#e3b3ae}
+  .btn.s{min-height:36px;padding:0 10px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid #c5ccd8;background:#fff;color:var(--navy);border-radius:999px;padding:0 14px;min-height:40px;font:700 13px 'Segoe UI',Arial,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 12px}
+  .sc{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 0 var(--line);border-left:6px solid var(--green)}
+  .sc.bad{border-left-color:var(--red)}
+  .sc b{display:block;font:700 13px 'Segoe UI',Arial,sans-serif;color:var(--navy)}
+  .sc .n{font:700 24px Georgia,serif;color:var(--green)}
+  .sc.bad .n{color:var(--red)}
+  .sc small{display:block;font-size:12px;color:var(--gray);margin-top:1px}
+  .mh{display:flex;align-items:center;gap:8px;margin:6px 0 8px}
+  .mh h2{font:700 19px Georgia,serif;color:var(--navy);flex:1}
+  h3.sec{font:700 16px Georgia,serif;color:var(--navy);margin:16px 0 8px}
+  .lot{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;box-shadow:0 1px 0 var(--line);border-left:6px solid var(--navy)}
+  .lot.over{border-left-color:var(--red)}
+  .lot.done{border-left-color:var(--green)}
+  .lot.cancelada{opacity:.55;border-left-color:#999}
+  .lot .tt{font:700 16px 'Segoe UI',Arial,sans-serif}
+  .lot .tm{font-size:13px;color:var(--gray);margin-top:2px}
+  .lot .nt{font-size:14px;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+  .tag{display:inline-block;font:700 12px 'Segoe UI',Arial,sans-serif;border-radius:10px;padding:2px 9px;margin:6px 6px 0 0;background:#eef1f6;color:var(--navy)}
+  .tag.ok{background:#e3f3e6;color:var(--green)}
+  .tag.bad{background:#fdecea;color:var(--red)}
+  .tag.wait{background:#fff4d6;color:#8a6100}
+  .lacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .tw{overflow-x:auto;margin-top:10px;border:1px solid var(--line);border-radius:10px}
+  table.it{border-collapse:collapse;width:100%;min-width:560px;font-size:14px}
+  table.it th{background:#f3f6fb;color:var(--navy);font:700 12px 'Segoe UI',Arial,sans-serif;text-align:left;padding:8px;position:sticky;top:0}
+  table.it td{padding:6px 8px;border-top:1px solid var(--line);vertical-align:middle}
+  table.it tr.dn td{background:#f7fbf7}
+  table.it td.sk{font-weight:700;white-space:nowrap}
+  table.it td.pr{white-space:nowrap}
+  table.it td.pr s{color:var(--gray)}
+  table.it td.pr b{color:var(--navy)}
+  table.it td.ck,table.it th.ck{text-align:center;width:76px}
+  table.it input[type=checkbox]{width:26px;height:26px;accent-color:var(--green);cursor:pointer}
+  .st{font-size:18px}
+  .st.y{color:var(--green)}
+  .st.n{color:#b9c1cf}
+  .fl{width:100%;font:inherit;font-size:15px;padding:8px 10px;border:1px solid #c5ccd8;border-radius:8px;margin-top:10px}
+  .empty,.err{background:#fff;border-radius:14px;padding:18px;color:var(--gray);font-size:15px;line-height:1.5}
+  .err{background:#fdecea;color:var(--red)}
+  .hide{display:none!important}
+  .dlg{position:fixed;inset:0;background:rgba(15,25,45,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:50}
+  .dlg.show{display:flex}
+  .dlg .p{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:560px;max-height:92vh;overflow:auto}
+  .dlg h2{font:700 19px Georgia,serif;color:var(--navy);margin-bottom:8px}
+  .dlg label{display:block;font:700 13px 'Segoe UI',Arial,sans-serif;color:var(--navy);margin:12px 0 4px}
+  .dlg input[type=text],.dlg input[type=date],.dlg textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #c5ccd8;border-radius:8px}
+  .dlg textarea{min-height:80px;resize:vertical}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .e{color:var(--red);font-size:14px;margin-top:10px}
+  .hint{font-size:13px;color:var(--gray);margin-top:6px;line-height:1.45}
+  .prev{margin-top:10px;font-size:13px}
+  .prev table{border-collapse:collapse;width:100%}
+  .prev td,.prev th{border:1px solid var(--line);padding:4px 6px;text-align:left}
+  .sel{display:flex;gap:8px;flex-wrap:wrap}
+  .sel label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:600;border:1px solid #c5ccd8;border-radius:10px;padding:0 12px;min-height:44px;cursor:pointer}
+  .sel input{width:20px;height:20px}
+  @media(max-width:520px){.sum{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+</style>
+<meta name="dh-i18n" content="on">
+<script src="dh-chrome.js" defer></script>
+</head>
+<body>
+<header><h1>💲 Price Changes / Cambios de precio</h1><a href="index.html">← Home / Inicio</a></header>
+<main>
+  <div id="err" class="err hide"></div>
+  <div id="app" class="hide">
+    <div class="sum" id="sum"></div>
+    <div class="bar">
+      <div class="chips" id="views"></div><span style="flex:1"></span>
+      <button class="btn s" id="bybtn" onclick="openBuyers()"></button>
+      <button class="btn pri" id="addb" onclick="openUp()"></button>
+    </div>
+    <div class="mh"><button class="btn s" onclick="mv(-1)" aria-label="Previous">◀</button><h2 id="rl" data-no-i18n></h2><button class="btn s" onclick="mv(0)" id="todb"></button><button class="btn s" onclick="mv(1)" aria-label="Next">▶</button></div>
+    <div class="chips" id="flt" style="margin-bottom:8px"></div>
+    <div id="carry"></div>
+    <div id="list"></div>
+  </div>
+</main>
+<div class="dlg" id="dlg" onclick="if(event.target===this)closeDlg()" role="dialog" aria-modal="true"><div class="p" id="dp"></div></div>
+<script src="jszip.min.js?v=4"></script>
+<script src="dh-session.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ES=()=>DH.i18n&&DH.i18n.lang==='es';
+const T=(en,es)=>ES()?es:en;
+const LA='America/Los_Angeles', LOC=()=>ES()?'es-US':'en-US';
+const todayS=()=>new Date().toLocaleDateString('en-CA',{timeZone:LA});
+const addD=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+const fd=(s,o)=>new Date(s+'T12:00:00Z').toLocaleDateString(LOC(),Object.assign({timeZone:'UTC'},o));
+const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const STORES=['Euclid','Chino','Cerritos'];
+let A=null,D=null,U=null,VIEW='day',REF=todayS(),PEND=false,SF='',OPEN={},LFILT={},BUSY=false,PARSED=null;
+
+function range(){
+  if(VIEW==='day')return [REF,REF];
+  if(VIEW==='week'){const d=new Date(REF+'T12:00:00Z');const k=(d.getUTCDay()+6)%7;const s=addD(REF,-k);return [s,addD(s,6)];}
+  const m=REF.slice(0,7);const e=new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0));return [m+'-01',e.toISOString().slice(0,10)];
+}
+function rangeLabel(){
+  const [a,b]=range();
+  if(VIEW==='day')return fd(a,{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+  if(VIEW==='week')return fd(a,{month:'short',day:'numeric'})+' – '+fd(b,{month:'short',day:'numeric',year:'numeric'});
+  return fd(a,{month:'long',year:'numeric'});
+}
+function mv(n){
+  if(n===0)REF=todayS();
+  else if(VIEW==='day')REF=addD(REF,n);
+  else if(VIEW==='week')REF=addD(REF,7*n);
+  else{const d=new Date(REF.slice(0,7)+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);REF=d.toISOString().slice(0,10);}
+  load();
+}
+function setView(v){VIEW=v;load();}
+
+async function boot(){
+  try{
+    A=await DH.rpc('precios_mi_acceso',{});
+    if(!A||!A.ok){const e=$('err');e.textContent=T('You do not have access to Price Changes.','No tienes acceso a Cambios de precio.');e.classList.remove('hide');return;}
+  }catch(e){const el=$('err');el.textContent=T('Could not load. Try again.','No se pudo cargar. Intenta de nuevo.');el.classList.remove('hide');return;}
+  load();
+}
+async function load(){
+  const [a,b]=range(), t=todayS();
+  try{
+    const [r1,r2]=await Promise.all([DH.rpc('precios_ver',{p_desde:a,p_hasta:b}),DH.rpc('precios_ver',{p_desde:t,p_hasta:t})]);
+    if(!r1||r1.error){const e=$('err');e.textContent=T('Could not load price changes.','No se pudieron cargar los cambios de precio.');e.classList.remove('hide');return;}
+    D=r1;U=r2&&!r2.error?r2:{lotes:[]};
+  }catch(e){const el=$('err');el.textContent=T('Could not load. Try again.','No se pudo cargar. Intenta de nuevo.');el.classList.remove('hide');return;}
+  $('err').classList.add('hide');$('app').classList.remove('hide');render();
+}
+
+// pending = active lot, effective date reached, this store, not done
+function pendOf(lots,store,hoy){
+  let n=0,lt=new Set(),old=null;
+  lots.forEach(l=>{ if(l.estado!=='activo'||l.vigente>hoy)return;
+    l.items.forEach(i=>{ if(i.tiendas.includes(store)&&!(i.hecho&&i.hecho[store])){n++;lt.add(l.id);if(!old||l.vigente<old)old=l.vigente;} }); });
+  return {n,l:lt.size,old};
+}
+function lotStats(l){
+  const o={};
+  (l.tiendas||[]).forEach(s=>{let tot=0,dn=0;l.items.forEach(i=>{if(i.tiendas.includes(s)){tot++;if(i.hecho&&i.hecho[s])dn++;}});o[s]={tot,dn};});
+  return o;
+}
+const canCheck=s=>(A.tiendas||[]).includes(s);
+
+function render(){
+  const hoy=todayS();
+  $('addb').textContent=T('+ Upload price changes','+ Cargar cambios de precio');
+  $('addb').classList.toggle('hide',!A.comprador);
+  $('bybtn').textContent=T('Buyers','Compradores');
+  $('bybtn').classList.toggle('hide',!A.admin);
+  $('todb').textContent=T('Today','Hoy');
+  $('views').innerHTML=[['day',T('Day','Día')],['week',T('Week','Semana')],['month',T('Month','Mes')]].map(v=>`<button class="chip ${VIEW===v[0]?'on':''}" onclick="setView('${v[0]}')">${esc(v[1])}</button>`).join('');
+  $('rl').textContent=rangeLabel();
+  // per-store pending summary (everything effective up to today, any date)
+  $('sum').innerHTML=STORES.map(s=>{const p=pendOf(U.lotes,s,hoy);
+    return `<div class="sc ${p.n?'bad':''}"><b data-no-i18n>${esc(s)}</b><span class="n">${p.n?p.n:'✓'}</span><small>${p.n?esc(T(p.n+' pending in '+p.l+' list(s) · since '+fd(p.old,{month:'short',day:'numeric'}),p.n+' pendientes en '+p.l+' lista(s) · desde '+fd(p.old,{month:'short',day:'numeric'}))):esc(T('Nothing pending','Nada pendiente'))}</small></div>`;}).join('');
+  $('flt').innerHTML=`<button class="chip ${PEND?'on':''}" onclick="PEND=!PEND;render()">${esc(T('Pending only','Solo pendientes'))}</button>`+
+    `<button class="chip ${SF?'':'on'}" onclick="SF='';render()">${esc(T('All stores','Todas'))}</button>`+STORES.map(s=>`<button class="chip ${SF===s?'on':''}" onclick="SF='${s}';render()" data-no-i18n>${s}</button>`).join('');
+  const [a]=range();
+  const inR=D.lotes.filter(l=>l.vigente>=a&&l.vigente<=range()[1]);
+  const carry=D.lotes.filter(l=>l.vigente<a&&l.estado==='activo');
+  const show=l=>{ if(PEND){const st=lotStats(l);const stores=SF?[SF]:l.tiendas;if(l.estado!=='activo'||!stores.some(s=>st[s]&&st[s].dn<st[s].tot))return false;}
+                 else if(SF&&!l.tiendas.includes(SF))return false; return true; };
+  const c=carry.filter(show), m=inR.filter(show);
+  $('carry').innerHTML=c.length?`<h3 class="sec" style="color:var(--red)">${esc(T('Still pending from earlier dates','Pendientes de fechas anteriores'))}</h3>`+c.map(l=>lotCard(l,hoy)).join(''):'';
+  $('list').innerHTML=(m.length?m.map(l=>lotCard(l,hoy)).join(''):`<div class="empty">${esc(T('No price changes for this period.','No hay cambios de precio en este periodo.'))}</div>`);
+}
+function lotCard(l,hoy){
+  const st=lotStats(l), stores=l.tiendas, isOpen=!!OPEN[l.id];
+  const allDone=stores.every(s=>st[s].dn===st[s].tot);
+  const overdue=l.estado==='activo'&&!allDone&&l.vigente<hoy;
+  const cls=l.estado==='cancelado'?'cancelada':(allDone?'done':(overdue?'over':''));
+  const tags=stores.map(s=>{const x=st[s];const ok=x.dn===x.tot;const wait=!ok&&l.vigente>hoy;
+    return `<span class="tag ${ok?'ok':(wait?'wait':'bad')}" data-no-i18n>${ok?'✓':(wait?'⏳':'●')} ${s} ${x.dn}/${x.tot}</span>`;}).join('');
+  const days=Math.round((new Date(hoy)-new Date(l.vigente))/864e5);
+  const when=l.vigente>hoy?T('Effective ','Vigente ')+fd(l.vigente,{weekday:'short',month:'short',day:'numeric'}):T('Effective ','Vigente ')+fd(l.vigente,{weekday:'short',month:'short',day:'numeric'})+(overdue?' · '+T(days+' day(s) late',days+' día(s) de retraso'):'');
+  const mine=stores.filter(canCheck);
+  let acts='';
+  if(l.estado==='activo'){
+    mine.forEach(s=>{const x=st[s]; if(x.dn<x.tot)acts+=`<button class="btn ok s" data-l="${l.id}" data-s="${s}" onclick="markLot(this.dataset.l,this.dataset.s,true)" data-no-i18n>✓ ${esc(T('Mark all done','Marcar todo hecho'))} · ${s}</button>`;});
+    if(A.comprador)acts+=`<button class="btn d s" data-l="${l.id}" onclick="cancelLot(this.dataset.l)">${esc(T('Cancel list','Cancelar lista'))}</button>`;
+  }
+  const body=isOpen?lotItems(l,st):'';
+  return `<div class="lot ${cls}"><div class="tt">${esc(l.titulo)}${l.estado==='cancelado'?' — '+esc(T('canceled','cancelado')):''}</div>
+    <div class="tm">${esc(when)} · ${esc(l.por||'')} · ${l.items.length} ${esc(T('item(s)','artículo(s)'))}</div>
+    ${l.nota?`<div class="nt">${esc(l.nota)}</div>`:''}<div>${tags}</div>
+    <div class="lacts"><button class="btn s" data-l="${l.id}" onclick="tog(this.dataset.l)">${esc(isOpen?T('Hide items','Ocultar artículos'):T('Show items','Ver artículos'))}</button>${acts}</div>${body}</div>`;
+}
+function lotItems(l,st){
+  const q=(LFILT[l.id]||'').toLowerCase();
+  const cols=l.tiendas.filter(s=>!SF||s===SF);
+  let rows=l.items.filter(i=>!q||(i.sku+' '+(i.descr||'')).toLowerCase().includes(q));
+  if(PEND)rows=rows.filter(i=>cols.some(s=>i.tiendas.includes(s)&&!(i.hecho&&i.hecho[s])));
+  const head=`<tr><th>SKU</th><th>${esc(T('Description','Descripción'))}</th><th>${esc(T('Price','Precio'))}</th>${cols.map(s=>`<th class="ck" data-no-i18n>${s}</th>`).join('')}</tr>`;
+  const body=rows.map(i=>`<tr class="${cols.every(s=>!i.tiendas.includes(s)||(i.hecho&&i.hecho[s]))?'dn':''}"><td class="sk" data-no-i18n>${esc(i.sku)}</td><td>${esc(i.descr||'')}</td><td class="pr" data-no-i18n>${i.viejo!=null?`<s>${money(i.viejo)}</s> → `:''}<b>${money(i.nuevo)}</b></td>${cols.map(s=>{
+    if(!i.tiendas.includes(s))return '<td class="ck" style="color:#b9c1cf">–</td>';
+    const h=i.hecho&&i.hecho[s];
+    if(l.estado==='activo'&&canCheck(s))return `<td class="ck"><input type="checkbox" ${h?'checked':''} data-i="${i.id}" data-s="${s}" onchange="mark(this)" aria-label="${esc(i.sku+' '+s)}"></td>`;
+    return `<td class="ck" title="${h?esc((h.por||'')+' · '+new Date(h.en).toLocaleString(LOC(),{timeZone:LA})):''}"><span class="st ${h?'y':'n'}">${h?'✓':'○'}</span></td>`;}).join('')}</tr>`).join('');
+  return `<input class="fl" type="search" placeholder="${esc(T('Filter by SKU or description…','Filtrar por SKU o descripción…'))}" value="${esc(LFILT[l.id]||'')}" data-l="${l.id}" oninput="lf(this)"><div class="tw"><table class="it">${head}${body||`<tr><td colspan="${3+cols.length}" style="color:var(--gray)">${esc(T('No items match.','Sin resultados.'))}</td></tr>`}</table></div>`;
+}
+function tog(id){OPEN[id]=!OPEN[id];render();}
+function lf(el){LFILT[el.dataset.l]=el.value;const pos=el.selectionStart;render();const n=document.querySelector(`input.fl[data-l="${el.dataset.l}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}}
+
+async function call(n,a){
+  if(BUSY)return null; BUSY=true;
+  try{const r=await DH.rpc(n,a);BUSY=false;if(r&&r.error){alert(r.error);return null;}return r||{};}
+  catch(e){BUSY=false;alert(T('Could not save. Check your connection and try again.','No se pudo guardar. Revisa tu conexión e intenta de nuevo.'));return null;}
+}
+function findItem(id){for(const L of [D.lotes,U.lotes])for(const l of L){const i=l.items.find(x=>x.id===id);if(i)return i;}return null;}
+async function mark(el){
+  const id=el.dataset.i,s=el.dataset.s,h=el.checked;
+  const r=await call('precios_marcar',{p_items:[id],p_tienda:s,p_hecho:h});
+  if(!r){el.checked=!h;return;}
+  await load();
+}
+async function markLot(lid,s,h){
+  const l=D.lotes.find(x=>x.id===lid);
+  const n=l?l.items.filter(i=>i.tiendas.includes(s)&&!(i.hecho&&i.hecho[s])).length:0;
+  if(!confirm(T('Mark all '+n+' item(s) as done for '+s+'? Only do this after the tags/prices are changed on the floor.','¿Marcar los '+n+' artículo(s) como hechos en '+s+'? Hazlo solo cuando ya cambiaste los tags/precios en el piso.')))return;
+  const r=await call('precios_marcar_lote',{p_lote:lid,p_tienda:s,p_hecho:h});
+  if(r)await load();
+}
+async function cancelLot(lid){
+  if(!confirm(T('Cancel this whole list? Stores will stop getting reminders.','¿Cancelar toda la lista? Las tiendas dejarán de recibir recordatorios.')))return;
+  const r=await call('precios_cancelar',{p_lote:lid}); if(r)await load();
+}
+
+/* ---------- dialogs ---------- */
+function closeDlg(){$('dlg').classList.remove('show');PARSED=null;}
+function openDlg(h){$('dp').innerHTML=h;$('dlg').classList.add('show');}
+function openUp(){
+  PARSED=null;
+  openDlg(`<h2>${esc(T('Upload price changes','Cargar cambios de precio'))}</h2>
+  <label>${esc(T('Title','Título'))}</label><input type="text" id="u-t" maxlength="150" placeholder="${esc(T('e.g. Dec 26 sofa markdowns','ej. Rebajas de salas 26 dic'))}">
+  <div class="two"><div><label>${esc(T('Effective date','Fecha de aplicación'))}</label><input type="date" id="u-d" value="${todayS()}"></div><div></div></div>
+  <label>${esc(T('Stores','Tiendas'))}</label>
+  <div class="sel">${STORES.map(s=>`<label data-no-i18n><input type="checkbox" class="u-s" value="${s}" checked> ${s}</label>`).join('')}</div>
+  <div class="hint">${esc(T('Uncheck the stores that should NOT change these prices. A row can also name its own stores in the optional "Stores" column (e.g. Chino, Cerritos).','Desmarca las tiendas que NO deben cambiar estos precios. Una fila también puede indicar sus tiendas en la columna opcional "Stores" (ej. Chino, Cerritos).'))}</div>
+  <label>${esc(T('Note for the stores (optional)','Nota para las tiendas (opcional)'))}</label><textarea id="u-n" maxlength="500"></textarea>
+  <label>${esc(T('Excel (.xlsx) or CSV file','Archivo Excel (.xlsx) o CSV'))}</label>
+  <input type="file" id="u-f" accept=".xlsx,.csv,.txt" onchange="pickFile(this.files[0])">
+  <label>${esc(T('…or paste from Excel','…o pega desde Excel'))}</label>
+  <textarea id="u-p" placeholder="SKU	Description	Old price	New price" oninput="pastePrev()"></textarea>
+  <div class="hint">${esc(T('Columns: SKU, Description, Old price, New price (and optional Stores). First row can be the header.','Columnas: SKU, Descripción, Precio viejo, Precio nuevo (y Stores opcional). La primera fila puede ser el encabezado.'))} <a href="#" onclick="tpl();return false" style="color:var(--navy);font-weight:700">${esc(T('Download template','Descargar plantilla'))}</a></div>
+  <div class="prev" id="u-prev"></div><div class="e hide" id="u-e"></div>
+  <div class="acts"><button class="btn pri" id="u-go" onclick="doUp()" disabled>${esc(T('Upload','Cargar'))}</button><button class="btn" onclick="closeDlg()">${esc(T('Cancel','Cancelar'))}</button></div>`);
+}
+function tpl(){
+  const csv='SKU,Description,Old price,New price,Stores (optional)\r\n10001,Gray sectional sofa,1299.99,1099.99,\r\n10002,Queen bed frame,499.00,449.00,"Chino, Cerritos"\r\n';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='Daniels_Price_Change_Template.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function csvRows(txt){
+  const out=[];let row=[],cur='',q=false;const delim=(txt.split('\n',1)[0].split('\t').length>=3)?'\t':(txt.split('\n',1)[0].split(';').length>txt.split('\n',1)[0].split(',').length?';':',');
+  for(let i=0;i<txt.length;i++){const c=txt[i];
+    if(q){if(c==='"'){if(txt[i+1]==='"'){cur+='"';i++;}else q=false;}else cur+=c;}
+    else if(c==='"')q=true; else if(c===delim){row.push(cur);cur='';}
+    else if(c==='\n'||c==='\r'){if(c==='\r'&&txt[i+1]==='\n')i++;row.push(cur);cur='';if(row.some(x=>x.trim()!==''))out.push(row);row=[];}
+    else cur+=c;}
+  row.push(cur);if(row.some(x=>x.trim()!==''))out.push(row);return out;
+}
+const colIdx=s=>{let n=0;for(const ch of s.replace(/[0-9]/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1;};
+async function xlsxRows(file){
+  const z=await JSZip.loadAsync(file);
+  const dp=new DOMParser();
+  const shared=[];
+  if(z.files['xl/sharedStrings.xml']){const d=dp.parseFromString(await z.files['xl/sharedStrings.xml'].async('string'),'text/xml');
+    d.querySelectorAll('si').forEach(si=>shared.push([...si.querySelectorAll('t')].map(t=>t.textContent).join('')));}
+  let sheet=null;const names=Object.keys(z.files).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>parseInt(a.match(/\d+/)[0])-parseInt(b.match(/\d+/)[0]));
+  if(!names.length)throw new Error('No sheet found');
+  const d=dp.parseFromString(await z.files[names[0]].async('string'),'text/xml');
+  const out=[];
+  d.querySelectorAll('sheetData > row').forEach(r=>{
+    const row=[];
+    r.querySelectorAll('c').forEach(c=>{
+      const ref=c.getAttribute('r')||'';const t=c.getAttribute('t');const v=c.querySelector('v');let val='';
+      if(t==='s'&&v)val=shared[+v.textContent]||'';
+      else if(t==='inlineStr')val=[...c.querySelectorAll('t')].map(x=>x.textContent).join('');
+      else if(v)val=v.textContent;
+      row[colIdx(ref)]=val;});
+    for(let i=0;i<row.length;i++)if(row[i]==null)row[i]='';
+    if(row.some(x=>String(x).trim()!==''))out.push(row);});
+  return out;
+}
+function normStores(s){
+  if(!s)return null;const o=[];String(s).split(/[,;\/&]|\band\b/i).forEach(x=>{x=x.trim().toLowerCase();if(!x)return;
+    if(x.startsWith('euclid')||x.startsWith('anaheim')||x==='eu')o.push('Euclid');else if(x.startsWith('chino')||x==='cn')o.push('Chino');else if(x.startsWith('cerritos')||x==='rr')o.push('Cerritos');else if(x==='all'||x==='todas'||x==='todos')STORES.forEach(y=>o.push(y));});
+  return o.length?[...new Set(o)]:null;
+}
+const num=v=>{if(v==null||v==='')return null;const n=parseFloat(String(v).replace(/[$,\s]/g,''));return isFinite(n)?n:null;};
+function toItems(rows){
+  if(!rows.length)return {items:[],skipped:0};
+  let start=0,map={sku:0,descr:1,viejo:2,nuevo:3,tiendas:4};
+  const h=rows[0].map(x=>String(x||'').toLowerCase());
+  if(h.some(x=>/sku|item|part|desc|price|precio/.test(x))&&!rows[0].slice(0,4).every(x=>num(x)!=null)){
+    start=1;const f=re=>h.findIndex(x=>re.test(x));
+    const s=f(/sku|item|part|code|c[oó]digo/),d=f(/desc/),o=f(/old|viejo|prev|was|current|actual/),n=f(/new|nuevo|sale|now/),st=f(/store|tienda/);
+    if(s>=0)map.sku=s;if(d>=0)map.descr=d;if(o>=0)map.viejo=o;if(n>=0)map.nuevo=n;map.tiendas=st>=0?st:4;
+    if(n<0&&h.length>=4)map.nuevo=3;
+  }
+  const items=[];let skipped=0;
+  for(let i=start;i<rows.length;i++){const r=rows[i];const sku=String(r[map.sku]||'').trim();const nuevo=num(r[map.nuevo]);
+    if(!sku||nuevo==null){skipped++;continue;}
+    const it={sku:sku,descr:String(r[map.descr]||'').trim(),viejo:num(r[map.viejo]),nuevo:nuevo};
+    const st=normStores(r[map.tiendas]);if(st)it.tiendas=st;items.push(it);}
+  return {items,skipped};
+}
+function showPrev(items,skipped){
+  PARSED=items;const e=$('u-e');e.classList.add('hide');
+  $('u-go').disabled=!items.length;
+  $('u-prev').innerHTML=items.length?`<b>${items.length} ${esc(T('item(s) ready','artículo(s) listos'))}</b>${skipped?` · ${skipped} ${esc(T('row(s) skipped (need SKU and new price)','fila(s) omitidas (falta SKU o precio nuevo)'))}`:''}<table><tr><th>SKU</th><th>${esc(T('Description','Descripción'))}</th><th>${esc(T('Old','Viejo'))}</th><th>${esc(T('New','Nuevo'))}</th></tr>${items.slice(0,5).map(i=>`<tr><td>${esc(i.sku)}</td><td>${esc(i.descr)}</td><td>${i.viejo!=null?money(i.viejo):''}</td><td>${money(i.nuevo)}</td></tr>`).join('')}</table>${items.length>5?`<div class="hint">… +${items.length-5}</div>`:''}`:`<div class="e">${esc(T('No valid rows found. Each row needs a SKU and a new price.','No se encontraron filas válidas. Cada fila necesita SKU y precio nuevo.'))}</div>`;
+}
+async function pickFile(f){
+  if(!f)return;$('u-p').value='';
+  try{
+    let rows;
+    if(/\.xlsx$/i.test(f.name))rows=await xlsxRows(f);
+    else if(/\.xls$/i.test(f.name)){throw new Error(T('Old .xls files are not supported. In Excel use Save As → .xlsx or CSV.','Los archivos .xls antiguos no se soportan. En Excel usa Guardar como → .xlsx o CSV.'));}
+    else rows=csvRows(await f.text());
+    const r=toItems(rows);showPrev(r.items,r.skipped);
+  }catch(x){PARSED=null;$('u-go').disabled=true;$('u-prev').innerHTML=`<div class="e">${esc(x&&x.message||String(x))}</div>`;}
+}
+function pastePrev(){
+  const t=$('u-p').value;$('u-f').value='';
+  if(!t.trim()){PARSED=null;$('u-go').disabled=true;$('u-prev').innerHTML='';return;}
+  const r=toItems(csvRows(t));showPrev(r.items,r.skipped);
+}
+async function doUp(){
+  const e=$('u-e');e.classList.add('hide');
+  const stores=[...document.querySelectorAll('.u-s:checked')].map(x=>x.value);
+  const title=$('u-t').value.trim(), dt=$('u-d').value;
+  const bad=m=>{e.textContent=m;e.classList.remove('hide');};
+  if(!title)return bad(T('Add a title.','Agrega un título.'));
+  if(!dt)return bad(T('Pick the effective date.','Elige la fecha de aplicación.'));
+  if(!stores.length)return bad(T('Pick at least one store.','Elige al menos una tienda.'));
+  if(!PARSED||!PARSED.length)return bad(T('Add a file or paste the rows first.','Primero agrega un archivo o pega las filas.'));
+  $('u-go').disabled=true;
+  const r=await call('precios_cargar',{p_titulo:title,p_nota:$('u-n').value.trim(),p_vigente:dt,p_tiendas:stores,p_items:PARSED});
+  if(!r){$('u-go').disabled=false;return;}
+  closeDlg();REF=dt;VIEW='day';await load();
+}
+async function openBuyers(){
+  const r=await call('precios_compradores',{p_set:[],p_modo:'get'});if(!r)return;showBuyers(r);
+}
+function showBuyers(r){
+  openDlg(`<h2>${esc(T('Buyers who can upload','Compradores que pueden cargar'))}</h2>
+  <div class="hint">${esc(T('Buyers upload price changes and can cancel their own lists. Store managers and supervisors only check items off for their own store.','Los compradores cargan cambios de precio y pueden cancelar sus listas. Los gerentes y supervisores de tienda solo marcan los artículos de su propia tienda.'))}</div>
+  <div style="margin-top:10px">${(r.compradores||[]).map(c=>`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1" data-no-i18n>${esc(c.nombre)}</span><button class="btn d s" data-i="${c.id}" onclick="buyer(this.dataset.i,'del')">${esc(T('Remove','Quitar'))}</button></div>`).join('')||`<div class="empty">${esc(T('No buyers yet.','Aún no hay compradores.'))}</div>`}</div>
+  <label style="display:block;font:700 13px 'Segoe UI';color:var(--navy);margin:14px 0 4px">${esc(T('Add a buyer','Agregar comprador'))}</label>
+  <div style="display:flex;gap:8px"><select id="b-sel" style="flex:1;font:inherit;font-size:16px;padding:10px;border:1px solid #c5ccd8;border-radius:8px">${(r.candidatos||[]).map(c=>`<option value="${c.id}">${esc(c.nombre)}</option>`).join('')}</select><button class="btn pri s" onclick="buyer($('b-sel').value,'add')">${esc(T('Add','Agregar'))}</button></div>
+  <div class="acts"><button class="btn" onclick="closeDlg()">${esc(T('Close','Cerrar'))}</button></div>`);
+}
+async function buyer(id,m){if(!id)return;const r=await call('precios_compradores',{p_set:[id],p_modo:m});if(r)showBuyers(r);}
+
+(function(){ if(!DH.token()){location.href='index.html';return} boot(); })();
+</script>
+</body>
+</html>
