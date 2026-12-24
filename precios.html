@@ -95,6 +95,7 @@
     <div class="bar">
       <div class="chips" id="views"></div><span style="flex:1"></span>
       <button class="btn s" id="bybtn" onclick="openBuyers()"></button>
+      <button class="btn" id="oneb" onclick="openOne()"></button>
       <button class="btn pri" id="addb" onclick="openUp()"></button>
     </div>
     <div class="mh"><button class="btn s" onclick="mv(-1)" aria-label="Previous">◀</button><h2 id="rl" data-no-i18n></h2><button class="btn s" onclick="mv(0)" id="todb"></button><button class="btn s" onclick="mv(1)" aria-label="Next">▶</button></div>
@@ -174,6 +175,7 @@ function render(){
   const hoy=todayS();
   $('addb').textContent=T('+ Upload price changes','+ Cargar cambios de precio');
   $('addb').classList.toggle('hide',!A.comprador);
+  $('oneb').textContent=T('+ Single price change','+ Un solo cambio de precio');$('oneb').classList.toggle('hide',!A.comprador);
   $('bybtn').textContent=T('Buyers','Compradores');
   $('bybtn').classList.toggle('hide',!A.admin);
   $('todb').textContent=T('Today','Hoy');
@@ -273,6 +275,35 @@ function openUp(){
   <div class="hint">${esc(T('Columns: SKU, Description, Old price, New price (and optional Stores). First row can be the header.','Columnas: SKU, Descripción, Precio viejo, Precio nuevo (y Stores opcional). La primera fila puede ser el encabezado.'))} <a href="#" onclick="tpl();return false" style="color:var(--navy);font-weight:700">${esc(T('Download template','Descargar plantilla'))}</a></div>
   <div class="prev" id="u-prev"></div><div class="e hide" id="u-e"></div>
   <div class="acts"><button class="btn pri" id="u-go" onclick="doUp()" disabled>${esc(T('Upload','Cargar'))}</button><button class="btn" onclick="closeDlg()">${esc(T('Cancel','Cancelar'))}</button></div>`);
+}
+function openOne(){
+  PARSED=null;
+  openDlg(`<h2>${esc(T('Single price change','Un solo cambio de precio'))}</h2>
+  <div class="two"><div><label>SKU</label><input type="text" id="o-s" maxlength="60" autocomplete="off"></div><div><label>${esc(T('Effective date','Fecha de aplicación'))}</label><input type="date" id="o-d" value="${todayS()}"></div></div>
+  <label>${esc(T('Description (optional)','Descripción (opcional)'))}</label><input type="text" id="o-t" maxlength="200">
+  <div class="two"><div><label>${esc(T('Old price','Precio viejo'))}</label><input type="text" inputmode="decimal" id="o-o" placeholder="0.00"></div><div><label>${esc(T('New price','Precio nuevo'))}</label><input type="text" inputmode="decimal" id="o-n" placeholder="0.00"></div></div>
+  <label>${esc(T('Stores','Tiendas'))}</label>
+  <div class="sel">${STORES.map(s=>`<label data-no-i18n><input type="checkbox" class="o-st" value="${s}" checked> ${s}</label>`).join('')}</div>
+  <div class="hint">${esc(T('Uncheck the stores that should NOT change this price.','Desmarca las tiendas que NO deben cambiar este precio.'))}</div>
+  <label>${esc(T('Note for the stores (optional)','Nota para las tiendas (opcional)'))}</label><textarea id="o-note" maxlength="500"></textarea>
+  <div class="e hide" id="o-e"></div>
+  <div class="acts"><button class="btn pri" id="o-go" onclick="doOne()">${esc(T('Publish','Publicar'))}</button><button class="btn" onclick="closeDlg()">${esc(T('Cancel','Cancelar'))}</button></div>`);
+  setTimeout(()=>{const x=$('o-s');if(x)x.focus();},50);
+}
+async function doOne(){
+  const e=$('o-e');e.classList.add('hide');
+  const bad=m=>{e.textContent=m;e.classList.remove('hide');};
+  const sku=$('o-s').value.trim(),dt=$('o-d').value,nuevo=num($('o-n').value),viejoRaw=$('o-o').value.trim(),viejo=viejoRaw?num(viejoRaw):null;
+  const stores=[...document.querySelectorAll('.o-st:checked')].map(x=>x.value);
+  if(!sku)return bad(T('Enter the SKU.','Escribe el SKU.'));
+  if(nuevo==null)return bad(T('Enter the new price.','Escribe el precio nuevo.'));
+  if(viejoRaw&&viejo==null)return bad(T('The old price is not a valid number.','El precio viejo no es un número válido.'));
+  if(!dt)return bad(T('Pick the effective date.','Elige la fecha de aplicación.'));
+  if(!stores.length)return bad(T('Pick at least one store.','Elige al menos una tienda.'));
+  $('o-go').disabled=true;
+  const r=await call('precios_cargar',{p_titulo:'SKU '+sku,p_nota:$('o-note').value.trim(),p_vigente:dt,p_tiendas:stores,p_items:[{sku:sku,descr:$('o-t').value.trim(),viejo:viejo,nuevo:nuevo}]});
+  if(!r){$('o-go').disabled=false;return;}
+  closeDlg();REF=dt;VIEW='day';await load();
 }
 function tpl(){
   const csv='SKU,Description,Old price,New price,Stores (optional)\r\n10001,Gray sectional sofa,1299.99,1099.99,\r\n10002,Queen bed frame,499.00,449.00,"Chino, Cerritos"\r\n';

@@ -4,6 +4,9 @@ Repo: rodrigomora-daniels/daniels-vendor-hub (main, GitHub Pages) · Supabase: e
 App: https://rodrigomora-daniels.github.io/daniels-vendor-hub/index.html
 Punto de restauración: commit `9838fca` (último cambio funcional del 16 nov; el tag no se pudo subir a GitHub desde este entorno).
 
+## 2026-12-24 — Price Changes: cambio individual (sw v434)
+- Nuevo botón "+ Un solo cambio de precio" (compradores): SKU, descripción opcional, precio viejo, precio nuevo, fecha y tiendas (una, varias o todas). Usa el mismo flujo y la misma lista que la carga masiva (mismos checks por tienda y push diario). Sin cambios en base de datos.
+
 ## 2026-12-23 (tarde) — Price Changes / Cambios de precio (sw v433)
 - Nuevo módulo `precios.html` (menú: Price Changes). Los compradores cargan listas de cambios de precio (Excel .xlsx, CSV o pegado desde Excel: SKU, descripción, precio viejo, precio nuevo, tiendas opcional), eligen fecha de aplicación y tiendas (una, varias o todas).
 - Gerentes de tienda y supervisores (los mismos de la Agenda; Guadalupe incluida) solo marcan el check de cada artículo (o "marcar todo") de SU tienda; no pueden modificar nada más. Rodrigo puede marcar cualquier tienda. Vistas Día / Semana / Mes; arriba, pendientes por tienda; lo atrasado de fechas anteriores aparece aparte.
