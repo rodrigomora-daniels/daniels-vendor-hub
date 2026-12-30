@@ -2030,7 +2030,7 @@ async function loadDomeCard(){
     var lyT={}; if(r.gerente){try{var _q=await DH.rpcR('ventas_panel',{p_desde:r.fecha,p_hasta:r.fecha,p_grupo:'tienda'}); if(_q&&_q.rows)_q.rows.forEach(function(x){lyT[x.k]=+x.ly||0})}catch(e){}}
     var es=(localStorage.getItem('dh_lang')==='es'), T=function(a,b){return es?b:a};
     var $=function(n){return (n<0?'-':'')+'$'+Math.abs(Math.round(n)).toLocaleString('en-US')};
-    var pace=(r.ritmo||0)*100, stale=r.fecha!==r.hoy, nav=!!DMC.day, fut=r.fecha>r.hoy;
+    var lyY=(+String(r.fecha).slice(0,4)-1), pace=(r.ritmo||0)*100, stale=r.fecha!==r.hoy, nav=!!DMC.day, fut=r.fecha>r.hoy;
     var d=new Date(r.fecha+'T12:00:00Z'), dn=(es?['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'])[d.getUTCDay()]+' '+(d.getUTCMonth()+1)+'/'+d.getUTCDate();
     var tm=''; try{if(r.corrida)tm=new Date(r.corrida).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})}catch(e){}
     var st=function(pct){var df=pct-pace;return stale?'':df>=5?'<div class="dst" style="color:#2E7D32">▲ '+T('Ahead of pace','Adelante del ritmo')+'</div>':df<=-5?'<div class="dst" style="color:#C0392B">▼ '+T('Behind pace','Detrás del ritmo')+'</div>':'<div class="dst" style="color:#6B6B6B">● '+T('On pace','En ritmo')+'</div>'};
@@ -2044,7 +2044,7 @@ async function loadDomeCard(){
     if(stale&&!nav)h+='<div class="dn" style="margin:0 0 6px">'+T('Latest data is from ','Los últimos datos son del ')+dn+'.</div>';
     if(nav&&!fut&&!r.datos&&r.gerente)h+='<div class="dn" style="margin:6px 0">'+T('No sales are loaded for this day yet. Older history can be loaded from the full report.','Todavía no hay ventas cargadas de este día. El historial anterior se puede cargar desde el reporte completo.')+' <a href="ventas_meta.html" style="color:#1B3A6B">'+T('Full report','Reporte completo')+' ›</a></div>';
     if(fut&&r.gerente){var _fv=0,_rows=''; (r.tiendas||[]).forEach(function(t){var g=t.meta!=null?+t.meta:(t.hist!=null?+t.hist:0);_fv+=g;_rows+='<div class="dl"><span><b>'+meEsc(t.nombre)+'</b></span><span>'+$(g)+'</span></div>'});
-      h+='<div style="text-align:center;margin:8px 0 4px"><div class="dn" style="margin:0">'+T('Goal for the day','Meta del día')+'</div><div style="font:700 30px Georgia,serif;color:#12284A;margin:2px 0">'+$(_fv)+'</div></div>'+_rows+'<div class="dn">'+T('Goal = same weekday of 2025, never below the store minimum.','Meta = mismo día de la semana de 2025, nunca menor al mínimo de la tienda.')+'</div>'}
+      h+='<div style="text-align:center;margin:8px 0 4px"><div class="dn" style="margin:0">'+T('Goal for the day','Meta del día')+'</div><div style="font:700 30px Georgia,serif;color:#12284A;margin:2px 0">'+$(_fv)+'</div></div>'+_rows+'<div class="dn">'+T('Goal = same weekday of '+lyY+', never below the store minimum.','Meta = mismo día de la semana de '+lyY+', nunca menor al mínimo de la tienda.')+'</div>'}
     if(r.yo){
       var y=r.yo, pct=y.meta_dia>0?y.neto/y.meta_dia*100:0, mp=y.meta_mes>0?y.mes_acum/y.meta_mes*100:0;
       h+=domeSvg(pct,pace,'#1B3A6B',Math.round(pct)+'% '+T('of today\'s goal','de la meta de hoy'))
@@ -2055,10 +2055,10 @@ async function loadDomeCard(){
         +'<div class="dn">'+(y.base==='tienda'&&y.n?T('Daily goal = your store goal today ('+$(y.meta_tienda)+') ÷ '+y.n+(y.n===1?' seller.':' sellers.'),'Meta diaria = la meta de tu tienda hoy ('+$(y.meta_tienda)+') ÷ '+y.n+(y.n===1?' vendedor.':' vendedores.')):T('Daily goal = your share of the '+$(y.meta_mes)+' monthly minimum for today.','Meta diaria = tu parte del mínimo mensual de '+$(y.meta_mes)+' para hoy.'))+' '+T('Never below your monthly minimum. The dark mark is where you should be by now.','Nunca baja de tu mínimo mensual. La marca oscura es donde deberías ir a esta hora.')+'</div>';
     }
     if(r.gerente&&r.tiendas&&r.tiendas.length&&!fut&&(r.datos||!nav)){
-      var ref=function(t){return t.meta!=null?+t.meta:(t.hist!=null?+t.hist:null)}, refLbl=function(t){return t.meta!=null&&!t.meta_ly?T('goal','meta'):T('same weekday 2025','mismo día 2025')};
+      var ref=function(t){return t.meta!=null?+t.meta:(t.hist!=null?+t.hist:null)}, refLbl=function(t){return t.meta!=null&&!t.meta_ly?T('goal','meta'):T('same weekday '+lyY,'mismo día '+lyY)};
       var TS=DMC.t?r.tiendas.filter(function(t){return t.t===DMC.t}):r.tiendas; if(!TS.length)TS=r.tiendas;
       var tv=0,th=0,allMeta=true; TS.forEach(function(t){var rf=ref(t);tv+=t.v;if(rf!=null)th+=rf;if(t.meta==null||t.meta_ly)allMeta=false});
-      if(!r.yo&&th>0){var tp=tv/th*100, tl=allMeta?T('goal','meta'):T('same weekday 2025','mismo día 2025');
+      if(!r.yo&&th>0){var tp=tv/th*100, tl=allMeta?T('goal','meta'):T('same weekday '+lyY,'mismo día '+lyY);
         h+=(TS.length===1&&TS!==r.tiendas?'<div class="dn" style="text-align:center;margin:0 0 2px"><b>'+meEsc(TS[0].nombre)+'</b></div>':'')+domeSvg(tp,pace,'#1B3A6B',Math.round(tp)+'% '+(TS.length===1&&TS!==r.tiendas?meEsc(TS[0].nombre):T('of total','del total')))+'<div class="ds"><b>'+$(tv)+'</b> '+T('vs','vs')+' '+$(th)+' '+tl+'</div>'
           +'<div class="dn" style="text-align:center;margin-top:2px">'+T('Expected by now','Esperado a esta hora')+' <b>'+$(th*pace/100)+'</b></div>'+st(tp)}
       if(tv<0&&!fut){h+='<div class="dn" style="text-align:center;margin:4px 0;color:#8A5A00">'+T('Returns and cancellations are higher than sales so far today, so the net total is below $0.','Las devoluciones y cancelaciones superan las ventas por ahora, por eso el total neto está debajo de $0.')+'</div>'}
@@ -2067,7 +2067,7 @@ async function loadDomeCard(){
       h+='<div id="dm-cmp" class="dmc"></div>';
       h+='<div class="dn" style="margin:6px 0 0">'+T('Tap a store to see its sellers.','Toca una tienda para ver sus vendedores.')+'</div>';
       r.tiendas.forEach(function(t){var rf=ref(t), p2=rf>0?t.v/rf*100:0;
-        var sub=(rf>0?$(rf)+' '+refLbl(t):(rf===0?T('no goal today','sin meta hoy'):T('no 2025 data','sin datos 2025')))+(t.sin_filas?' · '+T('no sales yet','sin ventas aún'):'');
+        var sub=(rf>0?$(rf)+' '+refLbl(t):(rf===0?T('no goal today','sin meta hoy'):T('no '+lyY+' data','sin datos '+lyY)))+(t.sin_filas?' · '+T('no sales yet','sin ventas aún'):'');
         var lyc='', lyv=lyT[t.t]; if(!stale&&lyv>0&&pace>0){var q3=(t.v/(lyv*pace/100)-1)*100; lyc=' <b style="color:'+(q3>=0?'#2E7D32':'#C0392B')+'">'+(q3>=0?'▲ +':'▼ ')+Math.round(q3)+'% vs LY</b>'}
         h+='<details style="margin-top:6px"><summary style="display:block;min-height:44px"><span class="dl" style="margin-top:0"><span><b>'+meEsc(t.nombre)+'</b> '+$(t.v)+pcD(t.v,rf)+lyc+'</span><span>'+sub+'</span></span>'+bar(p2,pace)+'</summary>';
         if(t.sin_filas){h+='<div class="dn">'+T('The hourly Sales by Salesperson report has no rows for this store yet today.','El reporte por hora de ventas por vendedor no trae filas de esta tienda hoy.')+'</div>'}
